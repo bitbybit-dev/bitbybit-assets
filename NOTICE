@@ -18,8 +18,12 @@ Bitbybit Runner. Your rights under their licenses are not restricted.
 1. OpenCASCADE Technology (OCCT)
    License: GNU Lesser General Public License v2.1 (LGPL-2.1) with the
             Open CASCADE exception (version 1.0)
-   Source:  https://github.com/bitbybit-dev/OCCT (branch bitbybit-main),
-            the OCCT source the kernel is compiled from
+   Copyright: (c) OPEN CASCADE SAS and the other copyright holders named
+            in the headers of the OCCT source files. OCCT is distributed
+            without any warranty (LGPL-2.1, sections 15 and 16).
+   Source:  https://github.com/bitbybit-dev/OCCT, the OCCT source the
+            kernel is compiled from. The commit each build was compiled
+            from is tagged there and named in the build's relinking kit.
    Usage:   Compiled to WebAssembly and statically linked with the
             Bitbybit kernel layer into the Bitbybit OCCT Kernel
             (bitbybit-dev-occt*.wasm), which the Runner loads at runtime
@@ -390,16 +394,31 @@ commercial, though closed source. Its license and its own NOTICE ship in the
 wasm/ (bitbybit-dev-occt.LICENSE.txt, bitbybit-dev-occt.NOTICE.txt, with
 the license texts of its open-source components in wasm/licenses/).
 
+The kernel uses the Open CASCADE Technology software library and is based on
+facilities it provides; OCCT and its use are covered by the LGPL-2.1 with the
+Open CASCADE exception. You may modify OCCT, use your modified OCCT in the
+kernel, and reverse-engineer the kernel to debug such modifications.
+
 Relinking with a modified OCCT: because OCCT and the kernel layer are
-linked into one file, using a modified OCCT means relinking that file. Each
+linked into one file, using a modified OCCT means relinking that file. A
 build's relinking kit holds the materials to do so (the kernel layer as
 compiled object files, the Draco build, the script that builds OCCT for
-WebAssembly, the link command and the toolchain version) and is published
-free of charge as the release relink-kit-<kernel file name without .wasm>
-of https://github.com/bitbybit-dev/bitbybit-assets/releases. For a build
-whose kit is not there, write to info@bitbybit.dev; this offer is valid for
-at least three years after we last distribute that build. Each kit names the
-exact OCCT commit its build was compiled from.
+WebAssembly, the link command and the toolchain version). The kit of every
+build released in version 1.5.0 or later is published free of charge as the
+release relink-kit-<kernel file name without .wasm> of
+https://github.com/bitbybit-dev/bitbybit-assets/releases; the kit of an
+earlier build is provided under the offer below. Each kit names the exact
+OCCT commit its build was compiled from, and the OCCT source at that commit
+is published there too, as the release occt-source-<commit>.
+
+Written offer: for every build of the Bitbybit OCCT Kernel released in
+version 1.1.0 or later, wherever we distribute it, we will give anyone who
+has that build, free of charge, the complete source code of the OCCT it was
+compiled from, with our changes and the scripts that build it, and the
+build's relinking kit. Write to info@bitbybit.dev and name the kernel file.
+This offer is valid for at least three years after we last distribute that
+build, and it holds whether or not the releases above are still published.
+About a build of an earlier version, write to the same address.
 
 A relinked kernel works with the JavaScript glue its own link produces, and
 the Runner's OCCT worker bundles the glue of the original kernel: to run a
