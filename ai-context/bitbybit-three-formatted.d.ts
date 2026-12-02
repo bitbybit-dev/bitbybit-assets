@@ -8509,6 +8509,332 @@ declare namespace Bit {
                 behindAny = "behindAny"
             }
             /**
+             * Which way a sheet metal plate's thickness grows from the face it is drawn from: `back` behind the
+             * face, which stays the inside face, looking where it looked; `front` along the face's normal;
+             * `centered` half each way.
+             */
+            enum sheetMetalPlateSideEnum {
+                back = "back",
+                front = "front",
+                centered = "centered"
+            }
+            /**
+             * Where the thickness of a contour or swept flange lies against its drawn line, seen along the
+             * direction it runs: `left` of the line as it is walked, `right` of it, or `centered` on it.
+             */
+            enum sheetMetalContourSideEnum {
+                left = "left",
+                right = "right",
+                centered = "centered"
+            }
+            /**
+             * Where a lofted flange's thickness goes from the surface between its profiles: `inside`, toward the
+             * side the profiles curve toward, `outside`, away from it, or `centered`, half each way.
+             */
+            enum sheetMetalLoftSideEnum {
+                inside = "inside",
+                outside = "outside",
+                centered = "centered"
+            }
+            /**
+             * How a lofted flange is made. `bent` facets two convex profiles in parallel planes into flat
+             * facets joined by press-brake bends; `formed` rules one smooth region between two open profiles of
+             * lines and arcs, with no bends.
+             */
+            enum sheetMetalLoftMethodEnum {
+                bent = "bent",
+                formed = "formed"
+            }
+            /**
+             * Which way a bend turns: `up` toward the side the inside face looks at, so the inside face becomes
+             * the bend's concave side, or `down`, the other way.
+             */
+            enum sheetMetalBendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            /**
+             * What a flange's length is measured to, along each straight run: `outerSharp`, the point where the
+             * outer faces would meet without the bend, `innerSharp`, the same for the inner faces, or `tangent`,
+             * where the bend ends.
+             */
+            enum sheetMetalLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            /**
+             * Where a flange's bend sits against its edge: `materialInside` keeps the flange's outer face flush
+             * with the edge, `materialOutside` puts its inner face there, `bendOutside` starts the bend at the
+             * edge.
+             */
+            enum sheetMetalFlangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * The relief notched into the sheet beside a bend that stops short of an end of its edge:
+             * `rectangular`, `obround` (its floor a half circle), `tear` (a slit one kerf wide) or `none`.
+             */
+            enum sheetMetalReliefEnum {
+                rectangular = "rectangular",
+                obround = "obround",
+                tear = "tear",
+                none = "none"
+            }
+            /**
+             * The relief where two mitered flanges' bends meet at a corner: `bendRegion`, the square both bends
+             * would share, cut away; `circular` and `square` add a round or a square hole there.
+             */
+            enum sheetMetalCornerReliefEnum {
+                bendRegion = "bendRegion",
+                circular = "circular",
+                square = "square"
+            }
+            /**
+             * The shape of a hem. `closed` and `open` fold back a half turn and run back over the sheet, flat on
+             * it or with a gap; `teardrop` folds past a half turn; `rolled` is the fold alone; `double` rolls
+             * the edge over twice, hiding it.
+             */
+            enum sheetMetalHemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            /**
+             * Where a hem lies against its edge: `inside` the sheet's outline, its outer face flush with the
+             * edge, or `outside` it, starting at the edge.
+             */
+            enum sheetMetalHemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            /**
+             * Where the material a fold takes lies against its line: `centerline` centers the bend on the line,
+             * `bendOutside` starts it at the line, on the side that moves.
+             */
+            enum sheetMetalFoldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * Which side of a fold's line stays where it is: `left` is the side the region's normal crossed with
+             * the line's direction points to, `right` the other.
+             */
+            enum sheetMetalFixedSideEnum {
+                left = "left",
+                right = "right"
+            }
+            /**
+             * Where a flange's slanted sides start: `tangent`, where its last bend ends, so the bend keeps square
+             * ends, or `edge`, at the bend's start, so the slant runs through the bend.
+             */
+            enum sheetMetalTaperFromEnum {
+                tangent = "tangent",
+                edge = "edge"
+            }
+            /**
+             * How two flanges close the corner between them: `overlap`, the first covers the second's edge,
+             * `underlap`, the second covers the first's, or `butt`, both meet on the corner's miter.
+             */
+            enum sheetMetalClosureEnum {
+                overlap = "overlap",
+                underlap = "underlap",
+                butt = "butt"
+            }
+            /**
+             * Which blank corners of a region are rounded or beveled: `convex` ones, where the material's angle
+             * is below a half turn, `concave` ones, or `all`.
+             */
+            enum sheetMetalCornerKindEnum {
+                all = "all",
+                convex = "convex",
+                concave = "concave"
+            }
+            /**
+             * How a blank corner is finished: `round`, a round of the size as its radius, or `bevel`, cut off flat
+             * the size along both sides.
+             */
+            enum sheetMetalCornerStyleEnum {
+                round = "round",
+                bevel = "bevel"
+            }
+            /**
+             * The stamped form to press into a region: `dimple`, `louver`, `bridge` and `extrudedHole` are placed
+             * at points; `emboss` follows closed profiles and `bead` open or closed paths.
+             */
+            enum sheetMetalFormEnum {
+                dimple = "dimple",
+                louver = "louver",
+                bridge = "bridge",
+                extrudedHole = "extrudedHole",
+                emboss = "emboss",
+                bead = "bead"
+            }
+            /**
+             * What a row of a bend table gives for its thickness, radius and angle: the bend's `kFactor`, its
+             * bend `allowance` or its bend `deduction`, as shops keep them.
+             */
+            enum sheetMetalBendTableValueEnum {
+                kFactor = "kFactor",
+                allowance = "allowance",
+                deduction = "deduction"
+            }
+            /**
+             * Which lines of a bend `fabrication.sheetMetal.bendLines` draws: `insideTangents` and `outsideTangents`, where the
+             * bend meets its flat regions on the inside or the outside layer, or `insideCenter` and
+             * `outsideCenter`, halfway round the bend on that layer.
+             */
+            enum sheetMetalBendLineEnum {
+                insideTangents = "insideTangents",
+                outsideTangents = "outsideTangents",
+                insideCenter = "insideCenter",
+                outsideCenter = "outsideCenter"
+            }
+            /**
+             * What `patterns.voronoi.cells2d` builds: `faces`, one face a cell, or `edges`, the cells' edges with each edge
+             * two cells share made once.
+             */
+            enum voronoiCells2dOutputEnum {
+                faces = "faces",
+                edges = "edges"
+            }
+            /**
+             * What `patterns.voronoi.cells3d` builds: `solids`, one solid a cell, `faces`, the cells' faces with each face
+             * two cells share made once, or `edges`, the cells' edges with each edge made once.
+             */
+            enum voronoiCells3dOutputEnum {
+                solids = "solids",
+                faces = "faces",
+                edges = "edges"
+            }
+            /**
+             * What `patterns.voronoi.delaunay2d` builds: `edges`, a straight edge between every two seeds whose cells share
+             * an edge, or `triangles`, a flat triangle between every three seeds whose cells meet at a point.
+             */
+            enum voronoiDelaunayOutputEnum {
+                edges = "edges",
+                triangles = "triangles"
+            }
+            /**
+             * What the `voronoi` methods do with a seed outside the face or solid: `refuse` it, naming its
+             * position in the list, or `drop` it, reporting its cell as `dropped`.
+             */
+            enum voronoiOutsideSeedsEnum {
+                refuse = "refuse",
+                drop = "drop"
+            }
+            /**
+             * What the `voronoi` methods do with seeds too close together: `refuse` them, naming both positions,
+             * or `merge` each into the first of them, reporting it as `merged`.
+             */
+            enum voronoiCoincidentSeedsEnum {
+                refuse = "refuse",
+                merge = "merge"
+            }
+            /**
+             * How `patterns.voronoi.perforate`, `frames3d` and `foam` size an opening: `scale` shrinks a cell or face about
+             * its centroid by a factor, `inset` moves each of its edges or faces inward by a distance.
+             */
+            enum voronoiShrinkEnum {
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * How an affector's influence falls from its strength at the shape to 0 at its radius: `linear` evenly,
+             * `smooth` gently at both ends, `inverse` steeply near the shape, `exponential` quickly, then slowly.
+             */
+            enum voronoiFalloffEnum {
+                linear = "linear",
+                smooth = "smooth",
+                inverse = "inverse",
+                exponential = "exponential"
+            }
+            /**
+             * How the influences of several affectors combine at a point: `max` takes the strongest, `min` the
+             * weakest, `sum` adds them up to at most 1, `mean` averages them, an affector out of reach counting 0.
+             */
+            enum voronoiCombineEnum {
+                max = "max",
+                min = "min",
+                sum = "sum",
+                mean = "mean"
+            }
+            /**
+             * How `patterns.voronoi.affector` measures its shape: `auto` takes a solid or closed shell as a region and anything
+             * else by distance; `region` gives full influence inside; `surface` measures to the boundary either side.
+             */
+            enum voronoiAffectorModeEnum {
+                auto = "auto",
+                region = "region",
+                surface = "surface"
+            }
+            /**
+             * How `patterns.voronoi.seeds2d` and `seeds3d` place seeds: `random` uniformly, `grid` on a square grid shifted at
+             * random by a jitter, `poisson` evenly spaced, the spacing graded by affectors.
+             */
+            enum voronoiSeedMethodEnum {
+                random = "random",
+                grid = "grid",
+                poisson = "poisson"
+            }
+            /**
+             * What `patterns.voronoi.beams2d` and `beams3d` build: `solids`, a cylinder or prism a beam and a sphere at each
+             * node, or `graph`, only the beams' edges, reported the same way.
+             */
+            enum voronoiBeamBuildEnum {
+                solids = "solids",
+                graph = "graph"
+            }
+            /**
+             * What `patterns.voronoi.frames3d` makes of each cell: `none` frames each face flat, `scale` makes the cell a
+             * hollow wall whose inside is the cell scaled toward its centroid, `inset` one whose inside is the cell with
+             * every face moved inward.
+             */
+            enum voronoiWallEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * Whether `patterns.voronoi.foam` opens its voids into each other: `none` keeps every void sealed, `scale` cuts a
+             * window in each face two voided cells share, the face scaled about its centroid, `inset` the face with every
+             * edge moved inward.
+             */
+            enum voronoiWindowsEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * Which way `operations.thickenPlanarShell` thickens each face: `inward` into a closed shell, `normal` along each
+             * face's normal, `reversed` against it.
+             */
+            enum planarThickenSideEnum {
+                inward = "inward",
+                normal = "normal",
+                reversed = "reversed"
+            }
+            /**
+             * What `operations.thickenPlanarShell` gives back: `solid`, the faces joined into one solid along their mitres, or
+             * `pieces`, a compound of one solid a face in the faces' order.
+             */
+            enum planarThickenOutputEnum {
+                solid = "solid",
+                pieces = "pieces"
+            }
+            /**
+             * What `operations.thickenPlanarShell` does with a hole whose tunnel would cut a mitre or a side of its piece:
+             * `refuse` the call, naming the face and the hole, or `close` the hole and report it.
+             */
+            enum planarThickenCuttingHolesEnum {
+                refuse = "refuse",
+                close = "close"
+            }
+            /**
              * Which faces carry which color: the face indexes of each color, keyed by `#rrggbbaa`.
              */
             interface FaceColorGroups {
@@ -13965,6 +14291,53 @@ declare namespace Bit {
                 removeIntEdges?: boolean | undefined;
             }
             /**
+             * A shell or compound of planar faces and their thicknesses for `operations.thickenPlanarShell` and
+             * `operations.thickenPlanarShellWithReport`, which thicken each face into a solid piece mitred to its neighbours.
+             */
+            class ThickenPlanarShellDto<T> {
+                constructor(shape?: T, thickness?: number, thicknesses?: number[], side?: planarThickenSideEnum, output?: planarThickenOutputEnum, cuttingHoles?: planarThickenCuttingHolesEnum);
+                /**
+                 * A shell, a solid or a compound of faces, every face planar, bounded by straight edges, its holes
+                 * of lines and circular arcs; faces sharing an edge are joined there.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * Every face's thickness, in model units, unless `thicknesses` gives them one by one; it must stay
+                 * above the shape's tolerance.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 1000000000
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * One thickness a face, in model units, in the order the shape's faces are listed, replacing
+                 * `thickness`. Left empty, every face takes `thickness`.
+                 * @default []
+                 */
+                thicknesses?: number[] | undefined;
+                /**
+                 * Which way each face thickens: `inward` into a closed shell, which its faces' outlines must close,
+                 * or along or against each face's normal for an open one.
+                 * @default inward
+                 */
+                side?: planarThickenSideEnum | undefined;
+                /**
+                 * Whether to join the pieces into one solid along their mitres, or keep one solid a face in a
+                 * compound, in the faces' order.
+                 * @default solid
+                 */
+                output?: planarThickenOutputEnum | undefined;
+                /**
+                 * What to do with a hole whose tunnel would cut a mitre or a side of its piece: refuse the call, or
+                 * close the hole and report it.
+                 * @default refuse
+                 */
+                cuttingHoles?: planarThickenCuttingHolesEnum | undefined;
+            }
+            /**
              * A shape and a scale, rotation and translation for `transforms.transform`, applied in that order
              * about the origin.
              */
@@ -14177,45 +14550,45 @@ declare namespace Bit {
                 toDirections?: Base.Vector3[] | undefined;
             }
             /**
-             * A shape and an axis for `transforms.mirror`, which mirrors the shape across the line through
-             * `origin` along `direction`.
+             * A shape and a line for `transforms.mirror`, which turns the shape a half turn about the line
+             * through `origin` along `direction`.
              */
             class MirrorDto<T> {
                 constructor(shape?: T, origin?: Base.Point3, direction?: Base.Vector3);
                 /**
-                 * The shape to mirror; it stays as it is and a mirrored copy comes back.
+                 * The shape to turn; it stays as it is and a turned copy comes back.
                  * @default undefined
                  */
                 shape: T;
                 /**
-                 * A point on the mirror axis.
+                 * A point on the line the shape turns about.
                  * @default [0, 0, 0]
                  */
                 origin?: Base.Point3 | undefined;
                 /**
-                 * The direction of the mirror axis.
+                 * The direction of the line the shape turns about.
                  * @default [0, 0, 1]
                  */
                 direction?: Base.Vector3 | undefined;
             }
             /**
-             * Shapes and one mirror axis each for `transforms.mirrorShapes`; all the lists must have the same
-             * length.
+             * Shapes and one line each for `transforms.mirrorShapes`, which turns each shape a half turn about
+             * its line; all the lists must have the same length.
              */
             class MirrorShapesDto<T> {
                 constructor(shapes?: T[], origins?: Base.Point3[], directions?: Base.Vector3[]);
                 /**
-                 * The shapes to mirror; they stay as they are and mirrored copies come back in the same order.
+                 * The shapes to turn; they stay as they are and turned copies come back in the same order.
                  * @default undefined
                  */
                 shapes: T[];
                 /**
-                 * One point per shape on its mirror axis.
+                 * One point per shape on the line it turns about.
                  * @default [[0, 0, 0]]
                  */
                 origins?: Base.Point3[] | undefined;
                 /**
-                 * One mirror axis direction per shape.
+                 * One direction per shape for the line it turns about.
                  * @default [[0, 0, 1]]
                  */
                 directions?: Base.Vector3[] | undefined;
@@ -14910,18 +15283,18 @@ declare namespace Bit {
                 point?: Base.Point3 | undefined;
             }
             /**
-             * An axis for `transforms.mirrorAxisToMatrix`, the matrix of a mirror across the line through
+             * A line for `transforms.mirrorAxisToMatrix`, the matrix of a half turn about the line through
              * `origin` along `direction`.
              */
             class MirrorAxisToMatrixDto {
                 constructor(origin?: Base.Point3, direction?: Base.Vector3);
                 /**
-                 * A point on the mirror axis.
+                 * A point on the line of the half turn.
                  * @default [0, 0, 0]
                  */
                 origin?: Base.Point3 | undefined;
                 /**
-                 * The direction of the mirror axis; any length will do, but not a zero vector.
+                 * The direction of the line of the half turn; any length will do, but not a zero vector.
                  * @default [1, 0, 0]
                  */
                 direction?: Base.Vector3 | undefined;
@@ -24786,6 +25159,2560 @@ declare namespace Bit {
                  */
                 shape: T;
             }
+            /**
+             * One row of a shop's bend table for the sheet metal start operations: a thickness, an inner radius
+             * and an angle, and the K-factor, bend allowance or bend deduction a bend of them takes.
+             */
+            class SheetMetalBendTableRowDto {
+                constructor(thickness?: number, radius?: number, angle?: number, gives?: sheetMetalBendTableValueEnum, value?: number);
+                /**
+                 * The sheet thickness the row is for, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The inner bend radius the row is for, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The bend angle the row is for, in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * What `value` is: the bend's K-factor, its bend allowance or its bend deduction.
+                 * @default kFactor
+                 */
+                gives?: sheetMetalBendTableValueEnum | undefined;
+                /**
+                 * The K-factor (0 to 1), or the allowance or deduction in model units, that a bend of this row
+                 * takes.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                value?: number | undefined;
+            }
+            /**
+             * One more bend and straight run after a flange's first, for `fabrication.sheetMetal.flange`: Z shapes, clips,
+             * returns and stepped flanges are a flange with a profile.
+             */
+            class SheetMetalFlangeSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                /**
+                 * The bend's angle in degrees from flat: positive turns the same way as the flange's first bend,
+                 * negative the other way.
+                 * @default 90
+                 * @minimum -180
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of the straight run after the bend, measured as the flange's `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the flange's own.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+            }
+            /**
+             * The sheet's own settings, which the four start operations of `sheetMetal` record and every later
+             * operation on the part inherits unless it gives its own.
+             */
+            abstract class SheetMetalStartSharedDto {
+                constructor(bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The inner radius of every bend of the part, in model units. Left out or 0, the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * Where the neutral layer of a bend lies, as a share of the thickness from its inner face. Not
+                 * used when `bendTable` has rows.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * A shop's bend table: each bend reads its K-factor from the rows at its thickness, radius and
+                 * angle, without extrapolating. Left out or empty, `kFactor` holds.
+                 * @default undefined
+                 * @optional true
+                 */
+                bendTable?: SheetMetalBendTableRowDto[] | undefined;
+                /**
+                 * The relief a flange or a join notches beside a bend that stops short of an end of its edge.
+                 * @default rectangular
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the thickness, or a tenth of
+                 * it for a tear.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend into the sheet, in model units. Left out or 0, the
+                 * thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The relief cut where two mitered flanges' bends meet at a corner.
+                 * @default bendRegion
+                 */
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular corner relief or the side of a square one, in model units. Left out
+                 * or 0, twice the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                cornerReliefSize?: number | undefined;
+                /**
+                 * The shortest flange length the shop allows: a flange whose `length` is below it is refused.
+                 * Left out or 0, no limit.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                minimumFlange?: number | undefined;
+                /**
+                 * The smallest inner radius the material takes; `fabrication.sheetMetal.check` warns of a bend below it. Left
+                 * out or 0, no limit.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minimumRadius?: number | undefined;
+                /**
+                 * The name the part's first regions and bends are recorded under. Left out or empty, the
+                 * operation's word and the lowest free number, such as `plate1`.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A face and a thickness for `fabrication.sheetMetal.plate`, which starts a sheet metal part from a flat face,
+             * with the sheet's settings every later operation inherits.
+             */
+            class SheetMetalPlateDto<F> extends SheetMetalStartSharedDto {
+                constructor(face?: F, thickness?: number, side?: sheetMetalPlateSideEnum, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The flat face to give a thickness: the plate's outline, holes included.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Which way the thickness grows from the face. With `back` the face stays the inside face, so
+                 * flanges that bend up rise the way it faces.
+                 * @default back
+                 */
+                side?: sheetMetalPlateSideEnum | undefined;
+            }
+            /**
+             * An open profile of straight lines and a direction for `fabrication.sheetMetal.contour`, which gives the
+             * profile a thickness and runs it along the direction, every corner a bend.
+             */
+            class SheetMetalContourDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, direction?: Base.Vector3, length?: number, thickness?: number, side?: sheetMetalContourSideEnum, symmetric?: boolean, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The open profile of straight lines, drawn in a plane square to `direction`; each segment's
+                 * length runs between the sharps of its corners, as a drawing dimensions it.
+                 * @default undefined
+                 */
+                profile: W;
+                /**
+                 * The direction the profile runs along.
+                 * @default [0, 1, 0]
+                 */
+                direction?: Base.Vector3 | undefined;
+                /**
+                 * How far the profile runs along `direction`, in model units.
+                 * @default 50
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness lies against the drawn line.
+                 * @default left
+                 */
+                side?: sheetMetalContourSideEnum | undefined;
+                /**
+                 * When true, the part runs half its length each way from the profile's plane instead of all of
+                 * it along `direction`.
+                 * @default false
+                 */
+                symmetric?: boolean | undefined;
+            }
+            /**
+             * Two profiles and a thickness for `fabrication.sheetMetal.loft`, which makes a lofted flange between them, such
+             * as a square-to-round transition.
+             */
+            class SheetMetalLoftDto<W> extends SheetMetalStartSharedDto {
+                constructor(first?: W, second?: W, thickness?: number, side?: sheetMetalLoftSideEnum, method?: sheetMetalLoftMethodEnum, facetsPerBend?: number, gap?: number, filletRadius?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The first profile: closed and convex for the `bent` method, open lines and arcs for `formed`.
+                 * @default undefined
+                 */
+                first: W;
+                /**
+                 * The second profile, of the same kind as the first; for `bent` in a plane parallel to the first's.
+                 * @default undefined
+                 */
+                second: W;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness goes from the surface between the profiles.
+                 * @default inside
+                 */
+                side?: sheetMetalLoftSideEnum | undefined;
+                /**
+                 * Whether the loft is faceted and bent, or one smooth formed region.
+                 * @default bent
+                 */
+                method?: sheetMetalLoftMethodEnum | undefined;
+                /**
+                 * For `bent`: how many flat facets each curved edge of a profile is split into. A bent loft needs
+                 * it; `formed` takes none.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1000
+                 * @step 1
+                 */
+                facetsPerBend?: number | undefined;
+                /**
+                 * For `bent`: the gap of the seam that opens a closed loft, in model units. Left out or 0, a tenth
+                 * of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * For `formed`: the radius that rounds the corners of the profiles, in model units. Left out or 0,
+                 * a profile must have no corners.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                filletRadius?: number | undefined;
+            }
+            /**
+             * An open profile and a path of straight segments for `fabrication.sheetMetal.sweep`, which carries the
+             * profile along the path, its runs meeting mitered at the corners.
+             */
+            class SheetMetalSweepDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, path?: W, thickness?: number, side?: sheetMetalContourSideEnum, gap?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The open profile of straight lines, drawn square to the path's first segment at its start; one
+                 * of its segments must run parallel to the path's plane.
+                 * @default undefined
+                 */
+                profile: W;
+                /**
+                 * The path of straight segments in one plane, open or closed.
+                 * @default undefined
+                 */
+                path: W;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness lies against the profile's drawn line.
+                 * @default left
+                 */
+                side?: sheetMetalContourSideEnum | undefined;
+                /**
+                 * The gap left at each mitered corner between the runs that meet there, in model units. Left out
+                 * or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+            }
+            /**
+             * A part, the inside face and edge to bend from and the flange's shape for `fabrication.sheetMetal.flange`,
+             * which bends one flange off a straight edge.
+             */
+            class SheetMetalFlangeDto<T, F, E, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to bend from, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The straight edge of `insideFace` the flange is bent off.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The bend's angle in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The flange's length in model units, measured as `lengthReference` says, from the edge to its
+                 * free end.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the flange bends: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * What `length` is measured to along the flange.
+                 * @default outerSharp
+                 */
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                /**
+                 * Where the bend sits against the edge.
+                 * @default materialInside
+                 */
+                position?: sheetMetalFlangePositionEnum | undefined;
+                /**
+                 * How far the flange stops short of the edge's start, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentStart?: number | undefined;
+                /**
+                 * How far the flange stops short of the edge's end, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentEnd?: number | undefined;
+                /**
+                 * Slants the side at the edge's start by this angle in degrees: positive widens the flange toward
+                 * its free end, negative narrows it. 0 is square.
+                 * @default 0
+                 * @minimum -90
+                 * @exclusiveMinimum true
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                startSideAngle?: number | undefined;
+                /**
+                 * Slants the side at the edge's start by how much wider the free end is there, in model units,
+                 * instead of by an angle. 0 is square.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                startSideOffset?: number | undefined;
+                /**
+                 * Slants the side at the edge's end by this angle in degrees: positive widens the flange toward
+                 * its free end, negative narrows it. 0 is square.
+                 * @default 0
+                 * @minimum -90
+                 * @exclusiveMinimum true
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                endSideAngle?: number | undefined;
+                /**
+                 * Slants the side at the edge's end by how much wider the free end is there, in model units,
+                 * instead of by an angle. 0 is square.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                endSideOffset?: number | undefined;
+                /**
+                 * Where slanted sides start: after the bend, or at the edge, running through it.
+                 * @default tangent
+                 */
+                taperFrom?: sheetMetalTaperFromEnum | undefined;
+                /**
+                 * Further bends and runs after the first, in order from the edge. Left out or empty, the flange
+                 * has one bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                profile?: SheetMetalFlangeSegmentDto[] | undefined;
+                /**
+                 * A closed outline of the flange's last run, drawn in the plane z 0 with x along the edge and y
+                 * from the bend; it replaces `length` and the extents.
+                 * @default undefined
+                 * @optional true
+                 */
+                outline?: W | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the flange's bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief beside a flange that stops short of an end of its edge. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The name the flange's regions and bends are recorded under. Left out or empty, `flange` and the
+                 * lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and several of its edges for `fabrication.sheetMetal.flanges`, which bends a flange off
+             * each edge, neighbors meeting mitered at their shared corners.
+             */
+            class SheetMetalFlangesDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edges?: E[], angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, gap?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to bend from, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * Straight edges of `insideFace`, each bent over its whole length; edges that share a corner meet
+                 * mitered there.
+                 * @default undefined
+                 */
+                edges: E[];
+                /**
+                 * The bends' angle in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Each flange's length in model units, measured as `lengthReference` says.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the flanges bend: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * What `length` is measured to along each flange.
+                 * @default outerSharp
+                 */
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                /**
+                 * Where each bend sits against its edge.
+                 * @default materialInside
+                 */
+                position?: sheetMetalFlangePositionEnum | undefined;
+                /**
+                 * The gap left between two flanges where they meet mitered, in model units. Left out or 0, a tenth
+                 * of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The relief cut where two flanges' bends meet. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular corner relief or the side of a square one, in model units. Left out
+                 * or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                cornerReliefSize?: number | undefined;
+                /**
+                 * The bends' inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the flanges' bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the flanges' regions, bends and corner seams are recorded under. Left out or empty,
+                 * `flange` and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, one of its edges and the hem's shape for `fabrication.sheetMetal.hem`, which folds the
+             * edge back over the sheet.
+             */
+            class SheetMetalHemDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to hem, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The straight edge of `insideFace` that is folded back.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The hem's shape.
+                 * @default closed
+                 */
+                style?: sheetMetalHemStyleEnum | undefined;
+                /**
+                 * From the fold's outside to the free edge, or a `teardrop`'s run; `rolled` takes none. Left out
+                 * or 0, 10, or the longest teardrop run that fits.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the hem folds: `up` over the inside face, `down` over the outside face.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Whether the fold lies within the sheet's outline or beyond its edge.
+                 * @default inside
+                 */
+                position?: sheetMetalHemPositionEnum | undefined;
+                /**
+                 * The gap between the hem's layers, in model units; an `open` hem needs one. Left out or 0, the
+                 * layers lie as close as the hem allows.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The inner radius of a `teardrop` or `rolled` hem's fold, in model units. Left out or 0, the
+                 * sheet's bend radius.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * How far a `teardrop` or `rolled` hem's fold turns, in degrees. Left out or 0, 225.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 360
+                 * @step 5
+                 */
+                angle?: number | undefined;
+                /**
+                 * How far the hem stops short of the edge's start, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentStart?: number | undefined;
+                /**
+                 * How far the hem stops short of the edge's end, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentEnd?: number | undefined;
+                /**
+                 * The K-factor recorded on the hem's bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief beside a hem that stops short of an end of its edge. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the fold, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The name the hem's regions and bends are recorded under. Left out or empty, `hem` and the lowest
+                 * number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, a line across it and the bend's shape for `fabrication.sheetMetal.bend`, which folds a
+             * flat region along the line, or jogs it with an offset.
+             */
+            class SheetMetalBendDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, offset?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to fold, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * A point of the bend line, taken onto the face's plane; the line runs on past both points.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * A second point of the bend line, taken onto the face's plane.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The bend's angle in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the moving side turns: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Where the bend lies against the line.
+                 * @default centerline
+                 */
+                position?: sheetMetalFoldPositionEnum | undefined;
+                /**
+                 * Which side of the line stays where it is.
+                 * @default left
+                 */
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                /**
+                 * For a jog, the distance between the region and the far side, which lands parallel to it after
+                 * two opposite bends, in model units; 0 folds once.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                offset?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor the fold is laid out with, which decides where the far side lands. Left out or 0,
+                 * the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the side that moves and the bend are recorded under. Left out or empty, `fold`, or
+                 * `jog` with an offset, and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, a hinge line and the tab's depth for `fabrication.sheetMetal.lance`, which cuts a
+             * tongue free on three sides and bends it up along the hinge.
+             */
+            class SheetMetalLanceDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, depth?: number, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to lance, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * One end of the hinge, taken onto the face's plane.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * The other end of the hinge; the tongue lies on the side of the line that moves.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The tongue's length from the hinge, in model units, as it lies flat.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                depth?: number | undefined;
+                /**
+                 * The tongue's bend angle in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the tongue bends: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Where the bend lies against the hinge line.
+                 * @default centerline
+                 */
+                position?: sheetMetalFoldPositionEnum | undefined;
+                /**
+                 * Which side of the hinge line stays; the tongue is cut on the other.
+                 * @default left
+                 */
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                /**
+                 * The width of the slot that frees the tongue, in model units. Left out or 0, a tenth of the
+                 * thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                kerf?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor the tongue is laid out with. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the tongue and its bend are recorded under. Left out or empty, `lance` and the lowest
+                 * number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * Two parts, each with the inside face and edge where they meet, for `fabrication.sheetMetal.join`, which joins
+             * two plates drawn where they lie with one bend between them.
+             */
+            class SheetMetalJoinDto<T, F, E> {
+                constructor(first?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEdge?: E, second?: Models.OCCT.SheetPart<T>, secondInsideFace?: F, secondEdge?: E, bendRadius?: number, endRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                /**
+                 * The first sheet metal part; the joined part keeps its settings.
+                 * @default undefined
+                 */
+                first: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the first part's plate that is joined.
+                 * @default undefined
+                 */
+                firstInsideFace: F;
+                /**
+                 * The straight edge of `firstInsideFace` toward the bend.
+                 * @default undefined
+                 */
+                firstEdge: E;
+                /**
+                 * The second sheet metal part, of the same thickness.
+                 * @default undefined
+                 */
+                second: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the second part's plate that is joined.
+                 * @default undefined
+                 */
+                secondInsideFace: F;
+                /**
+                 * The straight edge of `secondInsideFace` toward the bend, parallel to the first edge.
+                 * @default undefined
+                 */
+                secondEdge: E;
+                /**
+                 * The bend's inner radius at the first edge's start, in model units. Left out or 0, the first
+                 * part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The inner radius at the first edge's end; one that differs from `bendRadius` makes a conical
+                 * bend. Left out or 0, `bendRadius`.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the join's bend. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief cut where the bend stops inside a plate whose edge runs on past it. Left out, the
+                 * first part's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend, in model units. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The name the join's bend is recorded under. Left out or empty, `join` and the lowest number
+                 * neither part uses.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part and the inside and end faces of two flanges meeting at a corner, for
+             * `fabrication.sheetMetal.closeCorner`, which extends their ends to close the corner.
+             */
+            class SheetMetalCloseCornerDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEndFace?: F, secondInsideFace?: F, secondEndFace?: F, kind?: sheetMetalClosureEnum, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The inside face of the first flange's run near the corner.
+                 * @default undefined
+                 */
+                firstInsideFace: F;
+                /**
+                 * The planar end face of the first flange's run, square to it, which is extended.
+                 * @default undefined
+                 */
+                firstEndFace: F;
+                /**
+                 * The inside face of the second flange's run near the corner.
+                 * @default undefined
+                 */
+                secondInsideFace: F;
+                /**
+                 * The planar end face of the second flange's run, which is extended.
+                 * @default undefined
+                 */
+                secondEndFace: F;
+                /**
+                 * How the two flanges close the corner.
+                 * @default overlap
+                 */
+                kind?: sheetMetalClosureEnum | undefined;
+                /**
+                 * The gap left between the flanges, in model units; 0 welds an overlap or an underlap shut, and a
+                 * `butt` joint needs more. Left out, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name the corner's seam is recorded under. Left out or empty, `closure` and the lowest number
+                 * the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and a line across it for `fabrication.sheetMetal.rip`, which opens a narrow slot along
+             * the line through the thickness.
+             */
+            class SheetMetalRipDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to rip, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * One end of the rip, taken onto the face's plane; at least one end lies off the material.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * The other end of the rip; an end inside the material is where the slit stops.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The slot's width in model units. Left out or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name a region the rip parts off and its seam are recorded under. Left out or empty, `rip`
+                 * and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part and the edge where two of its regions meet for `fabrication.sheetMetal.ripEdge`, which parts the two
+             * regions along their miter.
+             */
+            class SheetMetalRipEdgeDto<T, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, edge?: E, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A straight edge of the part where the faces of two regions meet.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The slot's width in model units. Left out or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name the rip's seam is recorded under. Left out or empty, `rip` and the lowest number the
+                 * part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and a flat face drawn on its plane for `fabrication.sheetMetal.tab`, which adds the
+             * face to the region as a tab of the sheet's thickness.
+             */
+            class SheetMetalTabDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, tab?: F);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region the tab joins.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * A flat face on the plane of `insideFace` that touches or overlaps it.
+                 * @default undefined
+                 */
+                tab: F;
+            }
+            /**
+             * A part, a region's face and closed profiles drawn on it for `fabrication.sheetMetal.cut`, which cuts the
+             * profiles through the region or pockets them to a depth.
+             */
+            class SheetMetalCutDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, profiles?: W[], depth?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A region's inside or outside face that the profiles are drawn on.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * Closed wires on the face's plane; each is cut square through the sheet. A profile may run over
+                 * the region's outline as a notch.
+                 * @default undefined
+                 */
+                profiles: W[];
+                /**
+                 * How deep to pocket the profiles from `face`, in model units, less than the thickness. Left out
+                 * or 0, they are cut through.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                depth?: number | undefined;
+                /**
+                 * The name a pocket is recorded under; a cut through records nothing. Left out or empty, `pocket`
+                 * and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and the corners' finish for `fabrication.sheetMetal.roundCorners`, which rounds or
+             * bevels the blank corners of a region's outline.
+             */
+            class SheetMetalRoundCornersDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The inside face of the region whose corners are finished.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The round's radius, or how far a bevel cuts along both sides, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                size?: number | undefined;
+                /**
+                 * Which corners are finished.
+                 * @default all
+                 */
+                kind?: sheetMetalCornerKindEnum | undefined;
+                /**
+                 * Whether the corners are rounded or beveled.
+                 * @default round
+                 */
+                style?: sheetMetalCornerStyleEnum | undefined;
+            }
+            /**
+             * A part and a matrix that moves or mirrors it for `fabrication.sheetMetal.transform`, which carries the part's
+             * record along with its shape.
+             */
+            class SheetMetalTransformDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, transformation?: Base.TransformMatrix | Base.TransformMatrixes);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A 4x4 column-major matrix of 16 numbers, or a list of them applied first to last as one move;
+                 * it may turn, move or mirror the part, never scale it.
+                 * @default undefined
+                 */
+                transformation: Base.TransformMatrix | Base.TransformMatrixes;
+            }
+            /**
+             * A part, a region's face and where to press them for `fabrication.sheetMetal.form`, which stamps dimples,
+             * louvers, bridges, extruded holes, embosses or beads into the region.
+             */
+            class SheetMetalFormDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, kind?: sheetMetalFormEnum, points?: Base.Point3[], curves?: W[], along?: Base.Vector3, direction?: sheetMetalBendDirectionEnum, length?: number, width?: number, height?: number, depth?: number, diameter?: number, draft?: number, angle?: number, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A region's planar inside or outside face the forms are pressed into.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * Which form to press; each takes its own sizes and leaves the others out.
+                 * @default dimple
+                 */
+                kind?: sheetMetalFormEnum | undefined;
+                /**
+                 * For a dimple, louver, bridge or extruded hole: the center of each form, taken onto the face's
+                 * plane.
+                 * @default undefined
+                 * @optional true
+                 */
+                points?: Base.Point3[] | undefined;
+                /**
+                 * For an emboss, closed profiles; for a bead, open or closed paths of lines and arcs. All lie on
+                 * the face's plane.
+                 * @default undefined
+                 * @optional true
+                 */
+                curves?: W[] | undefined;
+                /**
+                 * The direction a louver's or bridge's length runs. Left out, the face's own X direction.
+                 * @default undefined
+                 * @optional true
+                 */
+                along?: Base.Vector3 | undefined;
+                /**
+                 * Which way the forms stand out: `up` toward the side `face` looks at, `down` out of the other face.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * For a louver or bridge: its length along `along`, in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * For a louver or bridge, its width across; for a bead, the channel's width; in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                width?: number | undefined;
+                /**
+                 * For a louver or bridge, how far it rises; for an extruded hole, its collar's height; in model
+                 * units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                height?: number | undefined;
+                /**
+                 * For a dimple, emboss or bead: how deep it is pressed, in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                depth?: number | undefined;
+                /**
+                 * For a dimple, its outline's diameter; for an extruded hole, the hole's diameter; in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                diameter?: number | undefined;
+                /**
+                 * For a dimple, emboss or bead: the walls' slope from square, in degrees. Left out or 0, square
+                 * walls.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                draft?: number | undefined;
+                /**
+                 * For a louver or bridge: its ramp's angle from the face, in degrees. Left out or 0, 45.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 90
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * For a louver or bridge: the width of the slits that free it, in model units. Left out or 0, a
+                 * tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                kerf?: number | undefined;
+                /**
+                 * The inner radius of the forms' bends, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor a louver's or bridge's bends are laid out with. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the forms are recorded under, each as the name, a dot and its number. Left out or
+                 * empty, the form's kind and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, one of its bends by name and where to press gussets across it, for `fabrication.sheetMetal.gusset`,
+             * which stiffens the bend.
+             */
+            class SheetMetalGussetDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, across?: string, positions?: number[], width?: number, depth?: number, bendRadius?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The name of the cylindrical bend the gussets sit across, as `fabrication.sheetMetal.bendNames` lists it.
+                 * @default undefined
+                 */
+                across: string;
+                /**
+                 * Each gusset's center along the bend, in model units from the start of the bend's span.
+                 * @default undefined
+                 */
+                positions: number[];
+                /**
+                 * Each gusset's width along the bend, in model units; more than twice the thickness.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                width?: number | undefined;
+                /**
+                 * How far each gusset stands in from the bend's inner face at its middle, in model units.
+                 * @default 3
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                depth?: number | undefined;
+                /**
+                 * The inner radius of the gussets' bends, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The name the gussets are recorded under, each as the name, a dot and its number. Left out or
+                 * empty, `gusset` and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A sheet metal part for `fabrication.sheetMetal.check`, `fabrication.sheetMetal.regionNames` and `fabrication.sheetMetal.bendNames`,
+             * which read its record.
+             */
+            class SheetMetalPartDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+            }
+            /**
+             * A sheet metal part and the name of one of its regions, for `fabrication.sheetMetal.insideFace` and
+             * `fabrication.sheetMetal.outsideFace`.
+             */
+            class SheetMetalRegionDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+            }
+            /**
+             * A sheet metal part and the name of a role its last operation returned, for
+             * `fabrication.sheetMetal.facesOfRole`.
+             */
+            class SheetMetalRoleDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, role?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A key of the part's `roles`, such as `end` or `reliefs`.
+                 * @default undefined
+                 */
+                role: string;
+            }
+            /**
+             * A sheet metal part, a region and a point, for `fabrication.sheetMetal.insideEdgeNearest`, which picks the edge
+             * of the region's inside face nearest the point.
+             */
+            class SheetMetalEdgeNearestDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, point?: Base.Point3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * A point near the edge's middle.
+                 * @default undefined
+                 */
+                point: Base.Point3;
+            }
+            /**
+             * A sheet metal part, a region and a direction, for `fabrication.sheetMetal.insideEdgeToward`, which picks the
+             * edge of the region's inside face lying furthest that way.
+             */
+            class SheetMetalEdgeTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * The direction the edge lies furthest along, such as `[1, 0, 0]` for the edge at the largest x.
+                 * @default undefined
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * A sheet metal part, a region and a direction, for `fabrication.sheetMetal.endFaceToward`, which picks the face
+             * through the thickness at the region's outline lying furthest that way.
+             */
+            class SheetMetalEndFaceTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `flange1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * The direction the face lies furthest along, such as `[0, 0, 1]` for a flange's end at the
+                 * largest z.
+                 * @default undefined
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * A sheet metal part and two of its regions, for `fabrication.sheetMetal.edgeBetween`, which picks the edge
+             * where their faces meet, as `fabrication.sheetMetal.ripEdge` takes it.
+             */
+            class SheetMetalEdgeBetweenDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, first?: string, second?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The name of one region, as `fabrication.sheetMetal.regionNames` lists it.
+                 * @default undefined
+                 */
+                first: string;
+                /**
+                 * The name of the other region.
+                 * @default undefined
+                 */
+                second: string;
+            }
+            /**
+             * A sheet metal part and a color for each kind of face, for `fabrication.sheetMetal.colorByKind`, which returns
+             * the part with an appearance read from its record.
+             */
+            class SheetMetalColorByKindDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, regionColor?: Base.Color, bendColor?: Base.Color, formedColor?: Base.Color, formColor?: Base.Color, wallColor?: Base.Color, insideColor?: Base.Color, outsideColor?: Base.Color, edgeColor?: Base.Color, tangentEdgeColor?: Base.Color);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The color of the flat regions' faces, and of every face no other color here names.
+                 * @default #ffffff
+                 */
+                regionColor?: Base.Color | undefined;
+                /**
+                 * The color of the bends' faces, their ends through the thickness included.
+                 * @default #9fb8d6
+                 */
+                bendColor?: Base.Color | undefined;
+                /**
+                 * The color of the faces of formed regions, the smooth regions a formed loft makes.
+                 * @default #c6d2e0
+                 */
+                formedColor?: Base.Color | undefined;
+                /**
+                 * The color of the forms' faces: dimples, louvers, bridges, extruded holes, embosses, beads,
+                 * gussets and pockets.
+                 * @default #ff4400
+                 */
+                formColor?: Base.Color | undefined;
+                /**
+                 * The color of the faces through the thickness round the regions' outlines. Left out or empty,
+                 * the region color.
+                 * @default undefined
+                 * @optional true
+                 */
+                wallColor?: Base.Color | undefined;
+                /**
+                 * The color of the material's inside, which bends turn toward when they bend up, through every
+                 * bend; bend ends, walls and forms keep theirs. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                insideColor?: Base.Color | undefined;
+                /**
+                 * The color of the material's outside, the side opposite `insideColor`'s, painted the same way.
+                 * Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                outsideColor?: Base.Color | undefined;
+                /**
+                 * The color of the part's edges.
+                 * @default #5f6773
+                 */
+                edgeColor?: Base.Color | undefined;
+                /**
+                 * The color of the edges where the bends meet their flat regions, on both layers; the edge color
+                 * by default, so give it another to mark them.
+                 * @default #5f6773
+                 */
+                tangentEdgeColor?: Base.Color | undefined;
+            }
+            /**
+             * A sheet metal part, which lines of its bends to draw and, optionally, one bend by name, for
+             * `fabrication.sheetMetal.bendLines`.
+             */
+            class SheetMetalBendLinesDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, kind?: sheetMetalBendLineEnum, bend?: string, lift?: number);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * Which lines: where the bends meet the flat regions on the inside or the outside layer, or the
+                 * line halfway round each bend on that layer.
+                 * @default insideTangents
+                 */
+                kind?: sheetMetalBendLineEnum | undefined;
+                /**
+                 * The name of one bend, as `fabrication.sheetMetal.bendNames` lists it. Left out or empty, every bend's lines,
+                 * bend after bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                bend?: string | undefined;
+                /**
+                 * How far each line stands off the part, square to the bend's axis and away from the material, at
+                 * most halfway to the axis. Drawings lift lines clear of facets.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                lift?: number | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.cells2d` and `patterns.voronoi.cells2dWithReport`, which split the face
+             * into the seeds' Voronoi cells, as faces or as edges.
+             */
+            class VoronoiCells2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells2dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the cells fill. Its edges may be curved and it may have holes; a face that is
+                 * not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points the cells grow from, one cell a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build one face a cell, or the cells' edges with each edge two cells share made once.
+                 * @default faces
+                 */
+                output?: voronoiCells2dOutputEnum | undefined;
+                /**
+                 * With `edges`, whether to also build the pieces of the face's boundary that close the cells. Faces
+                 * come out the same either way.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or for `edges` lie closer than a millionth of the face's
+                 * diagonal: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A solid and seeds for `patterns.voronoi.cells3d` and `patterns.voronoi.cells3dWithReport`, which split the solid into
+             * the seeds' Voronoi cells, as solids, faces or edges.
+             */
+            class VoronoiCells3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells3dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The solid the cells fill, or a shape holding solids. Solids take any; faces and edges need one
+                 * convex solid of planar faces, such as a box.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build one solid a cell, the cells' faces with each face two cells share made once, or
+                 * the cells' edges with each edge made once.
+                 * @default solids
+                 */
+                output?: voronoiCells3dOutputEnum | undefined;
+                /**
+                 * With `faces` or `edges`, whether to also build those lying on the solid's boundary. Solids come
+                 * out the same either way.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or for `faces` and `edges` lie closer than a
+                 * hundred-thousandth of the solid's box diagonal: refuse them, or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.delaunay2d` and `patterns.voronoi.delaunay2dWithReport`, which join the
+             * seeds whose Voronoi cells meet in the face, by edges or by triangles.
+             */
+            class VoronoiDelaunay2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiDelaunayOutputEnum, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the seeds' cells are cut to: two seeds are joined only where their cells meet
+                 * inside it. A face that is not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points to join, one cell a seed. Seeds off the face's plane are projected onto it along its
+                 * normal, and the edges and triangles join the projections.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build an edge between every two seeds whose cells share an edge, or a triangle between
+                 * every three whose cells meet at a point.
+                 * @default edges
+                 */
+                output?: voronoiDelaunayOutputEnum | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a millionth of the face's diagonal: refuse them, or merge each
+                 * into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.perforate` and `patterns.voronoi.perforateWithReport`, which make a hole of
+             * each seed's cell, shrunk by a scale or an inset and rounded at its corners.
+             */
+            class VoronoiPerforateDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], factors?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, margin?: number, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face to perforate, holes of its own included. A face that is not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points whose cells become holes, one hole a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for `scale` or `inset`: scales from 0 to 1, closed up to 0.001 and opened at most
+                 * to 0.999, or insets of at least the face's tolerance.
+                 * @default []
+                 */
+                factors?: number[] | undefined;
+                /**
+                 * Whether each hole is its cell scaled about the cell's centroid, or its cell with every edge moved
+                 * inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each cell is scaled by, from 0.001 to 0.999; a hole's area is
+                 * its cell's times the factor squared.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each edge of a cell moves inward, in model units, at least the
+                 * face's tolerance; bars between neighbouring holes are twice as wide.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * The radius each hole's corners are rounded to, in model units; a corner too tight for it takes
+                 * the largest radius that fits. 0 leaves corners sharp.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The least distance a hole keeps from the face's outline and its own holes, in model units. A hole
+                 * that would come closer is left out.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                margin?: number | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.frames3d` and `patterns.voronoi.frames3dWithReport`, which build every
+             * face between the seeds' Voronoi cells once with a window, or with a `wall` each cell as a hollow solid.
+             */
+            class VoronoiFrames3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, wall?: voronoiWallEnum, thickness?: number, wallInset?: number, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for `scale` or `inset`, a face taking its cells' mean: scales from 0 to 1, whole up
+                 * to 0.001, or insets of at least the solid's tolerance.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * Whether each window is its face scaled about the face's centroid, or its face with every edge
+                 * moved inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each face is scaled by for its window, from 0.001 to 0.999.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each edge of a face moves inward for its window, in model units,
+                 * so each frame's border is that wide.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * The radius each window's corners are rounded to, in model units; a tight corner takes the
+                 * largest that fits. 0 leaves corners sharp, as a `wall` needs.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * Whether to frame each face flat, or make each cell a hollow wall, its inside scaled by
+                 * `thickness` or inset by `wallInset` and each window a tunnel through it.
+                 * @default none
+                 */
+                wall?: voronoiWallEnum | undefined;
+                /**
+                 * With `wall` `scale`, the wall's share of its cell: the inside is the cell scaled toward its
+                 * centroid by 1 less the share.
+                 * @default 0.1
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                thickness?: number | undefined;
+                /**
+                 * With `wall` `inset`, how far every face of a cell moves inward for its inside, in model units,
+                 * so each wall is that thick.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                wallInset?: number | undefined;
+                /**
+                 * Whether to also frame the cells' faces on the solid's boundary; with a `wall`, whether those
+                 * faces get windows or stay closed.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.beams2d` and `patterns.voronoi.beams2dWithReport`, which put a beam on
+             * every edge of the seeds' Voronoi cells, with a sphere at each node.
+             */
+            class VoronoiBeams2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the cells fill. Its edges may be curved and it may have holes; curved pieces of
+                 * its boundary get no beam.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points the cells grow from, one cell a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * One radius a seed for `radius`, at least a ten-millionth; a beam takes the mean of the cells it
+                 * lies between, so a field can grade the beams.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * The radius of every beam, in model units, at least a ten-millionth.
+                 * @default 0.05
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                radius?: number | undefined;
+                /**
+                 * 0 for round beams, or from 3 to 12 for beams with that many flat sides.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 12
+                 * @step 1
+                 */
+                sides?: number | undefined;
+                /**
+                 * The radius of the sphere at each node, in model units, 0 for none. Left out, each node takes the
+                 * radius of its widest beam.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                nodeRadius?: number | undefined;
+                /**
+                 * Whether to build the beams and spheres as solids, or only the edges the beams follow.
+                 * @default solids
+                 */
+                build?: voronoiBeamBuildEnum | undefined;
+                /**
+                 * Whether to also put beams on the cells' edges that lie on the face's boundary.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a millionth of the face's diagonal: refuse them, or merge each
+                 * into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.beams3d` and `patterns.voronoi.beams3dWithReport`, which put a beam on
+             * every edge of the seeds' Voronoi cells, with a sphere at each node.
+             */
+            class VoronoiBeams3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * One radius a seed for `radius`, at least a ten-millionth; a beam takes the mean of the cells
+                 * around its edge, so a field can grade the beams.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * The radius of every beam, in model units, at least a ten-millionth.
+                 * @default 0.05
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                radius?: number | undefined;
+                /**
+                 * 0 for round beams, or from 3 to 12 for beams with that many flat sides.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 12
+                 * @step 1
+                 */
+                sides?: number | undefined;
+                /**
+                 * The radius of the sphere at each node, in model units, 0 for none. Left out, each node takes the
+                 * radius of its widest beam.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                nodeRadius?: number | undefined;
+                /**
+                 * Whether to build the beams and spheres as solids, or only the edges the beams follow.
+                 * @default solids
+                 */
+                build?: voronoiBeamBuildEnum | undefined;
+                /**
+                 * Whether to also put beams on the cells' edges that lie on the solid's boundary.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A solid and seeds for `patterns.voronoi.foam` and `patterns.voronoi.foamWithReport`, which make the solid into
+             * foam: one solid holding a void in each seed's Voronoi cell, sealed or joined through windows.
+             */
+            class VoronoiFoamDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, skin?: number, windows?: voronoiWindowsEnum, windowScale?: number, windowInset?: number, wallWindows?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The one solid the foam fills. In a solid that is not convex of planar faces, only cells wholly
+                 * inside it get a void.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell and its void a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for the voids' `scale` or `inset`: scales from 0 to 1, solid up to 0.001, or insets
+                 * of at least the solid's tolerance.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * Whether each void is its cell scaled about the cell's centroid, or its cell with every face moved
+                 * inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each cell is scaled by for its void, from 0.001 to 0.999.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each face of a cell moves inward for its void, in model units, so
+                 * two neighbouring voids are their two insets apart.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * How far every void keeps from the solid's outside, in model units. Left out, 0 for scaled voids
+                 * and the inset for inset ones.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                skin?: number | undefined;
+                /**
+                 * Whether the voids stay sealed, or open into each other through a window in each face two voids
+                 * share, scaled by `windowScale` or inset by `windowInset`.
+                 * @default none
+                 */
+                windows?: voronoiWindowsEnum | undefined;
+                /**
+                 * With `windows` `scale`, the factor each shared face is scaled by about its centroid for its
+                 * window.
+                 * @default 0.5
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                windowScale?: number | undefined;
+                /**
+                 * With `windows` `inset`, how far each edge of a shared face moves inward for its window, in model
+                 * units.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                windowInset?: number | undefined;
+                /**
+                 * With `windows`, whether the voids also open through the solid's own faces, in a box or a convex
+                 * solid of planar faces.
+                 * @default false
+                 */
+                wallWindows?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or with windows seeds closer than a hundred-thousandth of
+                 * the solid's box diagonal: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.compSolid`, which builds the seeds' Voronoi cells as one compsolid
+             * whose cells share every face they meet along.
+             */
+            class VoronoiCompSolidDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A shape and how far and how strongly it reaches, for `patterns.voronoi.affector`, which makes it an affector that
+             * grades seeds, sizes, weights or factors.
+             */
+            class VoronoiAffectorDto<T> {
+                constructor(shape?: T, radius?: number, strength?: number, falloff?: voronoiFalloffEnum, mode?: voronoiAffectorModeEnum);
+                /**
+                 * The shape whose nearness grades the cells: points as vertices, curves, faces, shells or solids.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * How far the influence reaches from the shape, in model units; from this distance on it is 0.
+                 * @default 1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The influence at the shape itself, from 0 to 1, which the falloff carries down to 0 at `radius`.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.05
+                 */
+                strength?: number | undefined;
+                /**
+                 * How the influence falls from `strength` at the shape to 0 at `radius`.
+                 * @default linear
+                 */
+                falloff?: voronoiFalloffEnum | undefined;
+                /**
+                 * Whether a solid or closed shell gives full influence inside it, or falls off with the distance to
+                 * its boundary on both sides.
+                 * @default auto
+                 */
+                mode?: voronoiAffectorModeEnum | undefined;
+            }
+            /**
+             * Points and affectors for `patterns.voronoi.field`, which gives the affectors' combined influence at each point,
+             * mapped onto a range.
+             */
+            class VoronoiFieldDto<T> {
+                constructor(points?: Base.Point3[], affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum, from?: number, to?: number);
+                /**
+                 * The points to read the field at, such as the seeds of the cells it should grade.
+                 * @default undefined
+                 */
+                points: Base.Point3[];
+                /**
+                 * The affectors, each made by `patterns.voronoi.affector`. Left empty, the field is `from` at every point.
+                 * @default []
+                 */
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                /**
+                 * How the influences of several affectors combine at a point.
+                 * @default max
+                 */
+                combine?: voronoiCombineEnum | undefined;
+                /**
+                 * The value a point out of every affector's reach gets, an influence of 0.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                from?: number | undefined;
+                /**
+                 * The value a point at full influence gets, an influence of 1; the values between follow linearly.
+                 * @default 1
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                to?: number | undefined;
+            }
+            /**
+             * How to place seeds and grade their spacing, shared by `patterns.voronoi.seeds2d` and
+             * `patterns.voronoi.seeds3d`.
+             */
+            abstract class VoronoiSeedsSharedDto<T> {
+                /**
+                 * How the seeds are placed: uniformly at random, on a jittered grid, or evenly spaced by Poisson
+                 * sampling.
+                 * @default random
+                 */
+                method?: voronoiSeedMethodEnum | undefined;
+                /**
+                 * With `random`, how many seeds to place.
+                 * @default 100
+                 * @minimum 0
+                 * @maximum 1000000
+                 * @step 1
+                 */
+                count?: number | undefined;
+                /**
+                 * With `grid`, the distance between neighbouring grid points, in model units.
+                 * @default 0.1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                spacing?: number | undefined;
+                /**
+                 * With `grid`, how far each seed moves from its grid point at random, as a share of `spacing` from
+                 * 0 to 1.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.05
+                 */
+                jitter?: number | undefined;
+                /**
+                 * With `poisson`, the spacing between seeds where the affectors' field is 0, in model units.
+                 * @default 0.1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                maxSpacing?: number | undefined;
+                /**
+                 * With `poisson`, the spacing where the field is 1, in model units. Left out, it is `maxSpacing`,
+                 * so the spacing is even.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minSpacing?: number | undefined;
+                /**
+                 * How many rounds of Lloyd relaxation move each seed to its cell's centre, evening the cells out;
+                 * at most 100.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 100
+                 * @step 1
+                 */
+                relax?: number | undefined;
+                /**
+                 * The number the random draws start from; the same number gives the same seeds.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 9007199254740991
+                 * @step 1
+                 */
+                seed?: number | undefined;
+                /**
+                 * With `poisson` and affectors, how many points along the longest side the field is sampled at,
+                 * from 2 to 256; 0 reads it exactly, which is slower.
+                 * @default 32
+                 * @minimum 0
+                 * @maximum 256
+                 * @step 1
+                 */
+                fieldResolution?: number | undefined;
+                /**
+                 * The affectors that grade the `poisson` spacing, each made by `patterns.voronoi.affector`.
+                 * @default []
+                 */
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                /**
+                 * How the influences of several affectors combine at a point.
+                 * @default max
+                 */
+                combine?: voronoiCombineEnum | undefined;
+            }
+            /**
+             * A planar face and how to place seeds in it, for `patterns.voronoi.seeds2d`.
+             */
+            class VoronoiSeeds2dDto<F, T> extends VoronoiSeedsSharedDto<T> {
+                constructor(face?: F, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                /**
+                 * The planar face to place the seeds in. Its edges may be curved and it may have holes.
+                 * @default undefined
+                 */
+                face: F;
+            }
+            /**
+             * A solid and how to place seeds in it, for `patterns.voronoi.seeds3d`.
+             */
+            class VoronoiSeeds3dDto<T> extends VoronoiSeedsSharedDto<T> {
+                constructor(shape?: T, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                /**
+                 * The solid to place the seeds in; one that is not convex of planar faces tests each point.
+                 * @default undefined
+                 */
+                shape: T;
+            }
         }
         /**
      * The Three.js build's re-export of the shared primitive types, so engine-specific code sees Point3,
@@ -24797,12 +27724,13 @@ declare namespace Bit {
          * objects. Passing an existing drawn object back in updates it in place.
          */
         declare namespace Draw {
-            type DrawOptions = DrawOcctShapeOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions | DrawOcctDocumentOptions | DrawHatchedSectionOptions;
+            type DrawOptions = DrawOcctShapeOptions | DrawOcctSheetOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions | DrawOcctDocumentOptions | DrawHatchedSectionOptions;
             /**
              * A kernel shape with the looks to draw it in: a base look for the whole shape and groups of
              * faces that override it, by the face indexes `shapes.face.getFaces` gives, with the colors of
-             * its edges. A part that `occt.design.build` returns is one already; drawn, the shape becomes
-             * one mesh.
+             * its edges. A part that `occt.design.build` returns is one already, and so is a shape with
+             * roles, such as a sheet metal part, drawn in the colors of the options, or a sheet metal part
+             * in its looks given `draw.optionsOcctSheet`; drawn, the shape becomes one mesh.
              */
             interface ShapeWithAppearance {
                 /** The shape to draw, as the Bitbybit OCCT Kernel returns it. */
@@ -24841,7 +27769,7 @@ declare namespace Bit {
              * `number[]`, and drawing one is ordinary. Dropping these arms would narrow the union at the cost
              * of making the library's own output undrawable without a cast.
              */
-            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.TDocStdDocumentPointer | Models.OCCT.DocumentAnnotations | Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
+            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.TDocStdDocumentPointer | Models.OCCT.DocumentAnnotations | Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | (Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance)[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
             /**
              * Metadata a drawn tag carries so that handing it back updates it in place.
              */
@@ -25306,6 +28234,101 @@ declare namespace Bit {
                  * @optional true
                  */
                 analysisMax?: number | undefined;
+            }
+            /**
+             * Feeds `draw.optionsOcctSheet`: sheet metal parts, alone or in a list, drawn in their looks, a
+             * color per kind of face, edges and bend lines. Other shape options take the scene's defaults; a
+             * list's other shapes take the region color.
+             */
+            class DrawOcctSheetOptions {
+                constructor(regionColour?: Base.Color, bendColour?: Base.Color, formedColour?: Base.Color, formColour?: Base.Color, wallColour?: Base.Color, insideColour?: Base.Color, outsideColour?: Base.Color, edgeColour?: Base.Color, edgeWidth?: number, tangentEdgeColour?: Base.Color, drawBendLines?: boolean, bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum, bendLineColour?: Base.Color, bendLineWidth?: number);
+                /**
+                 * The color of the flat regions' faces, and of every face no other color here names.
+                 * @default #ffffff
+                 */
+                regionColour?: Base.Color | undefined;
+                /**
+                 * The color of the bends' faces, their ends through the thickness included.
+                 * @default #9fb8d6
+                 */
+                bendColour?: Base.Color | undefined;
+                /**
+                 * The color of the faces of formed regions, the smooth regions a formed loft makes.
+                 * @default #c6d2e0
+                 */
+                formedColour?: Base.Color | undefined;
+                /**
+                 * The color of the forms' faces: dimples, louvers, bridges, extruded holes, embosses, beads,
+                 * gussets and pockets.
+                 * @default #ff4400
+                 */
+                formColour?: Base.Color | undefined;
+                /**
+                 * The color of the faces through the thickness round the regions' outlines. Left out or empty,
+                 * the region color.
+                 * @default undefined
+                 * @optional true
+                 */
+                wallColour?: Base.Color | undefined;
+                /**
+                 * The color of the material's inside, which bends turn toward when they bend up, through
+                 * every bend; bend ends, walls and forms keep theirs. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                insideColour?: Base.Color | undefined;
+                /**
+                 * The color of the material's outside, the side opposite `insideColour`'s, painted the same
+                 * way. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                outsideColour?: Base.Color | undefined;
+                /**
+                 * The color of the part's edges.
+                 * @default #5f6773
+                 */
+                edgeColour?: Base.Color | undefined;
+                /**
+                 * The width of the part's edge lines, read as a shape's `edgeWidth`; half a shape's by default,
+                 * as a sheet has many short edges through its thickness.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                edgeWidth?: number | undefined;
+                /**
+                 * The color of the edges where the bends meet their flat regions, on both layers; the edge color
+                 * by default, so give it another to mark them.
+                 * @default #5f6773
+                 */
+                tangentEdgeColour?: Base.Color | undefined;
+                /**
+                 * When true, the bends' lines are drawn over the part, as `occt.fabrication.sheetMetal.bendLines` gives
+                 * them.
+                 * @default false
+                 */
+                drawBendLines?: boolean | undefined;
+                /**
+                 * Which lines of each bend are drawn: where it meets its regions on the inside or the outside
+                 * layer, or halfway round it.
+                 * @default insideTangents
+                 */
+                bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum | undefined;
+                /**
+                 * The color of the bend lines, the wire accent, as faces and wires are white in light looks.
+                 * @default #ff6a00
+                 */
+                bendLineColour?: Base.Color | undefined;
+                /**
+                 * The width of the bend lines, read as a shape's `edgeWidth`.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendLineWidth?: number | undefined;
             }
             /**
              * Built by `draw.optionsMeshing` for the `meshing` of `DrawOcctDocumentOptions`: how closely the
@@ -37893,6 +40916,10 @@ declare namespace Bit {
              * build, whatever order the components are in. When the build is given several versions of the
              * document, the first eight digits of the version follow, so two revisions placed together stay two
              * parts. Tools may show the first eight digits of the key.
+             *
+             * A part whose body is a sheet body carries `sheet`: its record, which with the shape makes a part
+             * `occt.fabrication.sheetMetal` takes (`{ shape, record: sheet.record, roles: {}, frames: {} }`), its
+             * thickness, how many bends it has and the gauge it was started with.
              */
             interface DesignBuiltPart<T> {
                 id: string;
@@ -37911,6 +40938,17 @@ declare namespace Bit {
                 connectors: DesignBuiltConnector[];
                 document?: string;
                 parameters: Record<string, number | string>;
+                sheet?: DesignBuiltSheet;
+            }
+            /**
+             * What a built sheet part is as sheet metal: its `record` as `occt.fabrication.sheetMetal` writes it,
+             * its `thickness`, how many `bends` it has, and the material its start feature named as its `gauge`.
+             */
+            interface DesignBuiltSheet {
+                record: string;
+                thickness: number;
+                bends: number;
+                gauge?: string;
             }
             /**
              * A connector of a built part: its `id` and the frame it resolved to, in the part's own coordinates.
@@ -37974,13 +41012,16 @@ declare namespace Bit {
              * An outcome the caller made, or kept from an earlier build, for the feature whose `hash` it carries: the
              * `shape`, and either the `names` of its faces in `shapes.face.getFaces` order, as a build names them,
              * or the `roles` a script gave its faces by index. A build takes it instead of making the feature, on
-             * a copy of `shape`, which the caller keeps and deletes.
+             * a copy of `shape`, which the caller keeps and deletes. The outcome of a sheet feature also carries
+             * its `sheet` record, as a built part's `sheet.record` holds it; one without it is made again, since
+             * no sheet feature can follow a body without its record.
              */
             interface DesignSuppliedOutcome<T> {
                 hash: string;
                 shape: T;
                 names?: string[][];
                 roles?: Record<string, number[]>;
+                sheet?: string;
             }
             /**
              * A feature a build could not make itself, waiting for the caller: the script feature's `id`, its JSON
@@ -38776,7 +41817,7 @@ declare namespace Bit {
             /**
              * One feature of a design document.
              */
-            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature;
+            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature | DesignSheetPlateFeature | DesignSheetContourFeature | DesignSheetLoftFeature | DesignSheetSweepFeature | DesignSheetFlangeFeature | DesignSheetHemFeature | DesignSheetBendFeature | DesignSheetLanceFeature | DesignSheetJoinFeature | DesignSheetCloseCornerFeature | DesignSheetRipFeature | DesignSheetTabFeature | DesignSheetCutFeature | DesignSheetRoundCornersFeature | DesignSheetFormFeature | DesignSheetGussetFeature;
             /**
              * How a part or a material looks: `color` as `#rrggbb`, and `metallic`, `roughness` and `opacity`
              * from 0 to 1. `emissive` is the colour the surface gives off, as `#rrggbb`, and `emissiveStrength`
@@ -38831,7 +41872,8 @@ declare namespace Bit {
             type DesignProperties = Record<string, DesignPropertyValue>;
             /**
              * A material: what it is made of, as a bill of materials and the mass need it. `density` is in
-             * kilograms per cubic metre; `standard` names the grade, such as `EN AW-6061`.
+             * kilograms per cubic metre; `standard` names the grade, such as `EN AW-6061`. A `sheet` block makes
+             * it a gauge, the sheet settings a feature that starts a sheet body takes by naming it.
              */
             interface DesignMaterial extends DesignExtensible {
                 id: string;
@@ -38840,6 +41882,7 @@ declare namespace Bit {
                 standard?: string;
                 appearance?: DesignAppearance;
                 properties?: DesignProperties;
+                sheet?: DesignSheetSettings;
             }
             /**
              * A product the document makes: the body it is, under a stable `id` that renaming keeps, with its
@@ -38921,7 +41964,8 @@ declare namespace Bit {
              * A parametric part model as data: named `parameters` and `configurations`, an ordered list of
              * `features` that build bodies, and the `parts` they are (every body that is not used up, when left
              * out). `id` is a UUID that stays with the document for life; `units` default to millimetres and
-             * `up` to `y`; `apis` records the kernel API its operations were written against.
+             * `up` to `y`; `apis` records the kernel API its operations were written against; `sheet` holds the
+             * defaults of every sheet body its features start.
              */
             interface DesignPartDocument extends DesignExtensible {
                 $schema?: string;
@@ -38935,6 +41979,7 @@ declare namespace Bit {
                 apis?: DesignApis;
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                sheet?: DesignSheetSettings;
                 features: DesignFeature[];
                 parts?: DesignPart[];
                 materials?: DesignMaterial[];
@@ -39265,6 +42310,365 @@ declare namespace Bit {
                 frame: Base.Frame;
                 parts: DesignSectionPart<T>[];
                 components?: DesignSectionComponent[];
+            }
+            /**
+             * One row of a shop's bend table: a sheet `thickness`, an inner bend `radius` and a bend `angle` in
+             * degrees, and what a bend of them takes, `value`: its K-factor, its bend allowance or its bend
+             * deduction, as `gives` says (`kFactor` when left out). Each number takes the default
+             * `occt.fabrication.sheetMetal.create.bendTableRow` gives it when left out.
+             */
+            interface DesignSheetBendTableRow {
+                thickness?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                gives?: "kFactor" | "allowance" | "deduction";
+                value?: DesignNumber;
+            }
+            /**
+             * The settings of a sheet, as `occt.fabrication.sheetMetal`'s start operations take them: its
+             * `thickness`, the inner `bendRadius` of its bends (the thickness when left out), the `kFactor` or
+             * the `bendTable` a bend that folds drawn material is laid out by, the `relief` beside a bend that
+             * stops short of an end of its edge (`rectangular`, `obround`, `tear` or `none`) with its
+             * `reliefWidth` and `reliefDepth`, the `cornerRelief` where mitred flanges meet (`bendRegion`,
+             * `circular` or `square`) with its `cornerReliefSize`, and the shop's `minimumFlange` and
+             * `minimumRadius`. Each setting left out takes the start operation's default. The document's `sheet`
+             * gives the defaults of every sheet it starts, a material's makes it a gauge a start feature names,
+             * and a start feature's own settings lie over both; the sheet records them, so every later sheet
+             * feature inherits them unless it gives its own.
+             */
+            interface DesignSheetSettings {
+                thickness?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                bendTable?: DesignSheetBendTableRow[];
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+                minimumFlange?: DesignNumber;
+                minimumRadius?: DesignNumber;
+            }
+            /**
+             * What every feature that starts a sheet body shares: the sheet's settings, over those of the
+             * `gauge` it names, a material with a `sheet` block (or `{ "expr": "..." }` that gives one), over the
+             * document's `sheet`. A part whose body it starts takes the gauge as its material when it names none.
+             * Its regions are named by its id: the first `<id>`, then `<id>.2` and on, its bends `<id>.b1` and on.
+             * Every region's faces are named `inside` and `outside`, and every bend's `bend`, `bend.inner`,
+             * `bend.outer` and `bend.ends`, each also with the region's or the bend's name as `from`.
+             */
+            interface DesignSheetStartBase extends DesignFeatureBase, DesignSheetSettings {
+                gauge?: DesignText;
+            }
+            /**
+             * Starts a sheet body from the face the sketch `profile` draws, as
+             * `occt.fabrication.sheetMetal.plate` does: the face is the sheet's `inside` face and its thickness
+             * grows to its `back` (the default), its `front` or both sides `centered`. The faces through the
+             * thickness are named `walls`, each also with the sketch command it was drawn by as `from`.
+             */
+            interface DesignSheetPlateFeature extends DesignSheetStartBase {
+                type: "sheetPlate";
+                profile: string;
+                side?: "back" | "front" | "centered";
+            }
+            /**
+             * Starts a sheet body from the open outline of straight lines the sketch `profile` draws, as
+             * `occt.fabrication.sheetMetal.contour` does: every corner a bend, the outline run `length` along
+             * `direction` (the sketch's normal when left out), or half of it each way when `symmetric`. Each
+             * segment is a region. Its faces at the outline's ends are named `start` and `end`, and those where
+             * the run starts and stops `sides`.
+             */
+            interface DesignSheetContourFeature extends DesignSheetStartBase {
+                type: "sheetContour";
+                profile: string;
+                direction?: DesignPoint;
+                length?: DesignNumber;
+                side?: "left" | "right" | "centered";
+                symmetric?: boolean;
+            }
+            /**
+             * Starts a sheet body lofted between the outlines of two sketches, as
+             * `occt.fabrication.sheetMetal.loft` does: `bent`, each curved edge split into `facetsPerBend` flat
+             * facets joined by bends and a closed loft opened by a seam `gap` wide, or `formed`, one smooth region
+             * between open outlines of lines and arcs whose corners round at `filletRadius`. Its faces are named
+             * `start`, `end`, `sides`, `seam` and `reliefs`.
+             */
+            interface DesignSheetLoftFeature extends DesignSheetStartBase {
+                type: "sheetLoft";
+                profiles: [
+                    string,
+                    string
+                ];
+                side?: "inside" | "outside" | "centered";
+                method?: "bent" | "formed";
+                facetsPerBend?: DesignNumber;
+                gap?: DesignNumber;
+                filletRadius?: DesignNumber;
+            }
+            /**
+             * Starts a sheet body by carrying the open outline the sketch `profile` draws along the outline of
+             * straight segments the sketch `path` draws, as `occt.fabrication.sheetMetal.sweep` does, its runs
+             * meeting mitred at each corner of the path a `gap` apart. The mitres' faces are named `mitres`.
+             */
+            interface DesignSheetSweepFeature extends DesignSheetStartBase {
+                type: "sheetSweep";
+                profile: string;
+                path: string;
+                side?: "left" | "right" | "centered";
+                gap?: DesignNumber;
+            }
+            /**
+             * One more bend and straight run of a flange after its first: the bend's `angle` in degrees, the
+             * same way as the first when above 0 and the other way when below, the run's `length`, and the bend's
+             * inner `bendRadius` (the flange's when left out).
+             */
+            interface DesignSheetFlangeSegment {
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                bendRadius?: DesignNumber;
+            }
+            /**
+             * Bends a flange off each straight edge `edges` names on a region's inside face of the sheet body
+             * `body`. One edge is `occt.fabrication.sheetMetal.flange`: `angle`, `length` as `lengthReference`
+             * measures it, `direction` (`up` rises the way the inside face looks), `position` against the edge,
+             * the extents, the slanted sides, a `profile` of more bends and runs, an `outline` sketch of its last
+             * run (drawn on the plane z 0, x along the edge and y from the bend), and the bend's own `bendRadius`,
+             * `kFactor` and relief. Several edges on one inside face are `flanges`: each runs its whole edge and
+             * neighbours meet mitred, `gap` apart, with the `cornerRelief` where their bends meet. Its faces are
+             * named as the API names them, by its id: `end`, `sides`, `legEnds`, `reliefs` and `rim.1` on for one
+             * flange; `corners`, and each flange's own from 1 in the order of the edges, as `2.end`, for several.
+             * Its regions and bends are named as a start feature's.
+             */
+            interface DesignSheetFlangeFeature extends DesignFeatureBase {
+                type: "sheetFlange";
+                body: string;
+                edges: DesignEdgeReference;
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                lengthReference?: "outerSharp" | "innerSharp" | "tangent";
+                position?: "materialInside" | "materialOutside" | "bendOutside";
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                startSideAngle?: DesignNumber;
+                startSideOffset?: DesignNumber;
+                endSideAngle?: DesignNumber;
+                endSideOffset?: DesignNumber;
+                taperFrom?: "tangent" | "edge";
+                profile?: DesignSheetFlangeSegment[];
+                outline?: string;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                gap?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+            }
+            /**
+             * Folds the straight edge `edge` names on a region's inside face of the sheet body `body` back over
+             * the sheet, as `occt.fabrication.sheetMetal.hem` does: `closed` flat on it (the default), `open` with
+             * a `gap`, a `teardrop`, a `rolled` edge of `radius` or a `double` hem. Its faces are named as a
+             * single flange's.
+             */
+            interface DesignSheetHemFeature extends DesignFeatureBase {
+                type: "sheetHem";
+                body: string;
+                edge: DesignEdgeReference;
+                style?: "closed" | "open" | "teardrop" | "rolled" | "double";
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "inside" | "outside";
+                gap?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+            }
+            /**
+             * Folds the region whose inside face `face` names along the `line` through two points on its plane,
+             * at any angle to its outline, as `occt.fabrication.sheetMetal.bend` does; with an `offset` it jogs
+             * instead, two opposite bends that land the far side parallel. The `fixed` side of the line stays.
+             * The faces that moved are named `moved`; the region that moved and its bends are named by its id.
+             */
+            interface DesignSheetBendFeature extends DesignFeatureBase {
+                type: "sheetBend";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                offset?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Cuts a tongue `depth` long free on three sides of the hinge `line` on the plane of the region whose
+             * inside face `face` names, and bends it out, as `occt.fabrication.sheetMetal.lance` does. The slot's
+             * faces are named `walls`; the tongue and its bend are named by its id.
+             */
+            interface DesignSheetLanceFeature extends DesignFeatureBase {
+                type: "sheetLance";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                depth?: DesignNumber;
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Joins the sheet body `body` to the sheet body `to.body` with one bend, from the edge `edge` names on
+             * a region's inside face of the first to the edge `to.edge` names on one of the second, as
+             * `occt.fabrication.sheetMetal.join` does: cylindrical, or conical where `endRadius` differs from
+             * `bendRadius`. The second body is used up. Relief faces are named `reliefs`; the bend is named by its
+             * id.
+             */
+            interface DesignSheetJoinFeature extends DesignFeatureBase {
+                type: "sheetJoin";
+                body: string;
+                edge: DesignEdgeReference;
+                to: DesignSheetJoinTarget;
+                bendRadius?: DesignNumber;
+                endRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+            }
+            /**
+             * The sheet body a join joins to, `body`, and the edge `edge` names on a region's inside face of it,
+             * where the bend meets it.
+             */
+            interface DesignSheetJoinTarget {
+                body: string;
+                edge: DesignEdgeReference;
+            }
+            /**
+             * Closes the corner between two flanges of the sheet body `body` by extending their ends, as
+             * `occt.fabrication.sheetMetal.closeCorner` does: `ends` names each flange's end face at the corner,
+             * such as a flange's `legEnds` narrowed by a filter, and `kind` is `overlap` (the default),
+             * `underlap` or `butt`, `gap` apart.
+             */
+            interface DesignSheetCloseCornerFeature extends DesignFeatureBase {
+                type: "sheetCloseCorner";
+                body: string;
+                ends: [
+                    DesignFaceReference,
+                    DesignFaceReference
+                ];
+                kind?: "overlap" | "underlap" | "butt";
+                gap?: DesignNumber;
+            }
+            /**
+             * Rips a slot `gap` wide through the sheet body `body`: along the `line` through two points across
+             * the region whose inside face `face` names, in from its outline or a hole, as
+             * `occt.fabrication.sheetMetal.rip` does; or apart along the `edge` where two regions meet, as
+             * `occt.fabrication.sheetMetal.ripEdge` does. The slot's faces are named `walls`.
+             */
+            interface DesignSheetRipFeature extends DesignFeatureBase {
+                type: "sheetRip";
+                body: string;
+                face?: DesignFaceReference;
+                line?: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                edge?: DesignEdgeReference;
+                gap?: DesignNumber;
+            }
+            /**
+             * Adds the face the sketch `profile` draws on the plane of the region whose inside face `face` names
+             * to that region as a tab of the sheet's thickness, as `occt.fabrication.sheetMetal.tab` does. The
+             * tab's faces through the thickness are named `walls`.
+             */
+            interface DesignSheetTabFeature extends DesignFeatureBase {
+                type: "sheetTab";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+            }
+            /**
+             * Cuts every closed outline the sketch `profile` draws on the face `face` names square through the
+             * sheet body `body`, or pockets it `depth` deep, as `occt.fabrication.sheetMetal.cut` does. Its faces
+             * are named `walls` and `floors`.
+             */
+            interface DesignSheetCutFeature extends DesignFeatureBase {
+                type: "sheetCut";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+                depth?: DesignNumber;
+            }
+            /**
+             * Rounds or bevels the blank corners of the region whose inside face `face` names, as
+             * `occt.fabrication.sheetMetal.roundCorners` does: those of `kind` (`all`, `convex` or `concave`),
+             * `size` across, in `style` `round` or `bevel`. The faces the corners became are named `rounds`.
+             */
+            interface DesignSheetRoundCornersFeature extends DesignFeatureBase {
+                type: "sheetRoundCorners";
+                body: string;
+                face: DesignFaceReference;
+                size?: DesignNumber;
+                kind?: "all" | "convex" | "concave";
+                style?: "round" | "bevel";
+            }
+            /**
+             * Stamps forms of one `kind` into the face `face` names, as `occt.fabrication.sheetMetal.form` does:
+             * dimples, louvers, bridges or extruded holes at `points`, embosses along the closed outlines or beads
+             * along the paths the sketch `profile` draws, each kind with its own sizes. Every new face is named
+             * `forms`, and each form's also `<id>.<number>` from 1.
+             */
+            interface DesignSheetFormFeature extends DesignFeatureBase {
+                type: "sheetForm";
+                body: string;
+                face: DesignFaceReference;
+                kind?: "dimple" | "louver" | "bridge" | "extrudedHole" | "emboss" | "bead";
+                points?: DesignPoint[];
+                profile?: string;
+                along?: DesignPoint;
+                direction?: "up" | "down";
+                length?: DesignNumber;
+                width?: DesignNumber;
+                height?: DesignNumber;
+                depth?: DesignNumber;
+                diameter?: DesignNumber;
+                draft?: DesignNumber;
+                angle?: DesignNumber;
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Presses gussets across the one bend whose faces `across` names, such as `{ "of": "lip", "role":
+             * "bend" }`, at each of `positions` along it, as `occt.fabrication.sheetMetal.gusset` does. Every new
+             * face is named `forms`, and each gusset's also `<id>.<number>` from 1.
+             */
+            interface DesignSheetGussetFeature extends DesignFeatureBase {
+                type: "sheetGusset";
+                body: string;
+                across: DesignFaceReference;
+                positions: DesignNumber[];
+                width?: DesignNumber;
+                depth?: DesignNumber;
+                bendRadius?: DesignNumber;
             }
             /**
              * A shape's principal axes of inertia as a frame at its centre of mass: the direction is the axis
@@ -39636,6 +43040,73 @@ declare namespace Bit {
                 frames: Record<string, Base.Frame>;
             }
             /**
+             * What `operations.thickenPlanarShell` made of one face: its thickness, how its edges joined its
+             * neighbours, and what became of its holes.
+             */
+            interface PlanarThickenedFace {
+                /**
+                 * The face's position in the order the shape's faces are listed, from 0.
+                 */
+                face: number;
+                /**
+                 * The thickness the face was given, in model units.
+                 */
+                thickness: number;
+                /**
+                 * How many of its edges were mitred to a neighbour at an angle.
+                 */
+                mitres: number;
+                /**
+                 * How many of its edges were cut square to a coplanar neighbour.
+                 */
+                squareCuts: number;
+                /**
+                 * How many of its edges were free and walled square to the face.
+                 */
+                walls: number;
+                /**
+                 * How many of its holes became tunnels through the thickness.
+                 */
+                tunnels: number;
+                /**
+                 * The holes left out because their tunnel would cut a mitre or a side, as positions among the
+                 * face's holes, from 0.
+                 */
+                closedHoles: number[];
+            }
+            /**
+             * What `operations.thickenPlanarShellWithReport` made of each face, and how the pieces met.
+             */
+            interface PlanarThickeningReport {
+                /**
+                 * One entry a face, in the order the shape's faces are listed.
+                 */
+                faces: PlanarThickenedFace[];
+                /**
+                 * How many corner faces close the solid where two pieces' corners at the end of a shared edge lie
+                 * apart, as at a free edge between faces of different thicknesses.
+                 */
+                openCorners: number;
+                /**
+                 * The distance below which two corners of the faces counted as one, in model units.
+                 */
+                tolerance: number;
+            }
+            /**
+             * The solid `operations.thickenPlanarShellWithReport` made, with its report.
+             */
+            interface ShapeWithPlanarThickeningReport<T> {
+                /**
+                 * The solid, a compound of solids for faces in groups that share no edge, or a compound of one
+                 * solid a face.
+                 */
+                shape: T;
+                /**
+                 * What each face became, and how the pieces met.
+                 */
+                report: PlanarThickeningReport;
+            }
+            /**
              * One sub-shape with something wrong: its kind, its index as the getter of that kind numbers it
              * (`shapes.face.getFaces` for a face, `shapes.edge.getEdges` for an edge, `shapes.vertex.getVertices`
              * for a vertex, and so on), and the names of the checks it fails, such as `NotClosed`,
@@ -39745,6 +43216,59 @@ declare namespace Bit {
                 face: T;
                 lines: T;
                 hatch: IO.DrawingHatchDto;
+            }
+            /**
+             * A sheet metal part: a solid of one thickness whose flat regions are joined by bends, with the
+             * record every later sheet metal operation reads. Each operation takes a part and returns a new
+             * one; the part it was given stays as it was.
+             */
+            interface SheetPart<T> extends ShapeWithRoles<T> {
+                /**
+                 * The solid.
+                 */
+                shape: T;
+                /**
+                 * The faces the operation that made the part added, by role, such as a flange's `end` and
+                 * `reliefs`: for each role, the indexes of its faces as `shapes.face.getFaces` numbers them, in
+                 * ascending order.
+                 */
+                roles: Record<string, number[]>;
+                /**
+                 * Each flat region's frame, by the region's name: its origin on the plane of the inside face, its
+                 * normal through the material toward the outside face.
+                 */
+                frames: Record<string, Base.Frame>;
+                /**
+                 * The sheet's record as JSON text: its thickness, its settings, and its regions, bends, seams and
+                 * forms by name, each with its faces as `shapes.face.getFaces` numbers them. The next operation
+                 * reads it; parse it to look inside.
+                 */
+                record: string;
+                /**
+                 * How the part is drawn, its faces grouped by kind, when `fabrication.sheetMetal.colorByKind` gave it one. An
+                 * operation reads no appearance and returns its part without one, since it numbers the faces anew.
+                 */
+                appearance?: DesignBuiltAppearance;
+            }
+            /**
+             * What `fabrication.sheetMetal.check` found: whether a part and its record still make a sheet of one
+             * thickness, and why not.
+             */
+            interface SheetCheckReport {
+                /**
+                 * True when the part is one valid solid that its record describes, and nothing has been added to
+                 * or taken from its layers.
+                 */
+                isSheet: boolean;
+                /**
+                 * Each reason the part is not a sheet, one sentence each, naming the region, bend or face; a
+                 * record that no longer matches the shape is the one problem.
+                 */
+                problems: string[];
+                /**
+                 * Notes that leave it a sheet, such as a bend tighter than the sheet's `minimumRadius`.
+                 */
+                warnings: string[];
             }
             /**
              * A straight segment from the current point to `to`, which is a sketch point, or an offset from the
@@ -39926,6 +43450,434 @@ declare namespace Bit {
                 width: number;
                 height: number;
                 center: Base.Point3;
+            }
+            /**
+             * One piece `patterns.voronoi.frames3d` built: a flat frame, the face between two cells or between a
+             * cell and the solid's boundary with its window, or with a `wall` one cell's hollow solid.
+             */
+            interface VoronoiFramePiece extends VoronoiPiece {
+                /**
+                 * For a flat frame with `shrink` `scale`, the scale its window was made with: the setting, or the
+                 * mean of its cells' sizes after the rule that keeps a face whole or caps it at 0.999.
+                 */
+                scale?: number;
+                /**
+                 * For a flat frame with `shrink` `inset`, the inset its window was made with: the setting, or the
+                 * mean of its cells' sizes.
+                 */
+                inset?: number;
+                /**
+                 * For a flat frame, whether it has a window; a face too small for one, or closed by its size, stays
+                 * whole. Left out with a `wall`.
+                 */
+                window?: boolean;
+                /**
+                 * With a `wall`, whether the cell is hollow; a cell its wall would leave nothing of stays solid.
+                 */
+                hollow?: boolean;
+                /**
+                 * With a `wall`, how many windows the cell opens.
+                 */
+                windows?: number;
+                /**
+                 * With a `wall`, how many of the cell's windows were closed: a face too small for its window at
+                 * either end, or one whose neighbour stayed solid.
+                 */
+                closedWindows?: number;
+            }
+            /**
+             * What `patterns.voronoi.frames3d` built for each seed's cell and each frame or hollow cell.
+             */
+            interface VoronoiFramesReport extends VoronoiReport<VoronoiCell3d> {
+                /**
+                 * One entry a child of the compound, in order: a frame, or with a `wall` a cell.
+                 */
+                pieces: VoronoiFramePiece[];
+            }
+            /**
+             * One piece `patterns.voronoi.beams2d` or `patterns.voronoi.beams3d` built: a beam or the sphere at a
+             * node.
+             */
+            interface VoronoiBeamPiece extends VoronoiPiece {
+                /**
+                 * For a beam, its position in the report's `struts`; left out for a sphere.
+                 */
+                strut?: number;
+                /**
+                 * For a sphere, its node's position in the report's `nodes`; left out for a beam.
+                 */
+                node?: number;
+                /**
+                 * The beam's or the sphere's radius.
+                 */
+                radius: number;
+            }
+            /**
+             * The beams as plain data, ready for analysis or a lattice of another kind: the nodes, the struts
+             * between them and their radii.
+             */
+            interface VoronoiBeamGraph {
+                /**
+                 * Every end of a beam once, ends that coincide joined into one node.
+                 */
+                nodes: Base.Point3[];
+                /**
+                 * One pair of node positions a beam, from its edge's start to its end.
+                 */
+                struts: [
+                    number,
+                    number
+                ][];
+                /**
+                 * One radius a beam, in the order of `struts`.
+                 */
+                radii: number[];
+                /**
+                 * One radius a node, in the order of `nodes`: its sphere's, or its widest beam's.
+                 */
+                nodeRadii: number[];
+            }
+            /**
+             * What `patterns.voronoi.beams2d` or `patterns.voronoi.beams3d` built for each seed's cell and each
+             * beam and sphere, with the beams as a graph.
+             */
+            interface VoronoiBeamsReport<C extends VoronoiCellBase> extends VoronoiReport<C>, VoronoiBeamGraph {
+                /**
+                 * One entry a child of the compound: the beams first, then the spheres.
+                 */
+                pieces: VoronoiBeamPiece[];
+                /**
+                 * How many curved pieces of a face's boundary, such as the arcs of a hole, got no beam.
+                 */
+                skippedCurves: number;
+            }
+            /**
+             * What `patterns.voronoi.beams2d` built in a face, with each cell's area.
+             */
+            type VoronoiBeamsReport2d = VoronoiBeamsReport<VoronoiCell2d>;
+            /**
+             * What `patterns.voronoi.beams3d` built in a solid, with each cell's volume.
+             */
+            type VoronoiBeamsReport3d = VoronoiBeamsReport<VoronoiCell3d>;
+            /**
+             * What became of a cell's void in `patterns.voronoi.foam`: `made`; `closed`, its size of 0.001 or less
+             * or a shrink that left nothing; `notInside`, a cell not wholly inside a solid that is not convex;
+             * `tooClose`, a void nearer the solid's outside than the skin; `noCell`, its seed has no built cell.
+             */
+            type VoronoiVoidFate = "made" | "closed" | "notInside" | "tooClose" | "noCell";
+            /**
+             * One seed's cell in a foam, with its void.
+             */
+            interface VoronoiFoamCell extends VoronoiCell3d {
+                /**
+                 * The void's exact volume, or null when the cell has none.
+                 */
+                void: number | null;
+                /**
+                 * Whether the void was made, and why not.
+                 */
+                voidFate: VoronoiVoidFate;
+                /**
+                 * With `shrink` `scale`, the scale the void was made with; left out for a cell with no void.
+                 */
+                scale?: number;
+                /**
+                 * With `shrink` `inset`, the inset the void was made with; left out for a cell with no void.
+                 */
+                inset?: number;
+                /**
+                 * How many windows the cell's void opens; 0 without `windows`.
+                 */
+                windows: number;
+            }
+            /**
+             * What `patterns.voronoi.foam` made of each seed's cell, the skin it kept and the windows it opened.
+             */
+            interface VoronoiFoamReport extends VoronoiReport<VoronoiFoamCell> {
+                /**
+                 * The distance every void keeps from the solid's outside.
+                 */
+                skin: number;
+                /**
+                 * How many windows join two voids.
+                 */
+                windows: number;
+                /**
+                 * How many windows open a void through the solid's own faces.
+                 */
+                wallWindows: number;
+            }
+            /**
+             * The frames `patterns.voronoi.frames3dWithReport` built, with their report.
+             */
+            interface ShapeWithVoronoiFramesReport<T> {
+                /**
+                 * The compound of the frames, or with a `wall` of the hollow cells.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and frame.
+                 */
+                report: VoronoiFramesReport;
+            }
+            /**
+             * The beams `patterns.voronoi.beams2dWithReport` built in a face, with their report and graph.
+             */
+            interface ShapeWithVoronoiBeamsReport2d<T> {
+                /**
+                 * The compound of the beams and spheres, or of the edges with `build` `graph`.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed, beam and sphere, and the beams as a graph.
+                 */
+                report: VoronoiBeamsReport2d;
+            }
+            /**
+             * The beams `patterns.voronoi.beams3dWithReport` built in a solid, with their report and graph.
+             */
+            interface ShapeWithVoronoiBeamsReport3d<T> {
+                /**
+                 * The compound of the beams and spheres, or of the edges with `build` `graph`.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed, beam and sphere, and the beams as a graph.
+                 */
+                report: VoronoiBeamsReport3d;
+            }
+            /**
+             * The foam `patterns.voronoi.foamWithReport` made, with its report.
+             */
+            interface ShapeWithVoronoiFoamReport<T> {
+                /**
+                 * The one solid, its voids as inner shells, those joined through windows one shell a group.
+                 */
+                shape: T;
+                /**
+                 * What became of each seed's cell and void, the skin kept and the windows opened.
+                 */
+                report: VoronoiFoamReport;
+            }
+            /**
+             * An affector `patterns.voronoi.affector` made: a shape whose nearness grades seeds, sizes, weights or
+             * factors through `patterns.voronoi.field` and the seed methods.
+             */
+            interface VoronoiAffector<T> {
+                /**
+                 * The shape whose nearness counts.
+                 */
+                shape: T;
+                /**
+                 * How far its influence reaches, in model units.
+                 */
+                radius: number;
+                /**
+                 * Its influence at the shape itself, from 0 to 1.
+                 */
+                strength: number;
+                /**
+                 * How its influence falls from `strength` to 0 at `radius`.
+                 */
+                falloff: OCCT.voronoiFalloffEnum;
+                /**
+                 * How its shape is measured.
+                 */
+                mode: OCCT.voronoiAffectorModeEnum;
+            }
+            /**
+             * What became of a seed: `built`, its cell was made; `empty`, its cell holds no part of the face or
+             * solid, as a seed far outweighed by its neighbours has none; `merged`, it was too close to an
+             * earlier seed and merged into it; `dropped`, it lay outside and was dropped.
+             */
+            type VoronoiCellState = "built" | "empty" | "merged" | "dropped";
+            /**
+             * Where a built cell lies against the face or solid: `inside`, cut to it exactly, with no boolean;
+             * `crossing`, across its boundary, and cut to it by a boolean; `outside`, wholly beyond it.
+             */
+            type VoronoiCellPlacement = "inside" | "outside" | "crossing";
+            /**
+             * What became of a seed's hole in `patterns.voronoi.perforate`: `made`; `consumed`, the scale or inset left
+             * nothing of it, or its factor of 0.001 or less kept the cell closed; `tooClose`, it would have come
+             * closer than the margin to the face's outline or its own holes; `noCell`, its seed has no built cell.
+             */
+            type VoronoiHoleFate = "made" | "consumed" | "tooClose" | "noCell";
+            /**
+             * One piece of the shape a `voronoi` method made: a child of the compound, in order, or a hole of a
+             * perforated face, in the order of its seeds.
+             */
+            interface VoronoiPiece {
+                /**
+                 * The seeds whose cells the piece belongs to or lies between, as positions in the seed list: the
+                 * one cell of a face, solid or hole; the cells either side of an edge or face; every cell round an
+                 * edge in space; or the seeds a Delaunay edge or triangle joins.
+                 */
+                seeds: number[];
+                /**
+                 * The walls the piece lies on: the face's edges, numbered as `shapes.edge.getEdges` numbers them,
+                 * or the solid's faces, numbered as `shapes.face.getFaces` numbers them. Empty for a piece inside.
+                 */
+                walls: number[];
+            }
+            /**
+             * One seed's cell, as every `voronoi` report gives it.
+             */
+            interface VoronoiCellBase {
+                /**
+                 * The seed's position in the seed list.
+                 */
+                seed: number;
+                /**
+                 * What became of the seed.
+                 */
+                state: VoronoiCellState;
+                /**
+                 * For a merged seed, the position of the seed it was merged into; left out otherwise.
+                 */
+                mergedInto?: number;
+                /**
+                 * For a built cell, where it lies against the face or solid; left out otherwise.
+                 */
+                placement?: VoronoiCellPlacement;
+                /**
+                 * For a built cell, its centroid; left out otherwise.
+                 */
+                centroid?: Base.Point3;
+                /**
+                 * The positions in the report's `pieces` of every piece the seed belongs to.
+                 */
+                pieces: number[];
+            }
+            /**
+             * One seed's cell in a face.
+             */
+            interface VoronoiCell2d extends VoronoiCellBase {
+                /**
+                 * The cell's area, 0 for a cell not built. `patterns.voronoi.cells2d` gives it inside the face; the Delaunay
+                 * and perforation reports give a crossing cell's area before the face cuts it.
+                 */
+                area: number;
+            }
+            /**
+             * One seed's cell in a solid.
+             */
+            interface VoronoiCell3d extends VoronoiCellBase {
+                /**
+                 * The cell's volume inside the solid, 0 for a cell not built.
+                 */
+                volume: number;
+            }
+            /**
+             * What became of one seed's hole.
+             */
+            interface VoronoiHole {
+                /**
+                 * Whether the hole was made, and why not.
+                 */
+                fate: VoronoiHoleFate;
+                /**
+                 * For a made hole with `shrink` `scale`, the scale it was made with: the setting, or its seed's
+                 * factor, 0.999 for a factor of 0.999 or more.
+                 */
+                scale?: number;
+                /**
+                 * For a made hole with `shrink` `inset`, the inset it was made with: the setting, or its seed's
+                 * factor.
+                 */
+                inset?: number;
+                /**
+                 * For a made hole, its exact area, its rounded corners included.
+                 */
+                area?: number;
+                /**
+                 * For a made hole, how many of its corners took a smaller radius than the one asked, because it
+                 * did not fit.
+                 */
+                reducedCorners?: number;
+                /**
+                 * For a made hole, the smallest radius any of its corners took; the radius asked when none was
+                 * reduced.
+                 */
+                smallestRadius?: number;
+            }
+            /**
+             * One seed's cell in a perforated face, with its hole.
+             */
+            interface VoronoiPerforatedCell extends VoronoiCell2d {
+                /**
+                 * What became of the seed's hole.
+                 */
+                hole: VoronoiHole;
+            }
+            /**
+             * What a `voronoi` method built, for each seed in the order of the seeds and for each piece of the
+             * shape in its order, with the number of booleans it took.
+             */
+            interface VoronoiReport<C extends VoronoiCellBase> {
+                /**
+                 * One entry a seed, in the order of the seeds.
+                 */
+                cells: C[];
+                /**
+                 * One entry a piece of the shape, in its order.
+                 */
+                pieces: VoronoiPiece[];
+                /**
+                 * How many cells crossed the face's or solid's boundary and were cut to it by a boolean; 0 when
+                 * every cell was cut exactly.
+                 */
+                booleans: number;
+            }
+            /**
+             * What `patterns.voronoi.cells2d` or `patterns.voronoi.delaunay2d` built in a face, with each cell's area.
+             */
+            type VoronoiReport2d = VoronoiReport<VoronoiCell2d>;
+            /**
+             * What `patterns.voronoi.cells3d` built in a solid, with each cell's volume.
+             */
+            type VoronoiReport3d = VoronoiReport<VoronoiCell3d>;
+            /**
+             * What `patterns.voronoi.perforate` made of each seed's cell and hole.
+             */
+            type VoronoiPerforationReport = VoronoiReport<VoronoiPerforatedCell>;
+            /**
+             * A shape a `voronoi` method made in a face, with its report.
+             */
+            interface ShapeWithVoronoiReport2d<T> {
+                /**
+                 * The compound of the pieces.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and piece.
+                 */
+                report: VoronoiReport2d;
+            }
+            /**
+             * A shape `patterns.voronoi.cells3dWithReport` made in a solid, with its report.
+             */
+            interface ShapeWithVoronoiReport3d<T> {
+                /**
+                 * The compound of the pieces.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and piece.
+                 */
+                report: VoronoiReport3d;
+            }
+            /**
+             * A face `patterns.voronoi.perforateWithReport` perforated, with its report.
+             */
+            interface ShapeWithPerforationReport<T> {
+                /**
+                 * The face with its holes.
+                 */
+                shape: T;
+                /**
+                 * What became of each seed's cell and hole.
+                 */
+                report: VoronoiPerforationReport;
             }
         }
     }
@@ -55365,6 +59317,622 @@ declare namespace Bit {
         makeDraftToShapeWithHistory(inputs: Inputs.OCCT.MakeDraftToShapeDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
     }
     /**
+     * Parts built the way a shop makes them, grouped by process: `sheetMetal` builds sheet metal parts,
+     * flat regions of one thickness joined by bends, with their flanges, hems, folds, cuts and forms.
+     */
+    declare class OCCTFabrication {
+        readonly sheetMetal: OCCTSheetMetal;
+    }
+    /**
+     * Making the pieces a sheet metal operation takes in a list, one at a time: rows of a bend table
+     * and segments of a flange's profile. Each method returns one piece as plain data, the same object a
+     * script can write by hand, so a list of them is what `bendTable` or a flange's `profile` takes.
+     */
+    declare class OCCTSheetMetalCreate {
+        private readonly occWorkerManager;
+        /**
+         * Makes one row of a bend table: the K-factor, bend allowance or bend deduction that a bend of
+         * this thickness, inner radius and angle takes.
+         *
+         * A list of rows is the `bendTable` a part starts with, which every later bend of the part reads.
+         * @param inputs - The thickness, the inner radius and the angle the row is for, what it gives and the value
+         * @returns The row
+         * @group bend table
+         * @shortname bend table row
+         * @drawable false
+         * @example
+         * ```typescript
+         * const tight = await bitbybit.occt.fabrication.sheetMetal.create.bendTableRow({ thickness: 2, radius: 2, angle: 90, gives: Bit.Inputs.OCCT.sheetMetalBendTableValueEnum.kFactor, value: 0.42 });
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const base = await bitbybit.occt.fabrication.sheetMetal.plate({ face, thickness: 2, bendRadius: 2, bendTable: [tight] });
+         * ```
+         */
+        bendTableRow(inputs: Inputs.OCCT.SheetMetalBendTableRowDto): Promise<Inputs.OCCT.SheetMetalBendTableRowDto>;
+        /**
+         * Makes one segment of a flange's profile: a further bend of an angle and the straight run after
+         * it, turning Z shapes, clips, returns and steps into one flange.
+         *
+         * Left out, `bendRadius` is the part's.
+         * @param inputs - The bend's angle, the run's length and the bend's radius
+         * @returns The segment
+         * @group flange
+         * @shortname flange segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const step = await bitbybit.occt.fabrication.sheetMetal.create.flangeSegment({ angle: -90, length: 12 });
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * const zFlange = await bitbybit.occt.fabrication.sheetMetal.flange({ part: base, insideFace, edge, angle: 90, length: 20, profile: [step] });
+         * ```
+         */
+        flangeSegment(inputs: Inputs.OCCT.SheetMetalFlangeSegmentDto): Promise<Inputs.OCCT.SheetMetalFlangeSegmentDto>;
+    }
+    /**
+     * Sheet metal parts as a shop makes them: flat regions of one thickness joined by bends, with
+     * flanges, hems, folds, joins, cuts and stamped forms. Each operation returns a new part, whose record
+     * names its regions and bends.
+     *
+     * A region's inside face is the face it was drawn on; a bend that turns `up` rises toward the side
+     * it looks at. Pick faces and edges by name with `insideFace` and the other pickers; `create` makes
+     * bend table rows and flange segments. Lengths are in model units, angles in degrees. An operation
+     * records what it adds under `name`, by default its word and the lowest free number, as `flange2`.
+     *
+     * Experimental: the operations and the record may still change.
+     * @beta
+     */
+    declare class OCCTSheetMetal {
+        private readonly occWorkerManager;
+        readonly create: OCCTSheetMetalCreate;
+        /**
+         * Starts a sheet metal part from a flat face, given its thickness.
+         *
+         * The face is the plate's outline, holes included. With `side` `back` it stays the inside face,
+         * so flanges that bend up rise the way it faces. The sheet's settings given here, such as
+         * `bendRadius`, `kFactor` and `relief`, are recorded for every later operation to inherit.
+         * @param inputs - The face, the thickness, the side it grows to and the sheet's settings
+         * @returns The new part, its role `walls` the faces around its outline
+         * @group start
+         * @shortname plate
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const base = await bitbybit.occt.fabrication.sheetMetal.plate({ face, thickness: 2, bendRadius: 2, name: "base" });
+         * await bitbybit.draw.drawAnyAsync({ entity: base });
+         * ```
+         */
+        plate(inputs: Inputs.OCCT.SheetMetalPlateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part as a contour flange: an open profile of straight lines given a thickness and run
+         * along a direction, every corner a bend of the sheet's radius.
+         *
+         * Each segment becomes a region, `name`, `name.2` and on. Roles `start` and `end` hold the faces at
+         * the profile's ends, `sides` those where the run starts and stops.
+         * @param inputs - The profile, the direction and length to run it, the thickness and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname contour flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const profile = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 30, 0], [0, 0, 0], [50, 0, 0], [50, 30, 0]] });
+         * const channel = await bitbybit.occt.fabrication.sheetMetal.contour({ profile, direction: [0, 0, 1], length: 100, thickness: 2, name: "channel" });
+         * const web = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: channel, region: "channel.2" });
+         * ```
+         */
+        contour(inputs: Inputs.OCCT.SheetMetalContourDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part as a lofted flange between two profiles, such as a square-to-round transition.
+         *
+         * `bent` splits each curved edge into `facetsPerBend` flat facets joined by bends, opening a closed
+         * loft along a seam; `formed` rules open profiles of lines and arcs into one smooth region. Roles
+         * `start`, `end`, `sides`, `seam` and `reliefs`.
+         * @param inputs - The two profiles, the thickness, the method and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname lofted flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const square = await bitbybit.occt.shapes.wire.createSquareWire({ size: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const circle = await bitbybit.occt.shapes.wire.createCircleWire({ radius: 20, center: [0, 40, 0], direction: [0, 1, 0] });
+         * const hood = await bitbybit.occt.fabrication.sheetMetal.loft({ first: square, second: circle, thickness: 1, facetsPerBend: 4 });
+         * ```
+         */
+        loft(inputs: Inputs.OCCT.SheetMetalLoftDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part by carrying an open profile of straight lines along a path of straight
+         * segments, its runs meeting mitered at each corner of the path.
+         *
+         * The profile is drawn square to the path's first segment at its start; its segment along the
+         * path's plane becomes one web, `name`, round every corner. Role `mitres` holds the miters' faces.
+         * @param inputs - The profile, the path, the thickness and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname swept flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const profile = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 0, 0], [0, 0, -30], [0, 20, -30]] });
+         * const path = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 0, 0], [100, 0, 0], [100, 0, -80]] });
+         * const rim = await bitbybit.occt.fabrication.sheetMetal.sweep({ profile, path, thickness: 2, name: "rim" });
+         * ```
+         */
+        sweep(inputs: Inputs.OCCT.SheetMetalSweepDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Bends a flange off a straight edge of a region's inside face.
+         *
+         * The extents shorten or widen it along the edge, with reliefs where it stops short. Side angles
+         * or offsets slant its ends, `profile` adds bends for Z shapes and returns, and `outline` draws its
+         * last run. Roles `end`, `sides`, `legEnds`, `reliefs` and `rim.1` on.
+         * @param inputs - The part, the inside face and edge, and the flange's shape
+         * @returns The flanged part
+         * @group flange
+         * @shortname flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * const bracket = await bitbybit.occt.fabrication.sheetMetal.flange({ part: base, insideFace, edge, angle: 90, length: 30, extentStart: 10, extentEnd: 10 });
+         * ```
+         */
+        flange(inputs: Inputs.OCCT.SheetMetalFlangeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Bends a flange off each of several straight edges of one inside face, flanges sharing a corner
+         * meeting mitered there, with a corner relief where their bends meet.
+         *
+         * Each runs its whole edge. Role `corners` holds the reliefs' faces; each flange's roles hold its
+         * own faces alone, numbered from 1 in `edges` order, as `1.end` and `2.legEnds`.
+         * @param inputs - The part, the inside face, the edges and the flanges' shape
+         * @returns The flanged part
+         * @group flange
+         * @shortname flanges
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edges = await bitbybit.occt.shapes.edge.getEdges({ shape: insideFace });
+         * const tray = await bitbybit.occt.fabrication.sheetMetal.flanges({ part: base, insideFace, edges, angle: 90, length: 25, cornerRelief: Bit.Inputs.OCCT.sheetMetalCornerReliefEnum.circular });
+         * ```
+         */
+        flanges(inputs: Inputs.OCCT.SheetMetalFlangesDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Folds a straight edge of a region back over the sheet as a hem: closed flat on it, open with a
+         * gap, a teardrop, a rolled edge or a double hem that hides the raw edge.
+         *
+         * Extents, reliefs and roles work as a flange's. A teardrop given no `length` runs as far as fits
+         * before it meets the sheet.
+         * @param inputs - The part, the inside face and edge, and the hem's shape
+         * @returns The hemmed part
+         * @group flange
+         * @shortname hem
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [-1, 0, 0] });
+         * const hemmed = await bitbybit.occt.fabrication.sheetMetal.hem({ part: base, insideFace, edge, style: Bit.Inputs.OCCT.sheetMetalHemStyleEnum.open, length: 8, gap: 1 });
+         * ```
+         */
+        hem(inputs: Inputs.OCCT.SheetMetalHemDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Folds a flat region along a line across it, or jogs it with an `offset`, two opposite bends that
+         * land the far side parallel.
+         *
+         * The line through `from` and `to` may cross the outline at any angle. The `fixed` side stays; the
+         * band the bend takes is laid out at the K-factor. Role `moved` holds the faces that moved.
+         * @param inputs - The part, the inside face, the line and the bend's shape
+         * @returns The folded part
+         * @group bend
+         * @shortname bend
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const folded = await bitbybit.occt.fabrication.sheetMetal.bend({ part: base, insideFace, from: [20, 0, -40], to: [20, 0, 40], angle: 45 });
+         * const jogged = await bitbybit.occt.fabrication.sheetMetal.bend({ part: base, insideFace, from: [-20, 0, -40], to: [-20, 0, 40], angle: 30, offset: 6 });
+         * ```
+         */
+        bend(inputs: Inputs.OCCT.SheetMetalBendDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Cuts a tongue free on three sides of a hinge line and bends it out of the region, as a lanced
+         * tab.
+         *
+         * The hinge runs from `from` to `to` on the face's plane; the tongue is `depth` long on the side
+         * that moves, freed by a slot one `kerf` wide. Role `walls` holds the slot's faces.
+         * @param inputs - The part, the inside face, the hinge and the tongue's shape
+         * @returns The lanced part
+         * @group bend
+         * @shortname lance
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const lanced = await bitbybit.occt.fabrication.sheetMetal.lance({ part: base, insideFace, from: [-10, 0, 10], to: [10, 0, 10], depth: 12, angle: 90 });
+         * ```
+         */
+        lance(inputs: Inputs.OCCT.SheetMetalLanceDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Joins two plates drawn where they lie with one bend between them: cylindrical, or conical where
+         * `endRadius` differs from `bendRadius`.
+         *
+         * Each plate is cut back or extended to the bend. The second part's default names that the first
+         * uses are renumbered; given names must differ. Role `reliefs` holds any reliefs.
+         * @param inputs - The two parts with their inside faces and edges, and the bend's radii
+         * @returns One part of both
+         * @group bend
+         * @shortname join
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstEdge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: floor, region: "floor", direction: [0, 1, 0] });
+         * const secondEdge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: wall, region: "wall", direction: [0, 0, 1] });
+         * const firstInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: floor, region: "floor" });
+         * const secondInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: wall, region: "wall" });
+         * const joined = await bitbybit.occt.fabrication.sheetMetal.join({ first: floor, firstInsideFace, firstEdge, second: wall, secondInsideFace, secondEdge, bendRadius: 2 });
+         * ```
+         */
+        join(inputs: Inputs.OCCT.SheetMetalJoinDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Closes the corner between two flanges by extending their ends: one overlapping the other's
+         * edge, or both meeting on the corner's miter.
+         *
+         * Each flange is given by its inside face and its end face at the corner, as `endFaceToward`
+         * picks it. Bends stopping short of the corner are carried to it, the plate's corner cut back; a
+         * seam records it.
+         * @param inputs - The part, both flanges' inside and end faces, and the kind of closure
+         * @returns The part with the corner closed
+         * @group bend
+         * @shortname close corner
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: box, region: "front" });
+         * const secondInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: box, region: "side" });
+         * const firstEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "front", direction: [1, 0, 0] });
+         * const secondEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "side", direction: [0, 1, 0] });
+         * const closed = await bitbybit.occt.fabrication.sheetMetal.closeCorner({ part: box, firstInsideFace, firstEndFace, secondInsideFace, secondEndFace, kind: Bit.Inputs.OCCT.sheetMetalClosureEnum.overlap });
+         * ```
+         */
+        closeCorner(inputs: Inputs.OCCT.SheetMetalCloseCornerDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rips a slot `gap` wide through a region along a line, in from its outline or a hole.
+         *
+         * One end lies off the material; an end inside it is where the slit stops. A rip that parts the
+         * region makes the far side a region of its own, joined by a seam. Role `walls` holds the slot's
+         * faces.
+         * @param inputs - The part, the inside face, the line and the slot's width
+         * @returns The ripped part
+         * @group edit
+         * @shortname rip
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const slit = await bitbybit.occt.fabrication.sheetMetal.rip({ part: base, insideFace, from: [-60, 0, 0], to: [-20, 0, 0], gap: 0.5 });
+         * ```
+         */
+        rip(inputs: Inputs.OCCT.SheetMetalRipDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rips two regions apart along the edge where they meet, splitting the corner on its miter.
+         *
+         * The edge is a straight edge of the part lying on a face of each region, as where two walls of a
+         * box meet. The two regions are recorded as joined by a rip seam. Role `walls` holds the slot's
+         * faces.
+         * @param inputs - The part, the edge and the slot's width
+         * @returns The ripped part
+         * @group edit
+         * @shortname rip edge
+         * @drawable true
+         * @example
+         * ```typescript
+         * const corner = await bitbybit.occt.fabrication.sheetMetal.edgeBetween({ part: box, first: "front", second: "side" });
+         * const opened = await bitbybit.occt.fabrication.sheetMetal.ripEdge({ part: box, edge: corner, gap: 0.2 });
+         * ```
+         */
+        ripEdge(inputs: Inputs.OCCT.SheetMetalRipEdgeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Adds a flat face drawn on a region's plane to the region as a tab of the sheet's thickness.
+         *
+         * The face touches or overlaps the region's inside face, and holes in it stay holes; a tab that
+         * would run into a bend is refused. Role `walls` holds the tab's faces through the thickness.
+         * @param inputs - The part, the inside face and the tab's face
+         * @returns The part with the tab
+         * @group edit
+         * @shortname tab
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const tab = await bitbybit.occt.shapes.face.createRectangleFace({ width: 20, length: 20, center: [-55, 0, 0], direction: [0, 1, 0] });
+         * const tabbed = await bitbybit.occt.fabrication.sheetMetal.tab({ part: base, insideFace, tab });
+         * ```
+         */
+        tab(inputs: Inputs.OCCT.SheetMetalTabDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Cuts closed profiles drawn on a region's face square through the sheet, or pockets them to a
+         * `depth`.
+         *
+         * A profile may notch the outline, never reach a bend; on a formed region the cut follows the
+         * surface. A pocket is recorded as a form, `name`; a cut through records nothing. Roles `walls`
+         * and `floors`.
+         * @param inputs - The part, the face, the profiles and the depth
+         * @returns The cut part
+         * @group edit
+         * @shortname cut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const hole = await bitbybit.occt.shapes.wire.createCircleWire({ radius: 5, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const drilled = await bitbybit.occt.fabrication.sheetMetal.cut({ part: base, face: insideFace, profiles: [hole] });
+         * ```
+         */
+        cut(inputs: Inputs.OCCT.SheetMetalCutDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rounds or bevels the blank corners of a region's outline: the edges through the thickness where
+         * two of its sides meet.
+         *
+         * A round is a cylinder along the region's normal, never a bend; corners where a side runs into a
+         * bend are left alone. Role `rounds` holds the faces each corner became.
+         * @param inputs - The part, the inside face and the corners' finish
+         * @returns The part with its corners finished
+         * @group edit
+         * @shortname round corners
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const rounded = await bitbybit.occt.fabrication.sheetMetal.roundCorners({ part: base, insideFace, size: 5, kind: Bit.Inputs.OCCT.sheetMetalCornerKindEnum.convex });
+         * ```
+         */
+        roundCorners(inputs: Inputs.OCCT.SheetMetalRoundCornersDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Moves, turns or mirrors a part together with its record, as a pattern's copy or a mirrored twin
+         * needs.
+         *
+         * The record's frames and axes move with the shape, so the result is a sheet like the part. A
+         * matrix that scales is refused, since it would change the thickness. The part has no roles.
+         * @param inputs - The part and the matrix
+         * @returns The moved part
+         * @group edit
+         * @shortname transform
+         * @drawable true
+         * @example
+         * ```typescript
+         * const mirror = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+         * const twin = await bitbybit.occt.fabrication.sheetMetal.transform({ part: bracket, transformation: mirror });
+         * ```
+         */
+        transform(inputs: Inputs.OCCT.SheetMetalTransformDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Stamps forms into a region's face: dimples, louvers, bridges or extruded holes at points,
+         * embosses along closed profiles or beads along paths.
+         *
+         * Each kind takes its own sizes and refuses another kind's. Each form is recorded, and has a role,
+         * as `name`, a dot and its number, such as `louver1.2`; role `forms` holds every new face.
+         * @param inputs - The part, the face, the kind, where to press and the sizes
+         * @returns The formed part
+         * @group form
+         * @shortname form
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const vented = await bitbybit.occt.fabrication.sheetMetal.form({ part: base, face: insideFace, kind: Bit.Inputs.OCCT.sheetMetalFormEnum.louver, points: [[0, 0, -10], [0, 0, 10]], along: [1, 0, 0], length: 40, width: 8, height: 4 });
+         * const dimpled = await bitbybit.occt.fabrication.sheetMetal.form({ part: base, face: insideFace, kind: Bit.Inputs.OCCT.sheetMetalFormEnum.dimple, points: [[30, 0, 0]], diameter: 20, depth: 6, draft: 20 });
+         * ```
+         */
+        form(inputs: Inputs.OCCT.SheetMetalFormDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Presses gussets across a cylindrical bend to stiffen it, at positions along the bend.
+         *
+         * Each is a chord across the bend's inside, `depth` in from its inner face, closed by two walls of
+         * the sheet's thickness, and is recorded, with a role, as `name`, a dot and its number, such as
+         * `gusset1.2`. Role `forms` holds every new face.
+         * @param inputs - The part, the bend's name, the positions and the gussets' size
+         * @returns The stiffened part
+         * @group form
+         * @shortname gusset
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [across] = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * const stiffened = await bitbybit.occt.fabrication.sheetMetal.gusset({ part: bracket, across, positions: [10, 30], width: 8, depth: 3 });
+         * ```
+         */
+        gusset(inputs: Inputs.OCCT.SheetMetalGussetDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Checks that a part and its record still make a sheet of one thickness.
+         *
+         * It reports rather than refuses. A record no longer matching the shape's faces, as after a
+         * boolean, is one problem; otherwise `problems` names each region, bend or face out of place. `warnings`, such as a bend below `minimumRadius`, leave it a sheet.
+         * @param inputs - The part
+         * @returns Whether it is a sheet, its problems and its warnings
+         * @group check
+         * @shortname check
+         * @drawable false
+         * @example
+         * ```typescript
+         * const report = await bitbybit.occt.fabrication.sheetMetal.check({ part: bracket });
+         * console.log(report.isSheet, report.problems, report.warnings);
+         * ```
+         */
+        check(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetCheckReport>;
+        /**
+         * Lists the names of a part's flat regions, in the order its record holds them, to pick faces
+         * and edges by.
+         * @param inputs - The part
+         * @returns The regions' names
+         * @group pick
+         * @shortname region names
+         * @drawable false
+         * @example
+         * ```typescript
+         * const names = await bitbybit.occt.fabrication.sheetMetal.regionNames({ part: bracket });
+         * ```
+         */
+        regionNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        /**
+         * Lists the names of a part's bends, in the order its record holds them, as `gusset` takes one.
+         * @param inputs - The part
+         * @returns The bends' names
+         * @group pick
+         * @shortname bend names
+         * @drawable false
+         * @example
+         * ```typescript
+         * const names = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * ```
+         */
+        bendNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        /**
+         * Picks a region's inside face by the region's name: the face its flanges, hems, folds and cuts
+         * start from. Where the region has several, the largest.
+         * @param inputs - The part and the region's name
+         * @returns The inside face
+         * @group pick
+         * @shortname inside face
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * ```
+         */
+        insideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks a region's outside face by the region's name: the face across the thickness from its
+         * inside face. Where the region has several, the largest.
+         * @param inputs - The part and the region's name
+         * @returns The outside face
+         * @group pick
+         * @shortname outside face
+         * @drawable true
+         * @example
+         * ```typescript
+         * const outsideFace = await bitbybit.occt.fabrication.sheetMetal.outsideFace({ part: base, region: "base" });
+         * ```
+         */
+        outsideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks the edge of a region's inside face whose middle lies nearest a point, the edge a flange,
+         * a hem or a join starts from.
+         * @param inputs - The part, the region's name and the point
+         * @returns The nearest edge
+         * @group pick
+         * @shortname inside edge nearest
+         * @drawable true
+         * @example
+         * ```typescript
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeNearest({ part: base, region: "base", point: [50, 0, 0] });
+         * ```
+         */
+        insideEdgeNearest(inputs: Inputs.OCCT.SheetMetalEdgeNearestDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the edge of a region's inside face that lies furthest along a direction, judged by its
+         * middle; where several lie as far, the longest.
+         *
+         * A direction keeps naming the same side when sizes change: `[1, 0, 0]` is the edge at the largest
+         * x.
+         * @param inputs - The part, the region's name and the direction
+         * @returns The furthest edge
+         * @group pick
+         * @shortname inside edge toward
+         * @drawable true
+         * @example
+         * ```typescript
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * ```
+         */
+        insideEdgeToward(inputs: Inputs.OCCT.SheetMetalEdgeTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the planar face through the thickness at a region's outline that lies furthest along a
+         * direction, judged by its center: a flange's end, which `closeCorner` takes as a leg's end, or
+         * its rim.
+         *
+         * A flange's ends picked so are its role `legEnds`, which only the part it returned still holds.
+         * @param inputs - The part, the region's name and the direction
+         * @returns The furthest end face
+         * @group pick
+         * @shortname end face toward
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "front", direction: [1, 0, 0] });
+         * ```
+         */
+        endFaceToward(inputs: Inputs.OCCT.SheetMetalEndFaceTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks the edge where the faces of two regions meet, such as the inner corner of two walls
+         * closed against each other, which `ripEdge` parts; the longest where they share several.
+         * @param inputs - The part and the two regions' names
+         * @returns The shared edge
+         * @group pick
+         * @shortname edge between
+         * @drawable true
+         * @example
+         * ```typescript
+         * const corner = await bitbybit.occt.fabrication.sheetMetal.edgeBetween({ part: box, first: "front", second: "side" });
+         * const opened = await bitbybit.occt.fabrication.sheetMetal.ripEdge({ part: box, edge: corner });
+         * ```
+         */
+        edgeBetween(inputs: Inputs.OCCT.SheetMetalEdgeBetweenDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the faces the operation that made a part names by a role, such as a flange's `end` or a
+         * cut's `walls`, as the part's `roles` lists them: in the order of the faces, which says nothing of
+         * where each lies, so pick one of several by where it lies, as `endFaceToward` does.
+         * @param inputs - The part and the role
+         * @returns The role's faces, an empty list for a role with none
+         * @group pick
+         * @shortname faces of role
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [end] = await bitbybit.occt.fabrication.sheetMetal.facesOfRole({ part: bracket, role: "end" });
+         * ```
+         */
+        facesOfRole(inputs: Inputs.OCCT.SheetMetalRoleDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer[]>;
+        /**
+         * Gives a part an appearance read from its record: each kind of face in a color, the edges where
+         * bends meet their regions in another, and each side of the material in one when given.
+         *
+         * The part stays a part for the next operation, which reads no appearance and returns its part
+         * without one.
+         * @param inputs - The part and the colors of each kind
+         * @returns The part with its appearance
+         * @group show
+         * @shortname color by kind
+         * @drawable true
+         * @example
+         * ```typescript
+         * const shown = await bitbybit.occt.fabrication.sheetMetal.colorByKind({ part: bracket, bendColor: "#7f9cc0", tangentEdgeColor: "#2f78c4" });
+         * await bitbybit.draw.drawAnyAsync({ entity: shown });
+         * ```
+         */
+        colorByKind(inputs: Inputs.OCCT.SheetMetalColorByKindDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Draws a part's bend lines as straight wires along each bend's axis, across the bend's whole
+         * width: where it meets its flat regions, or halfway round it.
+         *
+         * Tangent lines come two to a bend, the fixed region's first; center lines one. With `bend` given,
+         * only that bend's lines, to label or measure each by its bend's name.
+         * @param inputs - The part, which lines, how far they stand off the part and, optionally, one bend's name
+         * @returns The lines, bend after bend in the order `bendNames` lists them
+         * @group show
+         * @shortname bend lines
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [name] = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * const tangents = await bitbybit.occt.fabrication.sheetMetal.bendLines({ part: bracket, bend: name });
+         * const centers = await bitbybit.occt.fabrication.sheetMetal.bendLines({ part: bracket, kind: Bit.Inputs.OCCT.sheetMetalBendLineEnum.insideCenter });
+         * ```
+         */
+        bendLines(inputs: Inputs.OCCT.SheetMetalBendLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSWirePointer[]>;
+    }
+    /**
      * Local modelling features on solids: holes drilled at frames, bosses and pockets from a profile
      * sketched on a face, tapered and revolved ones, ribs and grooves from a wire, and faces removed or
      * pushed and pulled. Each method returns a new shape and leaves the one it was given as it is; faces
@@ -57240,14 +61808,13 @@ declare namespace Bit {
     }
     /**
      * The entry point to the Bitbybit OCCT Kernel: every OCCT feature is reached through one of its
-     * properties. `shapes` builds and reads vertices, edges, wires, faces, shells, solids and
-     * compounds; `operations`, `booleans`, `fillets`, `transforms`, `corners`, `draft` and `features`
-     * change shapes; `select` picks faces and edges by kind and place; `analysis` measures shapes;
-     * `geom` handles curves and surfaces; `io` reads and writes STEP, IGES, STL and other files;
-     * `sketch` draws flat outlines with a pen; `parts` makes standard parts; `design` and `recipes`
+     * properties. `shapes` builds and reads every kind of shape; `operations`, `booleans`, `fillets`,
+     * `transforms`, `corners`, `draft` and `features` change shapes; `select` picks faces and edges by
+     * kind and place; `analysis` measures shapes; `geom` handles curves and surfaces; `io` reads and
+     * writes STEP, IGES, STL and other files; `sketch` draws flat outlines with a pen; `parts` makes
+     * standard parts, `fabrication` sheet metal ones and `patterns` Voronoi cells; `design` and `recipes`
      * build models and solids kept as data; `assembly`, `dimensions`, `brepGraph`, `path` and `svg`
-     * cover documents, annotations, topology graphs, machining paths and SVG. Its own methods mesh
-     * shapes for drawing.
+     * cover documents, annotations, topology graphs, machining paths and SVG. Its own methods mesh shapes.
      */
     declare class OCCT {
         readonly occWorkerManager: OCCTWorkerManager;
@@ -57270,6 +61837,8 @@ declare namespace Bit {
         readonly path: OCCTPath;
         readonly sketch: OCCTSketch;
         readonly parts: OCCTParts;
+        readonly fabrication: OCCTFabrication;
+        readonly patterns: OCCTPatterns;
         readonly svg: OCCTSVG;
         readonly design: OCCTDesign;
         readonly recipes: OCCTRecipes;
@@ -58241,6 +62810,46 @@ declare namespace Bit {
          */
         makeThickSolidByJoinWithHistory(inputs: Inputs.OCCT.ThickSolidByJoinDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Thickens a shell of planar faces into a solid, neighbours meeting in exact mitred joints.
+         *
+         * Each hole, of lines and arcs, becomes a tunnel. `inward` needs a closed shell; an open one
+         * thickens along or against the normals. A face that is not planar, a thickness its face cannot
+         * hold or a hole cutting a mitre is refused.
+         * @param inputs - The faces, their thicknesses, which way they thicken and what to give back
+         * @returns The solid, or a compound of one solid a face
+         * @group offsets
+         * @shortname thicken planar shell
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 30, center: [0, 15, 0] });
+         * const faces = await bitbybit.occt.shapes.face.getFaces({ shape: box });
+         * const top = await bitbybit.occt.select.faces.facing({ shape: box, direction: [0, 1, 0], angle: 0 });
+         * const open = await bitbybit.occt.shapes.compound.makeCompound({ shapes: faces.filter((_, index) => !top.includes(index)) });
+         * const tray = await bitbybit.occt.operations.thickenPlanarShell({ shape: open, thickness: 2, side: Bit.Inputs.OCCT.planarThickenSideEnum.reversed });
+         * ```
+         */
+        thickenPlanarShell(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Thickens a shell of planar faces as `thickenPlanarShell` does, and reports what each face became.
+         *
+         * Each face gives its thickness, how many of its edges were mitred, cut square or walled, how many
+         * holes became tunnels and which were closed; the report also counts the corner faces left where
+         * two pieces end apart.
+         * @param inputs - The faces, their thicknesses, which way they thicken and what to give back
+         * @returns The solid or compound of solids, and the report
+         * @group offsets
+         * @shortname thicken planar shell with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 30, center: [0, 15, 0] });
+         * const { shape, report } = await bitbybit.occt.operations.thickenPlanarShellWithReport({ shape: box, thicknesses: [2, 2, 2, 2, 4, 4] });
+         * console.log(report.faces.map(face => face.mitres));
+         * ```
+         */
+        thickenPlanarShellWithReport(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithPlanarThickeningReport<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Cuts a solid into parallel slices along a direction, like a loaf of bread, every `step` model
          * units from the bottom of the shape up.
          *
@@ -58535,7 +63144,7 @@ declare namespace Bit {
          * @returns The bearing, the faces each role names and its axis
          * @group bearings
          * @shortname ansi ball bearing with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.bearings.ansi.ballBearingWithRoles({ designation: Bit.Inputs.Engineering.ansiBallBearingEnum.r188 });
@@ -58586,7 +63195,7 @@ declare namespace Bit {
          * @returns The bearing, the faces each role names and its axis
          * @group bearings
          * @shortname iso ball bearing with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.bearings.iso.ballBearingWithRoles({ designation: Bit.Inputs.Engineering.isoBallBearingEnum.b608 });
@@ -58629,7 +63238,7 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi socket head cap screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.socketHeadCapScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.n10, length: 0.75 });
@@ -58663,7 +63272,7 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi hex bolt with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.hexBoltWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in3_8, length: 1.5 });
@@ -58696,7 +63305,7 @@ declare namespace Bit {
          * @returns The nut, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi hex nut with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.hexNutWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in1_4 });
@@ -58728,7 +63337,7 @@ declare namespace Bit {
          * @returns The washer, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi washer with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.washerWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in1_4 });
@@ -58760,7 +63369,7 @@ declare namespace Bit {
          * @returns The set screw, the faces each role names and its top
          * @group fasteners
          * @shortname ansi set screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.setScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.n10, length: 0.25 });
@@ -58803,7 +63412,7 @@ declare namespace Bit {
          * @returns The pin, the faces each role names and its end
          * @group fasteners
          * @shortname dowel pin with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.dowelPinWithRoles({ diameter: 4, length: 16 });
@@ -58846,7 +63455,7 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname iso socket head cap screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.fasteners.iso.socketHeadCapScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m5, length: 20 });
@@ -58880,7 +63489,7 @@ declare namespace Bit {
          * @returns The bolt, the faces each role names and its seat
          * @group fasteners
          * @shortname iso hex bolt with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.hexBoltWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 40 });
@@ -58913,7 +63522,7 @@ declare namespace Bit {
          * @returns The nut, the faces each role names and its seat
          * @group fasteners
          * @shortname iso hex nut with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.hexNutWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
@@ -58945,7 +63554,7 @@ declare namespace Bit {
          * @returns The washer, the faces each role names and its seat
          * @group fasteners
          * @shortname iso washer with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.washerWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
@@ -58977,7 +63586,7 @@ declare namespace Bit {
          * @returns The set screw, the faces each role names and its top
          * @group fasteners
          * @shortname iso set screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.setScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m4, length: 6 });
@@ -59041,7 +63650,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its axis
          * @group gears
          * @shortname spur gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.spurGearWithRoles({ module: 0.2, teeth: 20, width: 1, bore: 0.8 });
@@ -59077,7 +63686,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its axis
          * @group helical
          * @shortname helical gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.gears.helicalGearWithRoles({ module: 0.2, teeth: 20, helixAngle: 20, herringbone: true });
@@ -59113,7 +63722,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its apex and back
          * @group bevel
          * @shortname bevel gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.bevelGearWithRoles({ module: 0.2, teeth: 20, mateTeeth: 30 });
@@ -59168,7 +63777,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its axis
          * @group gears
          * @shortname ring gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.ringGearWithRoles({ module: 0.2, teeth: 60, width: 1 });
@@ -59219,7 +63828,7 @@ declare namespace Bit {
          * @returns The rack, the faces each role names and its pitch frame
          * @group racks
          * @shortname rack with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.rackWithRoles({ module: 0.2, teeth: 12 });
@@ -59260,7 +63869,7 @@ declare namespace Bit {
          * @returns The key, the faces each role names and its bottom
          * @group keys
          * @shortname ansi parallel key with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.keys.ansi.parallelKeyWithRoles({ shaftDiameter: 1, length: 1.25 });
@@ -59301,7 +63910,7 @@ declare namespace Bit {
          * @returns The key, the faces each role names and its bottom
          * @group keys
          * @shortname din parallel key with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.keys.din.parallelKeyWithRoles({ shaftDiameter: 25, length: 28 });
@@ -59812,7 +64421,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its centre
          * @group circlips
          * @shortname ansi retaining ring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.retainingRings.ansi.retainingRingWithRoles({ kind: Bit.Inputs.Engineering.retainingRingKindEnum.bore, diameter: 1 });
@@ -59853,7 +64462,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its centre
          * @group circlips
          * @shortname din retaining ring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.retainingRings.din.retainingRingWithRoles({ kind: Bit.Inputs.Engineering.retainingRingKindEnum.bore, diameter: 47 });
@@ -59905,7 +64514,7 @@ declare namespace Bit {
          * @returns The spring, the faces each role names and its two ends
          * @group springs
          * @shortname compression spring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, frames } = await bitbybit.occt.parts.mechanical.springs.compressionSpringWithRoles({ length: 3 });
@@ -59975,6 +64584,429 @@ declare namespace Bit {
          * ```
          */
         shapeFromPath(inputs: Inputs.OCCT.ShapeFromPathDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+    }
+    /**
+     * Patterns and cells generated from points and rules, grouped by family: `voronoi` divides a face or
+     * a solid into the cells nearest each seed point, and builds their edges, joins and perforations.
+     */
+    declare class OCCTPatterns {
+        readonly voronoi: OCCTVoronoi;
+    }
+    /**
+     * Voronoi cells of seed points, built as exact shapes in a face or a solid: cells, the edges and faces
+     * between them, Delaunay joins, perforated faces, frames and hollow walls, beams and their graph,
+     * closed-cell and open-cell foam and a compsolid; seeds placed at random, on a grid or evenly spaced;
+     * and affectors whose field grades any of it.
+     *
+     * Each cell is the part of the face or solid nearer its seed than any other. Weights make power cells,
+     * where a heavier seed's cell grows. Most methods have a twin that also reports what was built.
+     * Lengths are in model units.
+     *
+     * Experimental: the methods and the report may still change.
+     * @beta
+     */
+    declare class OCCTVoronoi {
+        private readonly occWorkerManager;
+        /**
+         * Splits a planar face into the Voronoi cells of seeds, each the part nearer its seed than any other.
+         *
+         * `faces` gives one face a cell, `edges` each shared edge once. A convex face of straight edges is
+         * cut exactly; any other takes a boolean per cell crossing its boundary, and a cell it splits keeps
+         * several faces.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns A compound of the cells' faces or edges
+         * @group cells
+         * @shortname voronoi cells 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const cells = await bitbybit.occt.patterns.voronoi.cells2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiCells2dOutputEnum.edges });
+         * ```
+         */
+        cells2d(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Splits a planar face into Voronoi cells as `cells2d` does, and reports each seed's cell and each
+         * piece of the compound.
+         *
+         * The report gives each cell's state, area, placement and centroid, the seeds and walls of each
+         * piece, and how many booleans cutting the cells to the face took.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns The compound of the cells' faces or edges, and the report
+         * @group cells
+         * @shortname voronoi cells 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.cells2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]] });
+         * console.log(report.cells.map(cell => cell.area), report.booleans);
+         * ```
+         */
+        cells2dWithReport(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Splits a solid into the Voronoi cells of seeds, each the part nearer its seed than any other.
+         *
+         * `solids` gives one solid a cell, `faces` and `edges` each shared face or edge once. A convex solid
+         * of planar faces is cut exactly; any other takes a boolean per cell crossing its boundary and
+         * refuses `faces` and `edges`.
+         * @param inputs - The solid, the seeds and their weights, and what to build
+         * @returns A compound of the cells' solids, faces or edges
+         * @group cells
+         * @shortname voronoi cells 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = [[-10, -10, -10], [12, -8, 5], [-6, 14, 9], [9, 11, -12]];
+         * const cells = await bitbybit.occt.patterns.voronoi.cells3d({ shape: box, seeds, output: Bit.Inputs.OCCT.voronoiCells3dOutputEnum.solids });
+         * ```
+         */
+        cells3d(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Splits a solid into Voronoi cells as `cells3d` does, and reports each seed's cell and each piece
+         * of the compound.
+         *
+         * The report gives each cell's state, volume, placement and centroid, the seeds and walls of each
+         * piece, and how many booleans cutting the cells to the solid took.
+         * @param inputs - The solid, the seeds and their weights, and what to build
+         * @returns The compound of the cells' solids, faces or edges, and the report
+         * @group cells
+         * @shortname voronoi cells 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sphere = await bitbybit.occt.shapes.solid.createSphere({ radius: 20, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.cells3dWithReport({ shape: sphere, seeds: [[-8, 0, 0], [8, 2, 0], [0, 9, 5]] });
+         * console.log(report.cells.map(cell => cell.volume), report.booleans);
+         * ```
+         */
+        cells3dWithReport(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Joins the seeds whose Voronoi cells meet inside a planar face, by the edges or triangles of their
+         * Delaunay triangulation.
+         *
+         * `edges` joins every two seeds whose cells share an edge, `triangles` every three whose cells meet
+         * at a point. In a face that is not convex, seeds whose cells meet only outside it stay apart.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns A compound of the edges or triangles, on the face's plane
+         * @group delaunay
+         * @shortname delaunay 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const triangles = await bitbybit.occt.patterns.voronoi.delaunay2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiDelaunayOutputEnum.triangles });
+         * ```
+         */
+        delaunay2d(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Joins seeds as `delaunay2d` does, and reports each seed's cell and the seeds each edge or triangle
+         * joins.
+         *
+         * The report gives each cell's state, area, placement and centroid, the seeds of each piece, and how
+         * many booleans reading a face that is not convex took.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns The compound of the edges or triangles, and the report
+         * @group delaunay
+         * @shortname delaunay 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.delaunay2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]] });
+         * console.log(report.pieces.map(piece => piece.seeds));
+         * ```
+         */
+        delaunay2dWithReport(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Perforates a planar face with one hole a seed's Voronoi cell, each cell shrunk by `scale` about its
+         * centroid or by `inset` along its edges, its corners rounded by `radius`.
+         *
+         * The result is the same face with the holes as inner wires, made without a boolean. A hole closer
+         * than `margin` to the face's boundary is left out.
+         * @param inputs - The face, the seeds and their weights, and how to shrink and round each hole
+         * @returns The face with its holes
+         * @group perforate
+         * @shortname voronoi perforate
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const panel = await bitbybit.occt.patterns.voronoi.perforate({ face, seeds, shrink: Bit.Inputs.OCCT.voronoiShrinkEnum.inset, inset: 2, radius: 3, margin: 4 });
+         * const plate = await bitbybit.occt.operations.extrude({ shape: panel, direction: [0, 2, 0] });
+         * ```
+         */
+        perforate(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Perforates a planar face as `perforate` does, and reports what became of each seed's cell and hole.
+         *
+         * Each hole's fate says whether it was made, consumed by the shrink, too close to the boundary or
+         * without a cell; a made hole gives its area and how many of its corners took a smaller radius.
+         * @param inputs - The face, the seeds and their weights, and how to shrink and round each hole
+         * @returns The face with its holes, and the report
+         * @group perforate
+         * @shortname voronoi perforate with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.perforateWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]], scale: 0.7, margin: 3 });
+         * console.log(report.cells.map(cell => cell.hole.fate));
+         * ```
+         */
+        perforateWithReport(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithPerforationReport<Inputs.OCCT.TopoDSFacePointer>>;
+        /**
+         * Builds every face between the Voronoi cells of seeds in a convex solid once, each with a window
+         * scaled by `scale` or inset by `inset`, its corners rounded by `radius`.
+         *
+         * With a `wall`, each cell is a hollow solid instead, its windows tunnels to its inside, so
+         * neighbours touch face to face and never overlap.
+         * @param inputs - The solid, the seeds and their weights, and how to size, round and wall each window
+         * @returns A compound of the frames as faces, or of the hollow cells as solids
+         * @group frames
+         * @shortname voronoi frames 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 12, seed: 3 });
+         * const frames = await bitbybit.occt.patterns.voronoi.frames3d({ shape: box, seeds, scale: 0.6, radius: 1 });
+         * const cells = await bitbybit.occt.patterns.voronoi.frames3d({ shape: box, seeds, scale: 0.6, wall: Bit.Inputs.OCCT.voronoiWallEnum.scale, thickness: 0.15 });
+         * ```
+         */
+        frames3d(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Frames the faces between Voronoi cells as `frames3d` does, and reports each seed's cell and each
+         * frame or hollow cell.
+         *
+         * Each frame gives the cells or wall it lies between, the scale or inset its window took, and
+         * whether it has one; with a `wall`, each cell whether it is hollow and how many windows it opened
+         * or closed.
+         * @param inputs - The solid, the seeds and their weights, and how to size, round and wall each window
+         * @returns The compound of the frames or hollow cells, and the report
+         * @group frames
+         * @shortname voronoi frames 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.frames3dWithReport({ shape: box, seeds: [[-10, -10, -10], [12, -8, 5], [-6, 14, 9]], shrink: Bit.Inputs.OCCT.voronoiShrinkEnum.inset, inset: 2 });
+         * console.log(report.pieces.filter(piece => !piece.window).length);
+         * ```
+         */
+        frames3dWithReport(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFramesReport<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Puts a beam on every edge of the Voronoi cells of seeds in a planar face, each shared edge once,
+         * with a sphere at each node.
+         *
+         * A beam is a cylinder, or a prism of `sides` flat sides; nothing is fused. `build` `graph` builds
+         * only the edges. Curved pieces of the face's boundary get no beam.
+         * @param inputs - The face, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns A compound of the beams and spheres, or of the edges
+         * @group beams
+         * @shortname voronoi beams 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.poisson, maxSpacing: 12, relax: 3 });
+         * const beams = await bitbybit.occt.patterns.voronoi.beams2d({ face, seeds, radius: 1, sides: 6 });
+         * ```
+         */
+        beams2d(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Puts beams on the cells' edges in a planar face as `beams2d` does, and reports each cell, each
+         * beam and sphere, and the beams as a graph.
+         *
+         * The graph gives the nodes, the struts between them and every radius, ready for analysis.
+         * @param inputs - The face, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns The compound of the beams and spheres, or of the edges, and the report
+         * @group beams
+         * @shortname voronoi beams 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.beams2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]], radius: 1, build: Bit.Inputs.OCCT.voronoiBeamBuildEnum.graph });
+         * console.log(report.nodes.length, report.struts.length);
+         * ```
+         */
+        beams2dWithReport(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Puts a beam on every edge of the Voronoi cells of seeds in a convex solid, each shared edge once,
+         * with a sphere at each node: a strut lattice.
+         *
+         * A beam is a cylinder, or a prism of `sides` flat sides; nothing is fused. `build` `graph` builds
+         * only the edges. `sizes` grade the radii one seed at a time.
+         * @param inputs - The solid, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns A compound of the beams and spheres, or of the edges
+         * @group beams
+         * @shortname voronoi beams 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 20, relax: 2 });
+         * const lattice = await bitbybit.occt.patterns.voronoi.beams3d({ shape: box, seeds, radius: 0.8 });
+         * ```
+         */
+        beams3d(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Puts beams on the cells' edges in a convex solid as `beams3d` does, and reports each cell, each
+         * beam and sphere, and the beams as a graph.
+         *
+         * The graph gives the nodes, the struts between them and every radius, ready for analysis.
+         * @param inputs - The solid, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns The compound of the beams and spheres, or of the edges, and the report
+         * @group beams
+         * @shortname voronoi beams 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.beams3dWithReport({ shape: box, seeds: [[-10, -10, -10], [12, -8, 5], [-6, 14, 9]], build: Bit.Inputs.OCCT.voronoiBeamBuildEnum.graph });
+         * console.log(report.nodes.length, report.struts.length);
+         * ```
+         */
+        beams3dWithReport(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Makes a solid into foam: one solid holding a void in each seed's Voronoi cell, the cell scaled by
+         * `scale` or inset by `inset`.
+         *
+         * Voids keep `skin` from the outside; `windows` joins them through a window in each face two voids
+         * share, for open-cell foam. In a solid that is not convex only cells wholly inside get a void.
+         * @param inputs - The solid, the seeds and their weights, and how to size the voids, the skin and the windows
+         * @returns The one solid, its voids as inner shells
+         * @group foam
+         * @shortname voronoi foam
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 30, relax: 2 });
+         * const foam = await bitbybit.occt.patterns.voronoi.foam({ shape: box, seeds, scale: 0.7, skin: 1 });
+         * const open = await bitbybit.occt.patterns.voronoi.foam({ shape: box, seeds, scale: 0.7, skin: 1, windows: Bit.Inputs.OCCT.voronoiWindowsEnum.scale, windowScale: 0.5 });
+         * ```
+         */
+        foam(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSSolidPointer>;
+        /**
+         * Makes a solid into foam as `foam` does, and reports what became of each seed's cell and void.
+         *
+         * Each void's fate says whether it was made, kept closed, not wholly inside, too close to the
+         * outside or without a cell; a made void gives its volume and the windows it opens.
+         * @param inputs - The solid, the seeds and their weights, and how to size the voids, the skin and the windows
+         * @returns The one solid, and the report
+         * @group foam
+         * @shortname voronoi foam with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sphere = await bitbybit.occt.shapes.solid.createSphere({ radius: 20, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.foamWithReport({ shape: sphere, seeds: [[-6, 0, 0], [6, 2, 0], [0, 7, 4], [0, -6, -5]], scale: 0.6, skin: 2 });
+         * console.log(report.cells.map(cell => cell.voidFate));
+         * ```
+         */
+        foamWithReport(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFoamReport<Inputs.OCCT.TopoDSSolidPointer>>;
+        /**
+         * Builds the Voronoi cells of seeds in a convex solid as one compsolid, whose cells share every
+         * vertex, edge and face they meet along.
+         *
+         * Each face between two cells is one face of both, so the cells stay joined without a boolean, as
+         * analysis and meshing across cells need.
+         * @param inputs - The solid, the seeds and their weights
+         * @returns The compsolid of the cells
+         * @group compsolid
+         * @shortname voronoi compsolid
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 10, seed: 7 });
+         * const cells = await bitbybit.occt.patterns.voronoi.compSolid({ shape: box, seeds });
+         * ```
+         */
+        compSolid(inputs: Inputs.OCCT.VoronoiCompSolidDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompSolidPointer>;
+        /**
+         * Places seeds in a planar face: at random, on a jittered grid, or evenly spaced by Poisson
+         * sampling, whose spacing `affectors` can grade; then evens them out by `relax` rounds.
+         *
+         * The same `seed` gives the same seeds, so a design stays put between runs.
+         * @param inputs - The face, how to place the seeds, and the affectors that grade their spacing
+         * @returns The seeds, on the face's plane
+         * @group seeds
+         * @shortname voronoi seeds 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.poisson, maxSpacing: 10, relax: 3 });
+         * const cells = await bitbybit.occt.patterns.voronoi.cells2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiCells2dOutputEnum.edges });
+         * ```
+         */
+        seeds2d(inputs: Inputs.OCCT.VoronoiSeeds2dDto<Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        /**
+         * Places seeds in a solid: at random, on a jittered grid, or evenly spaced by Poisson sampling,
+         * whose spacing `affectors` can grade; then evens them out by `relax` rounds.
+         *
+         * The same `seed` gives the same seeds, so a design stays put between runs.
+         * @param inputs - The solid, how to place the seeds, and the affectors that grade their spacing
+         * @returns The seeds, inside the solid
+         * @group seeds
+         * @shortname voronoi seeds 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.grid, spacing: 8, jitter: 0.4 });
+         * const cells = await bitbybit.occt.patterns.voronoi.cells3d({ shape: box, seeds });
+         * ```
+         */
+        seeds3d(inputs: Inputs.OCCT.VoronoiSeeds3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        /**
+         * Makes a shape an affector: points, curves, faces, shells or solids whose nearness grades cells,
+         * through `field` and the seed methods.
+         *
+         * Its influence is `strength` at the shape and falls to 0 at `radius`. A solid or closed shell gives
+         * full influence everywhere inside it unless `mode` is `surface`.
+         * @param inputs - The shape, its radius and strength, its falloff and how it is measured
+         * @returns The affector, ready for `field`, `seeds2d` and `seeds3d`
+         * @group field
+         * @shortname voronoi affector
+         * @drawable false
+         * @example
+         * ```typescript
+         * const hole = await bitbybit.occt.shapes.edge.createCircleEdge({ radius: 10, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const near = await bitbybit.occt.patterns.voronoi.affector({ shape: hole, radius: 30, falloff: Bit.Inputs.OCCT.voronoiFalloffEnum.smooth });
+         * const values = await bitbybit.occt.patterns.voronoi.field({ points: [[0, 0, 20], [0, 0, 40]], affectors: [near] });
+         * ```
+         */
+        affector(inputs: Inputs.OCCT.VoronoiAffectorDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.VoronoiAffector<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Gives the affectors' combined influence at each point, mapped linearly from 0 and 1 onto `from`
+         * and `to`.
+         *
+         * This is how anything is graded: read the field at the seeds and pass the values on as `sizes`,
+         * `weights` or perforation `factors`. For openings 0 keeps a cell solid and 1 opens it most.
+         * @param inputs - The points, the affectors, how they combine and the range to map onto
+         * @returns One value a point
+         * @group field
+         * @shortname voronoi field
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, count: 60, relax: 2 });
+         * const hole = await bitbybit.occt.shapes.edge.createCircleEdge({ radius: 8, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const near = await bitbybit.occt.patterns.voronoi.affector({ shape: hole, radius: 30, falloff: Bit.Inputs.OCCT.voronoiFalloffEnum.smooth });
+         * const factors = await bitbybit.occt.patterns.voronoi.field({ points: seeds, affectors: [near], from: 0.8, to: 0.2 });
+         * const panel = await bitbybit.occt.patterns.voronoi.perforate({ face, seeds, factors });
+         * ```
+         */
+        field(inputs: Inputs.OCCT.VoronoiFieldDto<Inputs.OCCT.TopoDSShapePointer>): Promise<number[]>;
     }
     /**
      * Building recipes exactly: solids described as data - polygons, circles, extrusions, turns,
@@ -66689,12 +71721,13 @@ declare namespace Bit {
          */
         scale3d(inputs: Inputs.OCCT.Scale3DDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
         /**
-         * Mirrors a shape across a line: the axis through `origin` along `direction`.
+         * Turns a shape a half turn, 180 degrees, about the line through `origin` along `direction`.
          *
-         * Every point lands as far behind the line as it was in front, which in 3D is the same as a
-         * half turn about that axis.
-         * @param inputs - The shape, a point on the axis and the axis direction
-         * @returns The mirrored shape
+         * Every point lands on the other side of the line, as far from it as before. This is OCCT's axial
+         * symmetry, not a mirror image: a left-handed shape stays left-handed. To mirror a shape across a
+         * plane, use `mirrorAlongNormal`.
+         * @param inputs - The shape, a point on the line and the line's direction
+         * @returns The turned copy of the shape
          * @group on single shape
          * @shortname mirror
          * @drawable true
@@ -66869,11 +71902,12 @@ declare namespace Bit {
          */
         scale3dShapes(inputs: Inputs.OCCT.Scale3DShapesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer[]>;
         /**
-         * Applies `mirror` to several shapes, each across its own axis.
+         * Turns several shapes a half turn as `mirror` does, each about its own line.
          *
-         * All the lists must have the same length, or an error is thrown.
-         * @param inputs - The shapes and one axis origin and direction per shape
-         * @returns The mirrored shapes, in the same order
+         * All the lists must have the same length, or an error is thrown. To mirror shapes across planes,
+         * use `mirrorAlongNormalShapes`.
+         * @param inputs - The shapes and one point and direction per shape for its line
+         * @returns The turned copies, in the same order
          * @group on shapes
          * @shortname mirrors
          * @drawable true
@@ -67123,10 +72157,12 @@ declare namespace Bit {
          */
         mirrorPointToMatrix(inputs: Inputs.OCCT.MirrorPointToMatrixDto): Promise<Inputs.Base.TransformMatrix>;
         /**
-         * Builds the matrix of a mirror across a line, the transform `mirror` applies: the axis through
+         * Builds the matrix of a half turn about a line, the transform `mirror` applies: the line through
          * `origin` along `direction`.
-         * @param inputs - A point on the axis and the axis direction
-         * @returns The mirror matrix, column-major
+         *
+         * For the matrix of a mirror across a plane, use `mirrorPlaneToMatrix`.
+         * @param inputs - A point on the line and the line's direction
+         * @returns The half-turn matrix, column-major
          * @group matrix builders
          * @shortname mirror axis to matrix
          * @drawable false
@@ -67166,6 +72202,7 @@ declare namespace Bit {
          */
         quaternionToMatrix(inputs: Inputs.OCCT.QuaternionToMatrixDto): Promise<Inputs.Base.TransformMatrix>;
     }
+    declare function textureOf(resolved: Resolved.Draw.GenericTextureDto): THREEJS.Texture;
     /**
      * Everything drawing can hand back: a group for geometry, the tag or tags for tags, a disposable
      * overlay for one a host application resolves, nothing for an empty entity.
@@ -67286,6 +72323,24 @@ declare namespace Bit {
          * ```
          */
         optionsOcctShape(inputs: Inputs.Draw.DrawOcctShapeOptions): Inputs.Draw.DrawOcctShapeOptions;
+        /**
+         * Builds the drawing options for a sheet metal part, as an `occt.fabrication.sheetMetal` operation returns it:
+         * a color for each kind of face, the edges' color and width, the edges where bends meet regions,
+         * and the bend lines when asked, with defaults for what is left out.
+         *
+         * Drawn with them, a part shows the looks `occt.fabrication.sheetMetal.colorByKind` gives it.
+         * @param inputs - The options to start from
+         * @returns The drawing options
+         * @group options
+         * @shortname occt sheet
+         * @beta
+         * @example
+         * ```typescript
+         * const options = bitbybit.draw.optionsOcctSheet({ bendColour: "#7f9cc0", drawBendLines: true, bendLineKind: Bit.Inputs.OCCT.sheetMetalBendLineEnum.insideCenter });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: bracket, options });
+         * ```
+         */
+        optionsOcctSheet(inputs: Inputs.Draw.DrawOcctSheetOptions): Inputs.Draw.DrawOcctSheetOptions;
         /**
          * Builds the drawing options for an assembly document, as `occt.assembly.manager.loadStepToDoc`
          * returns it: how it turns, how finely it is meshed, and whether its edges and its dimensions,
