@@ -5598,13 +5598,21 @@ declare namespace Bit {
                 nudge?: boolean | undefined;
             }
             class DesignClashesDto {
-                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number);
+                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number, minimumVolume?: number, allowed?: [
+                    string,
+                    string
+                ][]);
                 document: Models.OCCT.DesignDocument;
                 documents?: Models.OCCT.DesignDocument[] | undefined;
                 configuration?: string | undefined;
                 parameters?: Record<string, number | string | boolean> | undefined;
                 assets?: Record<string, string | Uint8Array | ArrayBuffer> | undefined;
                 clearance?: number | undefined;
+                minimumVolume?: number | undefined;
+                allowed?: [
+                    string,
+                    string
+                ][] | undefined;
             }
             class DesignFromStepDto {
                 constructor(step?: string | Uint8Array | ArrayBuffer, name?: string, seed?: string, folder?: string, unit?: Base.unitOfLengthEnum);
@@ -5760,12 +5768,32 @@ declare namespace Bit {
             class IsoSocketHeadCapScrewDto extends IsoScrewSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
+            class IsoFlatHeadScrewDto extends IsoFastenerSharedDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+            }
             class IsoHexBoltDto extends IsoScrewSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
                 fullyThreaded?: boolean | undefined;
             }
+            class IsoFlangeBoltDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                fullyThreaded?: boolean | undefined;
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                frame?: Base.Frame | undefined;
+            }
             class IsoHexNutDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            class IsoFlangeNutDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                frame?: Base.Frame | undefined;
             }
             class IsoWasherDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, chamfered?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
@@ -5824,11 +5852,24 @@ declare namespace Bit {
             class AnsiSocketHeadCapScrewDto extends AnsiScrewSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
+            class AnsiFlatHeadScrewDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                series?: Engineering.ansiThreadSeriesEnum | undefined;
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+            }
             class AnsiHexBoltDto extends AnsiScrewSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
                 fullyThreaded?: boolean | undefined;
             }
+            class AnsiFlangeBoltDto extends AnsiScrewSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                fullyThreaded?: boolean | undefined;
+            }
             class AnsiHexNutDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            class AnsiFlangeNutDto extends AnsiFastenerSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             class AnsiWasherDto extends AnsiFastenerSharedDto {
@@ -6202,12 +6243,13 @@ declare namespace Bit {
                 name?: string | undefined;
             }
             class SheetMetalRoundCornersDto<T, F> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum, at?: Base.Point3[]);
                 part: Models.OCCT.SheetPart<T>;
                 insideFace: F;
                 size?: number | undefined;
                 kind?: sheetMetalCornerKindEnum | undefined;
                 style?: sheetMetalCornerStyleEnum | undefined;
+                at?: Base.Point3[] | undefined;
             }
             class SheetMetalTransformDto<T> {
                 constructor(part?: Models.OCCT.SheetPart<T>, transformation?: Base.TransformMatrix | Base.TransformMatrixes);
@@ -7312,6 +7354,17 @@ declare namespace Bit {
                 constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 length?: number | undefined;
             }
+            class IsoFlangeBoltSizesDto {
+                constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                length?: number | undefined;
+                size?: isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            class IsoFlangeNutSizesDto {
+                constructor(size?: isoThreadSizeEnum, unit?: Base.unitOfLengthEnum);
+                size?: isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
             class IsoSetScrewSizesDto extends IsoSizeSharedDto {
                 constructor(size?: isoThreadSizeEnum, point?: isoSetScrewPointEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 point?: isoSetScrewPointEnum | undefined;
@@ -7334,6 +7387,10 @@ declare namespace Bit {
                 fit?: clearanceFitEnum | undefined;
             }
             class AnsiHexBoltSizesDto extends AnsiSizeSharedDto {
+                constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                length?: number | undefined;
+            }
+            class AnsiFlangeBoltSizesDto extends AnsiSizeSharedDto {
                 constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 length?: number | undefined;
             }
@@ -10245,6 +10302,11 @@ declare namespace Bit {
                 name?: DesignLabel;
                 values: Record<string, DesignNumber | boolean | DesignExpression>;
             }
+            interface DesignFunction extends DesignExtensible {
+                args: string[];
+                expr: string;
+                description?: DesignLabel;
+            }
             interface DesignFeatureBase extends DesignExtensible {
                 id: string;
                 name?: string;
@@ -10507,7 +10569,7 @@ declare namespace Bit {
                 size: DesignText;
                 series?: "UNC" | "UNF";
                 fit?: "close" | "normal" | "loose" | "tapped";
-                head?: "socket";
+                head?: "socket" | "flat";
             }
             interface DesignHoleFeature extends DesignFeatureBase {
                 type: "hole";
@@ -10699,6 +10761,7 @@ declare namespace Bit {
                 apis?: DesignApis;
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 sheet?: DesignSheetSettings;
                 features: DesignFeature[];
                 parts?: DesignPart[];
@@ -10759,6 +10822,13 @@ declare namespace Bit {
                 angle?: DesignNumber;
                 start?: DesignNumber;
             }
+            interface DesignHelicalComponentPattern {
+                axis: DesignAxis;
+                count: DesignNumber;
+                angle: DesignNumber;
+                rise: DesignNumber;
+                start?: DesignNumber;
+            }
             interface DesignLinearComponentPattern {
                 direction: DesignPoint;
                 spacing: DesignNumber;
@@ -10766,6 +10836,8 @@ declare namespace Bit {
             }
             type DesignComponentPattern = {
                 polar: DesignPolarComponentPattern;
+            } | {
+                helical: DesignHelicalComponentPattern;
             } | {
                 linear: DesignLinearComponentPattern;
             };
@@ -10790,6 +10862,7 @@ declare namespace Bit {
                 requires?: string[];
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 components: DesignComponent[];
                 joints?: DesignJoint[];
                 connectors?: DesignAssemblyConnector[];
@@ -11078,6 +11151,7 @@ declare namespace Bit {
                 face: DesignFaceReference;
                 size?: DesignNumber;
                 kind?: "all" | "convex" | "concave";
+                corners?: (DesignPoint | DesignEdgeReference)[];
                 style?: "round" | "bevel";
             }
             interface DesignSheetFormFeature extends DesignFeatureBase {
@@ -14492,10 +14566,16 @@ declare namespace Bit {
         private readonly occWorkerManager;
         socketHeadCapScrew(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flatHeadScrew(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexBolt(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexBoltWithRoles(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeBolt(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeBoltWithRoles(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexNut(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexNutWithRoles(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeNut(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeNutWithRoles(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         washer(inputs: Inputs.OCCT.AnsiWasherDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         washerWithRoles(inputs: Inputs.OCCT.AnsiWasherDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         setScrew(inputs: Inputs.OCCT.AnsiSetScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
@@ -14512,10 +14592,16 @@ declare namespace Bit {
         private readonly occWorkerManager;
         socketHeadCapScrew(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flatHeadScrew(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexBolt(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexBoltWithRoles(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeBolt(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeBoltWithRoles(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexNut(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexNutWithRoles(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeNut(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeNutWithRoles(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         washer(inputs: Inputs.OCCT.IsoWasherDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         washerWithRoles(inputs: Inputs.OCCT.IsoWasherDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         setScrew(inputs: Inputs.OCCT.IsoSetScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
@@ -15351,16 +15437,22 @@ declare namespace Bit {
     declare class EngineeringFastenersAnsi {
         clearanceHole(inputs: Inputs.Engineering.AnsiClearanceHoleDto): number;
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): SocketHeadCapScrewSizes;
+        flatHeadScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlatHeadScrewSizes;
         hexBoltSizes(inputs: Inputs.Engineering.AnsiHexBoltSizesDto): HexBoltSizes;
+        flangeBoltSizes(inputs: Inputs.Engineering.AnsiFlangeBoltSizesDto): FlangeBoltSizes;
         hexNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): HexNutSizes;
+        flangeNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlangeNutSizes;
         washerSizes(inputs: Inputs.Engineering.AnsiWasherSizesDto): WasherSizes;
         setScrewSizes(inputs: Inputs.Engineering.AnsiSetScrewSizesDto): SetScrewSizes;
     }
     declare class EngineeringFastenersIso {
         clearanceHole(inputs: Inputs.Engineering.IsoClearanceHoleDto): number;
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): SocketHeadCapScrewSizes;
+        flatHeadScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): FlatHeadScrewSizes;
         hexBoltSizes(inputs: Inputs.Engineering.IsoHexBoltSizesDto): HexBoltSizes;
+        flangeBoltSizes(inputs: Inputs.Engineering.IsoFlangeBoltSizesDto): FlangeBoltSizes;
         hexNutSizes(inputs: Inputs.Engineering.IsoSizeDto): HexNutSizes;
+        flangeNutSizes(inputs: Inputs.Engineering.IsoFlangeNutSizesDto): FlangeNutSizes;
         washerSizes(inputs: Inputs.Engineering.IsoSizeDto): WasherSizes;
         setScrewSizes(inputs: Inputs.Engineering.IsoSetScrewSizesDto): SetScrewSizes;
         chamferedWasherSizes(inputs: Inputs.Engineering.IsoSizeDto): ChamferedWasherSizes;
@@ -17227,6 +17319,7 @@ declare namespace Bit {
     declare function pointOnTree(tree: TriangleTree): Vec | undefined;
     declare function treesNested(first: TriangleTree, second: TriangleTree): boolean;
     declare function pointsOnTree(tree: TriangleTree, most: number): Vec[];
+    declare function sharedBoxVolume(a: TreeBox, b: TreeBox): number;
     declare function treeBox(tree: TriangleTree): TreeBox | undefined;
     declare function strokeGlyph(font: VectorFont, code: number): StrokeGlyph;
     declare function strokeFontInk(font: VectorFont): StrokeFontInk;

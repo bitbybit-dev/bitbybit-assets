@@ -13690,7 +13690,8 @@ declare namespace Bit {
                  */
                 angle?: number | undefined;
                 /**
-                 * The direction of the axis, which passes through the origin.
+                 * The direction of the axis, which passes through the origin. An axis off a flat profile's
+                 * plane by a ten-thousandth of its size or less is put into it.
                  * @default [0, 1, 0]
                  */
                 direction?: Base.Vector3 | undefined;
@@ -23157,12 +23158,15 @@ declare namespace Bit {
                 nudge?: boolean | undefined;
             }
             /**
-             * A design document with the configuration, parameter values, asset contents and the documents an
-             * assembly places, and the clearance to keep, for `design.clashes`, which finds the placed parts that
-             * overlap or come too close.
+             * A design document with its values, the documents it places, the clearance, the least volume and
+             * the pairs allowed to meet, for `design.clashes`, which finds the placed parts that overlap or come
+             * too close.
              */
             class DesignClashesDto {
-                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number);
+                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number, minimumVolume?: number, allowed?: [
+                    string,
+                    string
+                ][]);
                 /**
                  * The document: an assembly document with its `components`, or a part document whose parts are
                  * checked where they were built.
@@ -23205,6 +23209,25 @@ declare namespace Bit {
                  * @step 0.1
                  */
                 clearance?: number | undefined;
+                /**
+                 * The least volume two parts must share to be listed; above 0, touches and near misses are left
+                 * out, and pairs whose boxes share less go unmeasured.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minimumVolume?: number | undefined;
+                /**
+                 * Pairs of components that may meet, such as `["bracket", "panel"]`, neither measured nor listed;
+                 * a name covers its pattern's copies, such as `"rack.1"`, and the components under it.
+                 * @default undefined
+                 * @optional true
+                 */
+                allowed?: [
+                    string,
+                    string
+                ][] | undefined;
             }
             /**
              * A STEP file, its name, the seed of the ids and the folder of the shapes file, for
@@ -24120,7 +24143,7 @@ declare namespace Bit {
                  */
                 unit?: Base.unitOfLengthEnum | undefined;
                 /**
-                 * Where it sits: the origin where it bears, as under a head, the normal along its axis away from
+                 * Where it sits: the origin at its seat or a flat head's top, the normal along its axis away from
                  * the part. Left out, the ground, facing +Y.
                  * @default undefined
                  * @optional true
@@ -24157,6 +24180,30 @@ declare namespace Bit {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
+             * An ISO 10642 countersunk head screw with a hexagon recess, M3 to M20, for
+             * `parts.mechanical.fasteners.iso.flatHeadScrew` and its twin with face roles: its size, its overall
+             * length, the unit and where its head lies flush.
+             */
+            class IsoFlatHeadScrewDto extends IsoFastenerSharedDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * The length of the screw from the top of its head to its tip, in `unit`, as a countersunk screw
+                 * is measured.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.iso.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+            }
+            /**
              * An ISO hexagon head bolt for `parts.mechanical.fasteners.iso.hexBolt` and its twin with face roles:
              * threaded to the head after ISO 4017, or only part of its length after ISO 4014.
              */
@@ -24170,11 +24217,81 @@ declare namespace Bit {
                 fullyThreaded?: boolean | undefined;
             }
             /**
+             * An ISO 4162 hexagon flange bolt for `parts.mechanical.fasteners.iso.flangeBolt` and its twin with face
+             * roles: threaded for the length the standard gives, or to the flange.
+             */
+            class IsoFlangeBoltDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * When true the bolt is threaded to its flange; when false only for the length ISO 4162 gives,
+                 * leaving a plain shank a modelled thread shows.
+                 * @default false
+                 */
+                fullyThreaded?: boolean | undefined;
+                /**
+                 * The length of the bolt from under its flange to its tip, in `unit`.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.iso.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+                /**
+                 * The thread size, from M5 to M16.
+                 * @default m8
+                 */
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                /**
+                 * The unit the bolt is made in and its lengths are read in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * Where it sits: the origin at its flange's face, the normal along its axis out of the part. Left
+                 * out, the ground, facing +Y.
+                 * @default undefined
+                 * @optional true
+                 */
+                frame?: Base.Frame | undefined;
+            }
+            /**
              * An ISO 4032 hexagon nut for `parts.mechanical.fasteners.iso.hexNut` and its twin with face roles: its size,
              * the unit and where it bears.
              */
             class IsoHexNutDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            /**
+             * An ISO 4161 hexagon nut with flange for `parts.mechanical.fasteners.iso.flangeNut` and its twin with
+             * face roles: its size, the unit and where it bears.
+             */
+            class IsoFlangeNutDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * The thread size, from M5 to M20.
+                 * @default m8
+                 */
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                /**
+                 * The unit the nut is made in; the size names a metric thread whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * Where it sits: the origin at its flange's face, the normal along its axis out of the part. Left
+                 * out, the ground, facing +Y.
+                 * @default undefined
+                 * @optional true
+                 */
+                frame?: Base.Frame | undefined;
             }
             /**
              * An ISO plain washer for `parts.mechanical.fasteners.iso.washer` and its twin with face roles: its size,
@@ -24414,7 +24531,7 @@ declare namespace Bit {
                  */
                 unit?: Base.unitOfLengthEnum | undefined;
                 /**
-                 * Where it sits: the origin where it bears, as under a head, the normal along its axis away from
+                 * Where it sits: the origin at its seat or a flat head's top, the normal along its axis away from
                  * the part. Left out, the ground, facing +Y.
                  * @default undefined
                  * @optional true
@@ -24423,7 +24540,8 @@ declare namespace Bit {
             }
             /**
              * An ASME screw's thread size and series, its length under the head, the unit and where its head
-             * sits, for `parts.mechanical.fasteners.ansi.socketHeadCapScrew` and `parts.mechanical.fasteners.ansi.hexBolt`.
+             * sits, for `parts.mechanical.fasteners.ansi.socketHeadCapScrew`, `parts.mechanical.fasteners.ansi.hexBolt`
+             * and `parts.mechanical.fasteners.ansi.flangeBolt`.
              */
             abstract class AnsiScrewSharedDto extends AnsiFastenerSharedDto {
                 /**
@@ -24456,6 +24574,36 @@ declare namespace Bit {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
+             * An ASME B18.3 flat countersunk head cap screw, #4 to 3/4 but #12 and 9/16, for
+             * `parts.mechanical.fasteners.ansi.flatHeadScrew` and its twin with face roles: its size and series,
+             * its overall length, the unit and where its head lies flush.
+             */
+            class AnsiFlatHeadScrewDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * Whether the thread is coarse (UNC) or fine (UNF), setting a modelled thread's pitch and the
+                 * tip's chamfer.
+                 * @default unc
+                 */
+                series?: Engineering.ansiThreadSeriesEnum | undefined;
+                /**
+                 * The length of the screw from the top of its head to its tip, in `unit`, as a flat head screw
+                 * is measured.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.125
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.ansi.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+            }
+            /**
              * An ASME B18.2.1 hex cap screw for `parts.mechanical.fasteners.ansi.hexBolt` and its twin with face roles:
              * threaded to the head, or only for the length the standard gives.
              */
@@ -24469,10 +24617,30 @@ declare namespace Bit {
                 fullyThreaded?: boolean | undefined;
             }
             /**
+             * An ASME B18.2.1 hex flange screw, 1/4 to 3/4, for `parts.mechanical.fasteners.ansi.flangeBolt` and
+             * its twin with face roles: threaded to the flange, or only for the length a hex cap screw is.
+             */
+            class AnsiFlangeBoltDto extends AnsiScrewSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * When true the screw is threaded to its flange; when false only for the length ASME B18.2.1
+                 * gives a hex cap screw, leaving a plain shank a modelled thread shows.
+                 * @default false
+                 */
+                fullyThreaded?: boolean | undefined;
+            }
+            /**
              * An ASME hex nut for `parts.mechanical.fasteners.ansi.hexNut` and its twin with face roles: a machine
              * screw nut to #12, a hex nut from 1/4, the unit and where it bears.
              */
             class AnsiHexNutDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            /**
+             * An ASME B18.2.2 hex flange nut, #6 to 3/4, for `parts.mechanical.fasteners.ansi.flangeNut` and its
+             * twin with face roles: its size, the unit and where it bears.
+             */
+            class AnsiFlangeNutDto extends AnsiFastenerSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
@@ -26371,7 +26539,8 @@ declare namespace Bit {
                  */
                 insideFace: F;
                 /**
-                 * A flat face on the plane of `insideFace` that touches or overlaps it.
+                 * A flat face on the plane of `insideFace` that touches or overlaps it. One within a hundredth of
+                 * the thickness of that plane is put onto it; one farther, refused.
                  * @default undefined
                  */
                 tab: F;
@@ -26393,8 +26562,8 @@ declare namespace Bit {
                  */
                 face: F;
                 /**
-                 * Closed wires on the face's plane; each is cut square through the sheet. A profile may run over
-                 * the region's outline as a notch.
+                 * Closed wires on the face's plane, each cut square through the sheet. One within a hundredth of
+                 * the thickness of that plane is put onto it; one farther, refused.
                  * @default undefined
                  */
                 profiles: W[];
@@ -26418,10 +26587,10 @@ declare namespace Bit {
             }
             /**
              * A part, an inside face and the corners' finish for `fabrication.sheetMetal.roundCorners`, which rounds or
-             * bevels the blank corners of a region's outline.
+             * bevels the blank corners of a region's outline, those of a `kind` or those `at` names.
              */
             class SheetMetalRoundCornersDto<T, F> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum, at?: Base.Point3[]);
                 /**
                  * The sheet metal part a previous operation returned.
                  * @default undefined
@@ -26442,7 +26611,7 @@ declare namespace Bit {
                  */
                 size?: number | undefined;
                 /**
-                 * Which corners are finished.
+                 * Which corners are finished when `at` names none; with `at` given, it is not read.
                  * @default all
                  */
                 kind?: sheetMetalCornerKindEnum | undefined;
@@ -26451,6 +26620,13 @@ declare namespace Bit {
                  * @default round
                  */
                 style?: sheetMetalCornerStyleEnum | undefined;
+                /**
+                 * Points naming the corners to finish, each the corner nearest it within a tenth of the thickness;
+                 * a point as near two is refused. Left out, `kind` chooses them.
+                 * @default undefined
+                 * @optional true
+                 */
+                at?: Base.Point3[] | undefined;
             }
             /**
              * A part and a matrix that moves or mirrors it for `fabrication.sheetMetal.transform`, which carries the part's
@@ -31230,6 +31406,52 @@ declare namespace Bit {
                 length?: number | undefined;
             }
             /**
+             * An ISO 4162 hexagon flange bolt's thread size and length and a unit, for
+             * `engineering.mechanical.fasteners.iso.flangeBoltSizes`.
+             */
+            class IsoFlangeBoltSizesDto {
+                constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The length of the bolt from under its flange to its tip, in `unit`, which sets how much of it
+                 * ISO 4162 threads.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The thread size, from M5 to M16.
+                 * @default m8
+                 */
+                size?: isoThreadSizeEnum | undefined;
+                /**
+                 * The unit every length the method takes or gives is in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            /**
+             * An ISO 4161 hexagon nut with flange's thread size and a unit, for
+             * `engineering.mechanical.fasteners.iso.flangeNutSizes`.
+             */
+            class IsoFlangeNutSizesDto {
+                constructor(size?: isoThreadSizeEnum, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The thread size, from M5 to M20.
+                 * @default m8
+                 */
+                size?: isoThreadSizeEnum | undefined;
+                /**
+                 * The unit every length the method takes or gives is in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            /**
              * An ISO set screw's thread size, point and length and a unit, for
              * `engineering.mechanical.fasteners.iso.setScrewSizes`.
              */
@@ -31320,6 +31542,23 @@ declare namespace Bit {
                 /**
                  * The length of the screw from under its head to its tip, in `unit`, which sets how much of
                  * it ASME B18.2.1 threads.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.125
+                 */
+                length?: number | undefined;
+            }
+            /**
+             * An ASME B18.2.1 hex flange screw's thread size and length and a unit, for
+             * `engineering.mechanical.fasteners.ansi.flangeBoltSizes`.
+             */
+            class AnsiFlangeBoltSizesDto extends AnsiSizeSharedDto {
+                constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The length of the screw from under its flange to its tip, in `unit`, which sets how much of it
+                 * is threaded.
                  * @default 1
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -40719,13 +40958,16 @@ declare namespace Bit {
                 message: string;
             }
             /**
-             * What became of one feature in a build: `ok`, `failed` with why, `suppressed`, `skipped` because a
-             * body, profile or face it uses failed or was suppressed first, `rebound` when a reference lost its
+             * What became of one feature in a build: `ok`, `failed` with why, `suppressed` by its own condition
+             * or, for a sketch, because only suppressed features read it, `skipped` because a body, profile or
+             * face it uses failed or was suppressed first, `rebound` when a reference lost its
              * faces and, in a build with `rebind: "report"`, took the faces most like its hint, or `pending` when
              * its outcome must come from the caller, as a script's does (see `pending` on the result); an
              * assembly reports a component whose part waits for a script `pending` the same way, and a
              * sub-assembly joined by a connector it publishes from such a part. `ms` is the time it took and
-             * `cached` says it was reused from an earlier build of the same inputs. A failed feature whose lost
+             * `cached` says it was reused from an earlier build of the same inputs. `messages` says why a feature
+             * failed or was skipped, and on an `ok` one notes what may be wrong, such as a cut that removed
+             * nothing. A failed feature whose lost
              * references have hints lists, in `repairs`, the faces most like each; a rebound one lists the faces
              * each took.
              */
@@ -41066,6 +41308,19 @@ declare namespace Bit {
                 values: Record<string, DesignNumber | boolean | DesignExpression>;
             }
             /**
+             * A function the document's expressions call by its name, such as
+             * `{ "args": ["x", "y"], "expr": "sqrt(x ^ 2 + y ^ 2) / 2" }` called as `reach(width, depth)`.
+             * `expr` reads only `args`, the constants and the document's other functions, never a parameter, so
+             * a call's value follows from the values it gives alone. Functions may call one another but never
+             * themselves, directly or through others, and a call gives exactly as many values as `args` names.
+             * A function may not share its name with a parameter, a constant or a built-in function.
+             */
+            interface DesignFunction extends DesignExtensible {
+                args: string[];
+                expr: string;
+                description?: DesignLabel;
+            }
+            /**
              * What every feature may carry besides its own fields: a display `name`, and `suppressed`, which
              * leaves the feature out when true or when its expression is not 0. A suppressed feature that
              * changes a body leaves the body as it was; one that makes a body or a sketch makes none.
@@ -41181,7 +41436,8 @@ declare namespace Bit {
             /**
              * A selector applied to the faces or edges a reference's lineage found: `select` names a
              * `select.faces` or `select.edges` method (`facing`, `extreme`, `ofType`, `nearest`, `bySize` and
-             * the others) and the other properties are its inputs, without `shape` and `indexes`.
+             * the others) and the other properties are its inputs, without `shape` and `indexes`. Its numbers and
+             * the coordinates of its points take expressions, like any other number in the document.
              */
             interface DesignFilter {
                 select: string;
@@ -41502,15 +41758,16 @@ declare namespace Bit {
              * is `close`, `normal` (the default) or `loose` for a clearance hole after ISO 273 or ASME B18.2.8,
              * or `tapped` for a threaded hole at the thread's nominal diameter, whose walls are also named
              * `thread`; and `head` `socket` for the counterbore a socket head cap screw takes: DIN 974-1's, its
-             * head height plus half a millimetre deep, or the inch one, its head height plus 0.02 inch deep. The
-             * hole is sized in the document's unit.
+             * head height plus half a millimetre deep, or the inch one, its head height plus 0.02 inch deep; or
+             * `flat` for the countersink a flat head screw sits flush in, as wide as its head and at its angle: 90
+             * degrees for ISO 10642, 82 for ASME B18.3. The hole is sized in the document's unit.
              */
             interface DesignHoleFastener {
                 standard?: "iso" | "ansi";
                 size: DesignText;
                 series?: "UNC" | "UNF";
                 fit?: "close" | "normal" | "loose" | "tapped";
-                head?: "socket";
+                head?: "socket" | "flat";
             }
             /**
              * Drills holes into `body` through the flat face `on` names, at the points `at`, which are x and y
@@ -41860,7 +42117,8 @@ declare namespace Bit {
                 occt?: 1;
             }
             /**
-             * A parametric part model as data: named `parameters` and `configurations`, an ordered list of
+             * A parametric part model as data: named `parameters` and `configurations`, `functions` its
+             * expressions call, an ordered list of
              * `features` that build bodies, and the `parts` they are (every body that is not used up, when left
              * out). `id` is a UUID that stays with the document for life; `units` default to millimetres and
              * `up` to `y`; `apis` records the kernel API its operations were written against; `sheet` holds the
@@ -41878,6 +42136,7 @@ declare namespace Bit {
                 apis?: DesignApis;
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 sheet?: DesignSheetSettings;
                 features: DesignFeature[];
                 parts?: DesignPart[];
@@ -41981,6 +42240,21 @@ declare namespace Bit {
                 start?: DesignNumber;
             }
             /**
+             * Copies of a component turned about `axis` and moved along it, as the treads of a spiral stair or
+             * the flights of a screw conveyor: `count` occurrences, each turned `angle` degrees about the axis and
+             * moved `rise` along its direction from the one before, the first turned `start` degrees (0 by
+             * default) from where the component is placed. A negative `rise` moves against the direction, and a
+             * negative `angle` turns the other way; with more than one copy they are not both 0. The axis is in
+             * the assembly's own coordinates.
+             */
+            interface DesignHelicalComponentPattern {
+                axis: DesignAxis;
+                count: DesignNumber;
+                angle: DesignNumber;
+                rise: DesignNumber;
+                start?: DesignNumber;
+            }
+            /**
              * Copies of a component moved along `direction`: `count` occurrences, each `spacing` further on than
              * the one before, the first where the component is placed.
              */
@@ -41990,11 +42264,14 @@ declare namespace Bit {
                 count: DesignNumber;
             }
             /**
-             * How a component is placed several times: copies turned about an axis (`polar`) or moved along a
-             * direction (`linear`), each counted in the bill of materials.
+             * How a component is placed several times: copies turned about an axis (`polar`), turned about an
+             * axis and moved along it (`helical`), or moved along a direction (`linear`), each counted in the
+             * bill of materials and named `<id>.<n>` from 1.
              */
             type DesignComponentPattern = {
                 polar: DesignPolarComponentPattern;
+            } | {
+                helical: DesignHelicalComponentPattern;
             } | {
                 linear: DesignLinearComponentPattern;
             };
@@ -42019,7 +42296,8 @@ declare namespace Bit {
                 properties?: DesignProperties;
             }
             /**
-             * An assembly as data: named `parameters` and `configurations`, the `components` that place parts
+             * An assembly as data: named `parameters` and `configurations`, `functions` its expressions call,
+             * the `components` that place parts
              * and other assemblies, each built from a document given to the build with values this assembly's
              * parameters can drive, the `joints` that place them against each other, and the `connectors` it
              * publishes for the assemblies that place it, and its own `properties`, such as its part number,
@@ -42037,6 +42315,7 @@ declare namespace Bit {
                 requires?: string[];
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 components: DesignComponent[];
                 joints?: DesignJoint[];
                 connectors?: DesignAssemblyConnector[];
@@ -42336,6 +42615,8 @@ declare namespace Bit {
              * neighbours meet mitred, `gap` apart, with the `cornerRelief` where their bends meet. Its faces are
              * named as the API names them, by its id: `end`, `sides`, `legEnds`, `reliefs` and `rim.1` on for one
              * flange; `corners`, and each flange's own from 1 in the order of the edges, as `2.end`, for several.
+             * With an `outline`, each face along one of its edges is also a `rim`, with the sketch command that
+             * drew the edge as `from`, as a plate's `walls` are, so the name stays when corners are added before it.
              * Its regions and bends are named as a start feature's.
              */
             interface DesignSheetFlangeFeature extends DesignFeatureBase {
@@ -42518,8 +42799,11 @@ declare namespace Bit {
             }
             /**
              * Rounds or bevels the blank corners of the region whose inside face `face` names, as
-             * `occt.fabrication.sheetMetal.roundCorners` does: those of `kind` (`all`, `convex` or `concave`),
-             * `size` across, in `style` `round` or `bevel`. The faces the corners became are named `rounds`.
+             * `occt.fabrication.sheetMetal.roundCorners` does: every one of `kind` (`all`, `convex` or `concave`),
+             * or only the `corners` listed, `size` across, in `style` `round` or `bevel`. A corner is a point at it,
+             * or an edge reference of count 1 naming its edge through the thickness, such as the edge between two
+             * of a plate's `walls`, which follows the corner when parameters move it. The faces the corners became are
+             * named `rounds`.
              */
             interface DesignSheetRoundCornersFeature extends DesignFeatureBase {
                 type: "sheetRoundCorners";
@@ -42527,6 +42811,7 @@ declare namespace Bit {
                 face: DesignFaceReference;
                 size?: DesignNumber;
                 kind?: "all" | "convex" | "concave";
+                corners?: (DesignPoint | DesignEdgeReference)[];
                 style?: "round" | "bevel";
             }
             /**
@@ -58887,7 +59172,13 @@ declare namespace Bit {
          * a tapped hole, faces named in the role `thread` on both, with the hole's rim and the screw's end
          * chamfer around it; anything else between the two is still listed. A part document's parts are
          * checked where they were built.
-         * @param inputs - The document, the documents an assembly places, the values to build with and the clearance
+         *
+         * Two parts that only touch still cost a full measurement of their faces, which adds up in an
+         * assembly of thin sheet parts laid against each other. `minimumVolume` lists only overlaps of at
+         * least that volume and skips every pair whose bounding boxes share less without measuring it, and
+         * `allowed` names pairs of components that may meet, each skipped; a name covers its pattern's copies
+         * and the components under it.
+         * @param inputs - The document, the documents an assembly places, the values to build with, the clearance, the least volume and the pairs allowed to meet
          * @returns The clashing pairs, with their distance, the volume they share and their nearest points
          * @group document
          * @shortname design clashes
@@ -58897,6 +59188,7 @@ declare namespace Bit {
          * ```typescript
          * const clashes = await bitbybit.occt.design.clashes({ document: assembly, documents: [bracket, pin], clearance: 0.2 });
          * const overlaps = clashes.filter(clash => clash.volume > 0);
+         * const solidOverlaps = await bitbybit.occt.design.clashes({ document: assembly, documents: [bracket, pin], minimumVolume: 1, allowed: [["pin", "bracket"]] });
          * ```
          */
         clashes(inputs: Inputs.OCCT.DesignClashesDto): Promise<Models.OCCT.DesignClash[]>;
@@ -59551,11 +59843,10 @@ declare namespace Bit {
          */
         tab(inputs: Inputs.OCCT.SheetMetalTabDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
         /**
-         * Cuts closed profiles drawn on a region's face square through the sheet, or pockets them to a
-         * `depth`.
+         * Cuts profiles drawn on a region's face square through the sheet, or pockets them to a `depth`.
          *
-         * A profile may notch the outline, never reach a bend; on a formed region the cut follows the
-         * surface. A pocket is recorded as a form, `name`; a cut through records nothing. Roles `walls`
+         * On a flat face each must overlap it and may notch its outline, not reach a bend; a formed region's
+         * cut follows its surface. A pocket is a form, `name`; a cut through records nothing. Roles `walls`
          * and `floors`.
          * @param inputs - The part, the face, the profiles and the depth
          * @returns The cut part
@@ -59571,8 +59862,8 @@ declare namespace Bit {
          */
         cut(inputs: Inputs.OCCT.SheetMetalCutDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
         /**
-         * Rounds or bevels the blank corners of a region's outline: the edges through the thickness where
-         * two of its sides meet.
+         * Rounds or bevels the blank corners of a region's outline, those of a `kind` or those `at` names:
+         * the edges through the thickness where two of its sides meet.
          *
          * A round is a cylinder along the region's normal, never a bend; corners where a side runs into a
          * bend are left alone. Role `rounds` holds the faces each corner became.
@@ -63103,10 +63394,11 @@ declare namespace Bit {
         ballBearingWithRoles(inputs: Inputs.OCCT.IsoBallBearingDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
     }
     /**
-     * ASME inch fasteners made from their sizes, in the unit asked for: cap screws and set
-     * screws (B18.3), hex cap screws (B18.2.1), hex nuts (B18.2.2, and machine screw nuts to #12 after
-     * B18.6.3) and type A plain washers (B18.22.1). Threads are cosmetic, a face of their own named
-     * `thread`, unless a cap screw or hex cap screw models them; each part has a twin that names its faces.
+     * ASME inch fasteners made from their sizes, in the unit asked for: cap screws, flat head cap screws
+     * and set screws (B18.3), hex cap and flange screws (B18.2.1), hex and flange nuts (B18.2.2, and
+     * machine screw nuts to #12 after B18.6.3) and type A plain washers (B18.22.1). Threads are cosmetic,
+     * a face of their own named `thread`, unless a screw with a head models them; each part has a twin
+     * that names its faces.
      */
     declare class OCCTFastenersAnsi {
         private readonly occWorkerManager;
@@ -63145,6 +63437,41 @@ declare namespace Bit {
          */
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Makes an ASME B18.3 flat countersunk head cap screw: a flat head over an 82 degree cone that sits
+         * flush in a countersink, a hexagon recess, and a shank threaded from the tip as far as the
+         * standard gives.
+         *
+         * Its top lies on the frame's origin; the screw runs against the normal. `length` is overall.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the series, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flat head screw
+         * @drawable true
+         * @example
+         * ```typescript
+         * const screw = await bitbybit.occt.parts.mechanical.fasteners.ansi.flatHeadScrew({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flatHeadScrew(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a screw as `flatHeadScrew` does and names the role each face plays.
+         *
+         * The roles `top` (the flat top), `recess`, `seat` (the cone under the head), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a screw
+         * threaded to its head has no `shank`. The `top` frame is the input frame.
+         * @param inputs - The size, the series, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns The screw, the faces each role names and its top
+         * @group fasteners
+         * @shortname ansi flat head screw with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flatHeadScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Makes an ASME B18.2.1 hex cap screw with chamfered top corners, threaded for the length the
          * standard gives, or to the head when `fullyThreaded` is true.
          *
@@ -63179,6 +63506,41 @@ declare namespace Bit {
          */
         hexBoltWithRoles(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Makes an ASME B18.2.1 hex flange screw: a chamfered hexagon on a round flange with a 20 degree
+         * sloped top, and a shank threaded from the tip as a hex cap screw is, or to the flange when
+         * `fullyThreaded`.
+         *
+         * The flange's face sits on the frame's origin; the shank runs against the normal.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the series, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flange bolt
+         * @drawable true
+         * @example
+         * ```typescript
+         * const bolt = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeBolt({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBolt(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange bolt as `flangeBolt` does and names the role each face plays.
+         *
+         * The roles `head` (the hexagon and the flange's top and rim), `seat` (the flange's face), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a bolt
+         * threaded to its flange has no `shank`. The `seat` frame is the input frame.
+         * @param inputs - The size, the series, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns The bolt, the faces each role names and its seat
+         * @group fasteners
+         * @shortname ansi flange bolt with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeBoltWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBoltWithRoles(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Makes an ASME hex nut, a machine screw nut to #12 and a hex nut from 1/4, its corners chamfered
          * on both sides and its hole at the thread's nominal diameter.
          *
@@ -63211,6 +63573,40 @@ declare namespace Bit {
          * ```
          */
         hexNutWithRoles(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ASME B18.2.2 hex flange nut, its hole at the thread's nominal diameter so a screw of its
+         * size passes through. Its bearing face is modelled plain, without serrations.
+         *
+         * The flange's face lies on the frame's origin and the nut rises along the normal, a flat facing
+         * the frame's direction.
+         * @param inputs - The size, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flange nut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const nut = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeNut({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNut(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange nut as `flangeNut` does and names the role each face plays.
+         *
+         * The roles `seat` (the flange's face), `top`, `side` (the hexagon and the flange's top and rim) and
+         * `thread` (the hole) list face indexes as `shapes.face.getFaces` numbers them. The `seat` frame is
+         * the input frame.
+         * @param inputs - The size, the unit and the frame
+         * @returns The nut, the faces each role names and its seat
+         * @group fasteners
+         * @shortname ansi flange nut with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeNutWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNutWithRoles(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes an ASME B18.22.1 type A plain washer, narrow or wide.
          *
@@ -63321,9 +63717,10 @@ declare namespace Bit {
     }
     /**
      * ISO metric fasteners made from their ISO sizes, in the unit asked for: cap screws with a hexagon
-     * recess in a round head (ISO 4762), hexagon bolts (ISO 4017 and 4014), nuts (ISO 4032), plain washers
-     * (ISO 7089 and 7090) and set screws (ISO 4026 to 4029). Threads are cosmetic, a face of their own
-     * named `thread`, unless a cap screw or bolt models them; each part has a twin that names its faces.
+     * recess in a round head (ISO 4762), countersunk head screws (ISO 10642), hexagon bolts (ISO 4017
+     * and 4014), flange bolts (ISO 4162), nuts (ISO 4032), flange nuts (ISO 4161), plain washers (ISO 7089
+     * and 7090) and set screws (ISO 4026 to 4029). Threads are cosmetic, a face of their own named
+     * `thread`, unless a screw or bolt with a head models them; each part has a twin that names its faces.
      */
     declare class OCCTFastenersIso {
         private readonly occWorkerManager;
@@ -63362,6 +63759,40 @@ declare namespace Bit {
          */
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Makes an ISO 10642 countersunk head screw: a flat head over a 90 degree cone that sits flush in a
+         * countersink, a hexagon recess, and a shank threaded from the tip as far as the standard gives.
+         *
+         * Its top lies on the frame's origin; the screw runs against the normal. `length` is overall.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flat head screw
+         * @drawable true
+         * @example
+         * ```typescript
+         * const screw = await bitbybit.occt.parts.mechanical.fasteners.iso.flatHeadScrew({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6, length: 20 });
+         * ```
+         */
+        flatHeadScrew(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a screw as `flatHeadScrew` does and names the role each face plays.
+         *
+         * The roles `top` (the flat top), `recess`, `seat` (the cone under the head), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a screw
+         * threaded to its head has no `shank`. The `top` frame is the input frame.
+         * @param inputs - The size, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns The screw, the faces each role names and its top
+         * @group fasteners
+         * @shortname iso flat head screw with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flatHeadScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6, length: 20 });
+         * ```
+         */
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Makes a hexagon head bolt with chamfered top corners: threaded to the head after ISO 4017, or
          * after ISO 4014 only for the length the standard gives when `fullyThreaded` is false.
          *
@@ -63396,6 +63827,41 @@ declare namespace Bit {
          */
         hexBoltWithRoles(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Makes an ISO 4162 hexagon flange bolt: a chamfered hexagon on a round flange with a 20 degree
+         * sloped top, and a shank threaded from the tip as far as the standard gives, or to the flange when
+         * `fullyThreaded`.
+         *
+         * The flange's face sits on the frame's origin; the shank runs against the normal.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flange bolt
+         * @drawable true
+         * @example
+         * ```typescript
+         * const bolt = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeBolt({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 30 });
+         * ```
+         */
+        flangeBolt(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange bolt as `flangeBolt` does and names the role each face plays.
+         *
+         * The roles `head` (the hexagon and the flange's top and rim), `seat` (the flange's face), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a bolt
+         * threaded to its flange has no `shank`. The `seat` frame is the input frame.
+         * @param inputs - The size, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns The bolt, the faces each role names and its seat
+         * @group fasteners
+         * @shortname iso flange bolt with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeBoltWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 30 });
+         * ```
+         */
+        flangeBoltWithRoles(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Makes an ISO 4032 hexagon nut, its corners chamfered on both sides and its hole at the thread's
          * nominal diameter, so a screw of its size passes through without overlapping it.
          *
@@ -63428,6 +63894,40 @@ declare namespace Bit {
          * ```
          */
         hexNutWithRoles(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ISO 4161 hexagon nut with flange, its hole at the thread's nominal diameter so a screw
+         * of its size passes through. Its bearing face is modelled plain, without serrations.
+         *
+         * The flange's face lies on the frame's origin and the nut rises along the normal, a flat facing
+         * the frame's direction.
+         * @param inputs - The size, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flange nut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const nut = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeNut({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNut(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange nut as `flangeNut` does and names the role each face plays.
+         *
+         * The roles `seat` (the flange's face), `top`, `side` (the hexagon and the flange's top and rim) and
+         * `thread` (the hole) list face indexes as `shapes.face.getFaces` numbers them. The `seat` frame is
+         * the input frame.
+         * @param inputs - The size, the unit and the frame
+         * @returns The nut, the faces each role names and its seat
+         * @group fasteners
+         * @shortname iso flange nut with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeNutWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNutWithRoles(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes a plain washer: flat after ISO 7089, or after ISO 7090 with its outside chamfered on the
          * face away from the seat.
@@ -73610,7 +74110,7 @@ declare namespace Bit {
     }
     /**
      * The sizes of ASME inch fasteners from #0 to 1 inch, with no CAD kernel needed: clearance holes
-     * (B18.2.8), cap screws with a hexagon recess and set screws (B18.3), hex cap screws (B18.2.1), hex nuts (B18.2.2
+     * (B18.2.8), cap screws with a hexagon recess, flat head cap screws and set screws (B18.3), hex cap and flange screws (B18.2.1), hex and flange nuts (B18.2.2
      * and B18.6.3) and plain washers (B18.22.1), in the unit asked for. `occt.parts.mechanical.fasteners.ansi`
      * builds them as solids.
      * @beta
@@ -73649,6 +74149,23 @@ declare namespace Bit {
          */
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): SocketHeadCapScrewSizes;
         /**
+         * Gives the head of an ASME B18.3 flat countersunk head cap screw, #4 to 3/4 but #12 and 9/16: its
+         * 82 degree head, hexagon recess, threaded length and the countersink that takes it flush.
+         *
+         * The head's diameter is its theoretical sharp one, as wide as the countersink. Example: 5/16 ->
+         * head 0.656 across and 0.198 deep, a 3/16 recess
+         * @param inputs - The size and the unit
+         * @returns The head's sizes in `unit`
+         * @group screws
+         * @shortname ansi flat head screw sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const head = bitbybit.engineering.mechanical.fasteners.ansi.flatHeadScrewSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flatHeadScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlatHeadScrewSizes;
+        /**
          * Gives an ASME B18.2.1 hex cap screw's width across flats, head height and threaded length.
          *
          * A screw up to 6 inches long is threaded twice its diameter and a quarter of an inch, a longer
@@ -73665,6 +74182,22 @@ declare namespace Bit {
          */
         hexBoltSizes(inputs: Inputs.Engineering.AnsiHexBoltSizesDto): HexBoltSizes;
         /**
+         * Gives an ASME B18.2.1 hex flange screw, 1/4 to 3/4: its width across flats, the flange's
+         * diameter and edge thickness, the head's height and the threaded length, as for a hex cap screw.
+         *
+         * Example: 5/16, 1 inch long -> 1/2 across flats, a 0.68 flange, 0.32 high, 0.875 threaded
+         * @param inputs - The size, the length and the unit
+         * @returns The screw's sizes in `unit`
+         * @group screws
+         * @shortname ansi flange bolt sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const screw = bitbybit.engineering.mechanical.fasteners.ansi.flangeBoltSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBoltSizes(inputs: Inputs.Engineering.AnsiFlangeBoltSizesDto): FlangeBoltSizes;
+        /**
          * Gives an ASME hex nut: a B18.6.3 machine screw nut from #0 to #12, a B18.2.2 hex nut from 1/4
          * up, as its width across flats and its height.
          *
@@ -73680,6 +74213,22 @@ declare namespace Bit {
          * ```
          */
         hexNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): HexNutSizes;
+        /**
+         * Gives an ASME B18.2.2 hex flange nut, #6 to 3/4: its width across flats, the flange's diameter
+         * and edge thickness, and its height.
+         *
+         * Example: 5/16 -> 1/2 across flats, a 0.68 flange, 0.283 high
+         * @param inputs - The size and the unit
+         * @returns The nut's sizes in `unit`
+         * @group nuts and washers
+         * @shortname ansi flange nut sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const nut = bitbybit.engineering.mechanical.fasteners.ansi.flangeNutSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlangeNutSizes;
         /**
          * Gives an ASME B18.22.1 type A plain washer, narrow or wide: its inner and outer diameters and
          * its thickness.
@@ -73717,7 +74266,7 @@ declare namespace Bit {
     }
     /**
      * The sizes of ISO metric fasteners from M1.6 to M24, with no CAD kernel needed: clearance holes,
-     * cap screws, hexagon bolts and nuts, plain washers and set screws, in the unit asked for; their
+     * cap screws, countersunk head screws, hexagon bolts and nuts, flange bolts and nuts, plain washers and set screws, in the unit asked for; their
      * threads are in `threads.iso`. `occt.parts.mechanical.fasteners.iso` builds them as solids.
      * @beta
      */
@@ -73755,6 +74304,23 @@ declare namespace Bit {
          */
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): SocketHeadCapScrewSizes;
         /**
+         * Gives the head of an ISO 10642 countersunk head screw, M3 to M20: its 90 degree head, its
+         * hexagon recess, the threaded length and the countersink that takes it flush.
+         *
+         * The head's diameter is its theoretical sharp one, as wide as the countersink. Example: M6 ->
+         * head 13.44 across and 3.72 deep, a 4 mm recess
+         * @param inputs - The size and the unit
+         * @returns The head's sizes in `unit`
+         * @group screws
+         * @shortname iso flat head screw sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const head = bitbybit.engineering.mechanical.fasteners.iso.flatHeadScrewSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6 });
+         * ```
+         */
+        flatHeadScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): FlatHeadScrewSizes;
+        /**
          * Gives the head of an ISO 4014 or 4017 hexagon bolt and how much of its length ISO 4014
          * threads: the width across flats, the head's height and the threaded length.
          *
@@ -73772,6 +74338,24 @@ declare namespace Bit {
          */
         hexBoltSizes(inputs: Inputs.Engineering.IsoHexBoltSizesDto): HexBoltSizes;
         /**
+         * Gives an ISO 4162 hexagon flange bolt's head, M5 to M16, and its threaded length as for ISO
+         * 4014: across flats, the flange's diameter and edge thickness, the head's height and the threaded
+         * length.
+         *
+         * `length` is in `unit`. Example: M8, 40 millimetres long -> 10 across flats, a 17 flange, 8.5
+         * high, 22 threaded
+         * @param inputs - The size, the length and the unit
+         * @returns The bolt's sizes in `unit`
+         * @group screws
+         * @shortname iso flange bolt sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const bolt = bitbybit.engineering.mechanical.fasteners.iso.flangeBoltSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 40 });
+         * ```
+         */
+        flangeBoltSizes(inputs: Inputs.Engineering.IsoFlangeBoltSizesDto): FlangeBoltSizes;
+        /**
          * Gives an ISO 4032 hexagon nut: its width across flats and its height.
          *
          * Example: M8 -> 13 across flats, 6.8 high, in millimetres
@@ -73786,6 +74370,22 @@ declare namespace Bit {
          * ```
          */
         hexNutSizes(inputs: Inputs.Engineering.IsoSizeDto): HexNutSizes;
+        /**
+         * Gives an ISO 4161 hexagon nut with flange, M5 to M20: its width across flats, the flange's
+         * diameter and edge thickness, and its height.
+         *
+         * Example: M8 -> 13 across flats, a 17.9 flange, 8 high, in millimetres
+         * @param inputs - The size and the unit
+         * @returns The nut's sizes in `unit`
+         * @group nuts and washers
+         * @shortname iso flange nut sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const nut = bitbybit.engineering.mechanical.fasteners.iso.flangeNutSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNutSizes(inputs: Inputs.Engineering.IsoFlangeNutSizesDto): FlangeNutSizes;
         /**
          * Gives an ISO 7089 plain washer: its inner and outer diameters and its thickness.
          *
@@ -76947,6 +77547,7 @@ declare namespace Bit {
     declare function pointOnTree(tree: TriangleTree): Vec | undefined;
     declare function treesNested(first: TriangleTree, second: TriangleTree): boolean;
     declare function pointsOnTree(tree: TriangleTree, most: number): Vec[];
+    declare function sharedBoxVolume(a: TreeBox, b: TreeBox): number;
     declare function treeBox(tree: TriangleTree): TreeBox | undefined;
     declare function strokeGlyph(font: VectorFont, code: number): StrokeGlyph;
     declare function strokeFontInk(font: VectorFont): StrokeFontInk;
