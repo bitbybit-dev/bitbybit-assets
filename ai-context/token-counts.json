@@ -1,137 +1,137 @@
 {
-  "version": "1.8.2",
+  "version": "1.8.3",
   "files": [
     {
-      "fileName": "bitbybit-babylon-ai-context-v1.8.2.md",
-      "sha256": "abf445970e005765dc85f91829ffe1c250011613469367222da554f78169e39a",
-      "tokens": 224203,
-      "tokensRounded": "224k",
-      "characters": 627768,
+      "fileName": "bitbybit-babylon-ai-context-v1.8.3.md",
+      "sha256": "2e1d476a9eb2daf2a484842af863e110dcf5002f27150f65cfbfc100e0739557",
+      "tokens": 226185,
+      "tokensRounded": "226k",
+      "characters": 633319,
       "lines": 1080,
-      "sizeKB": 613.11
+      "sizeKB": 618.53
     },
     {
-      "fileName": "bitbybit-babylon-formatted-no-comments-v1.8.2.d.ts",
-      "sha256": "3e265e3d3646b47cd867e79a62ffb5a492a618264f1f2b430bcb2ff42b114abc",
-      "tokens": 395424,
-      "tokensRounded": "395k",
-      "characters": 1107187,
-      "lines": 21286,
-      "sizeKB": 1081.24
+      "fileName": "bitbybit-babylon-formatted-no-comments-v1.8.3.d.ts",
+      "sha256": "62c3953677ccc792edde4f96f8f9e57d56d65e780925af5f018e83011d90ef19",
+      "tokens": 399592,
+      "tokensRounded": "400k",
+      "characters": 1118858,
+      "lines": 21538,
+      "sizeKB": 1092.63
     },
     {
-      "fileName": "bitbybit-babylon-formatted-v1.8.2.d.ts",
-      "sha256": "8423817adfe9686e3836d893fe1b7bf5ef0848aa2b88b5bba6c05c66da9cbfd6",
-      "tokens": 1661334,
-      "tokensRounded": "1661k",
-      "characters": 4651734,
-      "lines": 99865,
-      "sizeKB": 4542.74
+      "fileName": "bitbybit-babylon-formatted-v1.8.3.d.ts",
+      "sha256": "66417195ff9b15b41e9cf81927e4838c2833dccaed83600744747e2619ebfeec",
+      "tokens": 1680805,
+      "tokensRounded": "1681k",
+      "characters": 4706255,
+      "lines": 101079,
+      "sizeKB": 4595.99
     },
     {
-      "fileName": "bitbybit-babylon-monaco-ai-context-v1.8.2.md",
-      "sha256": "391f146cb2468ffab20a3abeb8f81f8a281b0b51b78f6df9d2b31ae509a1cddd",
-      "tokens": 240989,
-      "tokensRounded": "241k",
-      "characters": 602472,
+      "fileName": "bitbybit-babylon-monaco-ai-context-v1.8.3.md",
+      "sha256": "415c7665a672c5efaf72c7bf6c37ff5581d8742173cd2b7172f477de57faa847",
+      "tokens": 243209,
+      "tokensRounded": "243k",
+      "characters": 608023,
       "lines": 344,
-      "sizeKB": 588.37
+      "sizeKB": 593.79
     },
     {
-      "fileName": "bitbybit-babylon-no-comment-min-ai-v1.8.2.md",
-      "sha256": "c4c581148270ad9e324b8639a46ee77d38cc7295586217dc5c64c77fe34084a4",
-      "tokens": 237890,
-      "tokensRounded": "238k",
-      "characters": 594724,
+      "fileName": "bitbybit-babylon-no-comment-min-ai-v1.8.3.md",
+      "sha256": "cbb7c57dfd6659d75f675a53afe99408690e234fef18872cd7632ba6fa623112",
+      "tokens": 240110,
+      "tokensRounded": "240k",
+      "characters": 600275,
       "lines": 107,
-      "sizeKB": 580.79
+      "sizeKB": 586.21
     },
     {
-      "fileName": "bitbybit-playcanvas-ai-context-v1.8.2.md",
-      "sha256": "c68ce3a302a6539621db3d798b8dad1439809ebfe062df4fd31281cf1771787b",
-      "tokens": 183450,
-      "tokensRounded": "183k",
-      "characters": 513660,
+      "fileName": "bitbybit-playcanvas-ai-context-v1.8.3.md",
+      "sha256": "b7e140f8f97627bfafd3476ddc2fdd4e193530e45a0f22574cfe103249361c56",
+      "tokens": 185433,
+      "tokensRounded": "185k",
+      "characters": 519211,
       "lines": 883,
-      "sizeKB": 501.67
+      "sizeKB": 507.09
     },
     {
-      "fileName": "bitbybit-playcanvas-formatted-no-comments-v1.8.2.d.ts",
-      "sha256": "b173eb0d95115a7bf9c6e411ffdfa455ff6a5199fcc952499751eb7b035aef44",
-      "tokens": 333377,
-      "tokensRounded": "333k",
-      "characters": 933455,
-      "lines": 18203,
-      "sizeKB": 911.58
+      "fileName": "bitbybit-playcanvas-formatted-no-comments-v1.8.3.d.ts",
+      "sha256": "e82a8bb273e899469bc716426b4745baf0134c472d997f599cddba70feb9fdc6",
+      "tokens": 337545,
+      "tokensRounded": "338k",
+      "characters": 945126,
+      "lines": 18455,
+      "sizeKB": 922.97
     },
     {
-      "fileName": "bitbybit-playcanvas-formatted-v1.8.2.d.ts",
-      "sha256": "20e4f975f29ba01c42f700de1ab1ad725c1c7be04ec670dda5bf848f43c90eb3",
-      "tokens": 1421013,
-      "tokensRounded": "1421k",
-      "characters": 3978837,
-      "lines": 85442,
-      "sizeKB": 3885.62
+      "fileName": "bitbybit-playcanvas-formatted-v1.8.3.d.ts",
+      "sha256": "55a10023b331f4a7a662c2b877497a1d74dcd95743614758fa9c2b510885cf02",
+      "tokens": 1440485,
+      "tokensRounded": "1440k",
+      "characters": 4033358,
+      "lines": 86656,
+      "sizeKB": 3938.86
     },
     {
-      "fileName": "bitbybit-playcanvas-no-comment-min-ai-v1.8.2.md",
-      "sha256": "b80287de3ea8a8f570b84bdbc270f2b4df088ba0abc98a1b8fd699c6b528df71",
-      "tokens": 195032,
-      "tokensRounded": "195k",
-      "characters": 487580,
+      "fileName": "bitbybit-playcanvas-no-comment-min-ai-v1.8.3.md",
+      "sha256": "c48d0fb69390291463eac5b61f1e9d01461db0515e7103ed0e3c05025911b34c",
+      "tokens": 197252,
+      "tokensRounded": "197k",
+      "characters": 493131,
       "lines": 107,
-      "sizeKB": 476.16
+      "sizeKB": 481.58
     },
     {
-      "fileName": "bitbybit-three-ai-context-v1.8.2.md",
-      "sha256": "c2968b21ac09b2ce9030ff47eaf5ca4094b2926d210c54fb85557222e91165d1",
-      "tokens": 191595,
-      "tokensRounded": "192k",
-      "characters": 536466,
+      "fileName": "bitbybit-three-ai-context-v1.8.3.md",
+      "sha256": "f049454889d88bb84d6d29dbbda3da37750499bb1010392fbc46ecb4c0d2236c",
+      "tokens": 193578,
+      "tokensRounded": "194k",
+      "characters": 542017,
       "lines": 1461,
-      "sizeKB": 523.93
+      "sizeKB": 529.35
     },
     {
-      "fileName": "bitbybit-three-formatted-no-comments-v1.8.2.d.ts",
-      "sha256": "f6c07424a9548056c4293644847e171a34040618050dcddb8d0625dce688b29d",
-      "tokens": 333821,
-      "tokensRounded": "334k",
-      "characters": 934698,
-      "lines": 18209,
-      "sizeKB": 912.79
+      "fileName": "bitbybit-three-formatted-no-comments-v1.8.3.d.ts",
+      "sha256": "e89f5d9a5169181851e004d1982fca074084c0db349f873e0e0ab597820a94d1",
+      "tokens": 337989,
+      "tokensRounded": "338k",
+      "characters": 946369,
+      "lines": 18461,
+      "sizeKB": 924.19
     },
     {
-      "fileName": "bitbybit-three-formatted-v1.8.2.d.ts",
-      "sha256": "1d82f3e7ddb2baf36f48fefabef340c5f328d2c800e5207856b7887c94f1657b",
-      "tokens": 1423694,
-      "tokensRounded": "1424k",
-      "characters": 3986342,
-      "lines": 85594,
-      "sizeKB": 3892.95
+      "fileName": "bitbybit-three-formatted-v1.8.3.d.ts",
+      "sha256": "a308348c6a7995efce73456fe360a7a18ea62ef8afb7c2da9aea4ac20fa6f098",
+      "tokens": 1443165,
+      "tokensRounded": "1443k",
+      "characters": 4040863,
+      "lines": 86808,
+      "sizeKB": 3946.19
     },
     {
-      "fileName": "bitbybit-three-no-comment-min-ai-v1.8.2.md",
-      "sha256": "f9c8c8292877b56c0f99ce8a2e5eceb94eaec0b9715355d5aa475de8a71200b5",
-      "tokens": 195348,
-      "tokensRounded": "195k",
-      "characters": 488369,
+      "fileName": "bitbybit-three-no-comment-min-ai-v1.8.3.md",
+      "sha256": "7d0b9c939f5f345a893bcc6c9ed9d8d482cda585a5859ad1f1e29ed91b88abbb",
+      "tokens": 197568,
+      "tokensRounded": "198k",
+      "characters": 493920,
       "lines": 107,
-      "sizeKB": 476.93
+      "sizeKB": 482.35
     },
     {
-      "fileName": "index-v1.8.2.json",
-      "sha256": "19e3597fac8b8b70507599a3bc5b221273335f34c8014296ea3f612f46b13515",
-      "tokens": 1653924,
-      "tokensRounded": "1654k",
-      "characters": 4796379,
-      "lines": 5075,
-      "sizeKB": 4683.97
+      "fileName": "index-v1.8.3.json",
+      "sha256": "080449eaad8facb6d7b49102cdb74be8c31dfd30cc0db7cb2ad2877f5f79a78d",
+      "tokens": 1666547,
+      "tokensRounded": "1667k",
+      "characters": 4832987,
+      "lines": 5110,
+      "sizeKB": 4719.72
     }
   ],
   "totals": {
     "totalFiles": 14,
-    "totalTokens": 8691094,
-    "totalCharacters": 24239671,
-    "totalSizeKB": 23671.85
+    "totalTokens": 8789463,
+    "totalCharacters": 24513712,
+    "totalSizeKB": 23939.45
   }
 }

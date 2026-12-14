@@ -6092,7 +6092,7 @@ declare namespace Bit {
                 gap?: number | undefined;
             }
             class SheetMetalFlangeDto<T, F, E, W> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
                 part: Models.OCCT.SheetPart<T>;
                 insideFace: F;
                 edge: E;
@@ -6115,6 +6115,10 @@ declare namespace Bit {
                 relief?: sheetMetalReliefEnum | undefined;
                 reliefWidth?: number | undefined;
                 reliefDepth?: number | undefined;
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                startCornerReliefSize?: number | undefined;
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                endCornerReliefSize?: number | undefined;
                 name?: string | undefined;
             }
             class SheetMetalFlangesDto<T, F, E> {
@@ -6135,7 +6139,7 @@ declare namespace Bit {
                 name?: string | undefined;
             }
             class SheetMetalHemDto<T, F, E> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
                 part: Models.OCCT.SheetPart<T>;
                 insideFace: F;
                 edge: E;
@@ -6152,6 +6156,10 @@ declare namespace Bit {
                 relief?: sheetMetalReliefEnum | undefined;
                 reliefWidth?: number | undefined;
                 reliefDepth?: number | undefined;
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                startCornerReliefSize?: number | undefined;
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                endCornerReliefSize?: number | undefined;
                 name?: string | undefined;
             }
             class SheetMetalBendDto<T, F> {
@@ -7212,6 +7220,35 @@ declare namespace Bit {
                 b6209 = "6209",
                 b6210 = "6210"
             }
+            enum bendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            enum flangeLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            enum flangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            enum hemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            enum hemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            enum foldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
+            }
             abstract class SpurGearSharedDto {
                 module?: number | undefined;
                 teeth?: number | undefined;
@@ -7479,6 +7516,94 @@ declare namespace Bit {
                 diameter?: number | undefined;
                 activeCoils?: number | undefined;
                 length?: number | undefined;
+            }
+            class BendSizesDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                kFactor?: number | undefined;
+            }
+            class KFactorOfAllowanceDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, allowance?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                allowance?: number | undefined;
+            }
+            class KFactorOfDeductionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, deduction?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                deduction?: number | undefined;
+            }
+            class JogRiseDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+            }
+            class FlangeSectionSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                angle?: number | undefined;
+                length?: number | undefined;
+                bendRadius?: number | undefined;
+            }
+            class FlangeSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, direction?: bendDirectionEnum, length?: number, lengthReference?: flangeLengthReferenceEnum, position?: flangePositionEnum, profile?: FlangeSectionSegmentDto[], bendSegments?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                direction?: bendDirectionEnum | undefined;
+                length?: number | undefined;
+                lengthReference?: flangeLengthReferenceEnum | undefined;
+                position?: flangePositionEnum | undefined;
+                profile?: FlangeSectionSegmentDto[] | undefined;
+                bendSegments?: number | undefined;
+            }
+            class HemSectionDto {
+                constructor(thickness?: number, style?: hemStyleEnum, direction?: bendDirectionEnum, position?: hemPositionEnum, length?: number, gap?: number, radius?: number, angle?: number, bendSegments?: number);
+                thickness?: number | undefined;
+                style?: hemStyleEnum | undefined;
+                direction?: bendDirectionEnum | undefined;
+                position?: hemPositionEnum | undefined;
+                length?: number | undefined;
+                gap?: number | undefined;
+                radius?: number | undefined;
+                angle?: number | undefined;
+                bendSegments?: number | undefined;
+            }
+            class FoldSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number, direction?: bendDirectionEnum, position?: foldPositionEnum, offset?: number, bendSegments?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                kFactor?: number | undefined;
+                direction?: bendDirectionEnum | undefined;
+                position?: foldPositionEnum | undefined;
+                offset?: number | undefined;
+                bendSegments?: number | undefined;
+            }
+            class DinKFactorDto {
+                constructor(thickness?: number, innerRadius?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+            }
+            class DinKFactorOfCompensationDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, compensation?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                openingAngle?: number | undefined;
+                compensation?: number | undefined;
+            }
+            class DinFlangeLengthDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, length?: number, lengthReference?: flangeLengthReferenceEnum);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                openingAngle?: number | undefined;
+                length?: number | undefined;
+                lengthReference?: flangeLengthReferenceEnum | undefined;
             }
         }
         declare namespace Frame {
@@ -8691,6 +8816,13 @@ declare namespace Bit {
                 radius?: number | undefined;
                 radiusList?: number[] | undefined;
                 segments?: number | undefined;
+            }
+            class ClipPolygonByLine2Dto {
+                constructor(points?: Base.Point2[], point?: Base.Point2, direction?: Base.Vector2, keepLeft?: boolean);
+                points: Base.Point2[];
+                point: Base.Point2;
+                direction: Base.Vector2;
+                keepLeft?: boolean | undefined;
             }
             class PolylineTangentsDto {
                 constructor(polyline?: PolylinePropertiesDto, startTangent?: Base.Vector3, endTangent?: Base.Vector3);
@@ -11040,6 +11172,10 @@ declare namespace Bit {
                 relief?: "rectangular" | "obround" | "tear" | "none";
                 reliefWidth?: DesignNumber;
                 reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
                 gap?: DesignNumber;
                 cornerRelief?: "bendRegion" | "circular" | "square";
                 cornerReliefSize?: DesignNumber;
@@ -11061,6 +11197,10 @@ declare namespace Bit {
                 relief?: "rectangular" | "obround" | "tear" | "none";
                 reliefWidth?: DesignNumber;
                 reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
             }
             interface DesignSheetBendFeature extends DesignFeatureBase {
                 type: "sheetBend";
@@ -11456,6 +11596,95 @@ declare namespace Bit {
                 isSheet: boolean;
                 problems: string[];
                 warnings: string[];
+            }
+            interface SheetRecordFaces {
+                inside: number[];
+                outside: number[];
+            }
+            interface SheetRecordRegion {
+                id: string;
+                feature: string;
+                frame: Base.Frame;
+                faces: SheetRecordFaces;
+            }
+            interface SheetRecordAxis {
+                origin: Base.Point3;
+                direction: Base.Vector3;
+            }
+            interface SheetRecordBendFaces {
+                inner: number[];
+                outer: number[];
+                ends: number[];
+            }
+            interface SheetRecordAllowance {
+                kFactor: number;
+            }
+            interface SheetRecordBend {
+                id: string;
+                feature: string;
+                regions: [
+                    string,
+                    string
+                ];
+                axis: SheetRecordAxis;
+                span: [
+                    number,
+                    number
+                ];
+                angle: number;
+                direction: "up" | "down";
+                innerRadius: number;
+                innerRadiusEnd?: number;
+                ends: [
+                    "square" | "helical",
+                    "square" | "helical"
+                ];
+                faces: SheetRecordBendFaces;
+                allowance?: SheetRecordAllowance;
+            }
+            interface SheetRecordSeam {
+                id: string;
+                feature: string;
+                kind: "rip" | "butt" | "overlap" | "underlap";
+                regions: [
+                    string,
+                    string
+                ];
+                gap: number;
+            }
+            interface SheetRecordForm {
+                id: string;
+                feature: string;
+                kind: string;
+                at: Base.Frame;
+                faces: number[];
+            }
+            type SheetRecordSegment = [
+                Base.Point3,
+                Base.Point3
+            ] | [
+                Base.Point3,
+                Base.Point3,
+                Base.Point3
+            ];
+            interface SheetRecordFormed {
+                id: string;
+                feature: string;
+                faces: SheetRecordFaces;
+                profiles: [
+                    SheetRecordSegment[],
+                    SheetRecordSegment[]
+                ];
+            }
+            interface SheetRecord {
+                version: number;
+                thickness: number;
+                settings: Record<string, unknown>;
+                regions: SheetRecordRegion[];
+                bends: SheetRecordBend[];
+                seams: SheetRecordSeam[];
+                forms: SheetRecordForm[];
+                formed?: SheetRecordFormed[];
             }
             interface SketchLineCommand {
                 type: "line";
@@ -15419,6 +15648,7 @@ declare namespace Bit {
     }
     declare class Engineering {
         readonly mechanical: EngineeringMechanical;
+        readonly sheetMetal: EngineeringSheetMetal;
         constructor();
     }
     declare class EngineeringBearingsAnsi {
@@ -15550,6 +15780,26 @@ declare namespace Bit {
     declare class EngineeringThreads {
         readonly iso: EngineeringThreadsIso;
         readonly ansi: EngineeringThreadsAnsi;
+        constructor();
+    }
+    declare class EngineeringBendsDin {
+        kFactor(inputs: Inputs.Engineering.DinKFactorDto): number;
+        kFactorOfCompensation(inputs: Inputs.Engineering.DinKFactorOfCompensationDto): number;
+        flangeLength(inputs: Inputs.Engineering.DinFlangeLengthDto): number;
+    }
+    declare class EngineeringBends {
+        readonly din: EngineeringBendsDin;
+        constructor();
+        bendSizes(inputs: Inputs.Engineering.BendSizesDto): BendSizes;
+        kFactorOfAllowance(inputs: Inputs.Engineering.KFactorOfAllowanceDto): number;
+        kFactorOfDeduction(inputs: Inputs.Engineering.KFactorOfDeductionDto): number;
+        jogRise(inputs: Inputs.Engineering.JogRiseDto): number;
+        flangeSection(inputs: Inputs.Engineering.FlangeSectionDto): FlangeSection;
+        hemSection(inputs: Inputs.Engineering.HemSectionDto): FlangeSection;
+        foldSection(inputs: Inputs.Engineering.FoldSectionDto): FoldSection;
+    }
+    declare class EngineeringSheetMetal {
+        readonly bends: EngineeringBends;
         constructor();
     }
     declare class Frame {
@@ -17072,6 +17322,7 @@ declare namespace Bit {
     declare const signedArea2: (points: readonly Point2[]) => number;
     declare const wound2: (points: readonly Point2[], counterClockwise: boolean) => Point2[];
     declare const isInsidePolygon2: (point: Point2, outline: readonly Point2[]) => boolean;
+    declare const clippedByLine2: (points: readonly Point2[], point: Point2, direction: Inputs.Base.Vector2, keepLeft: boolean) => Point2[];
     declare const perimeter2: (points: readonly Point2[]) => number;
     declare const roundedCorners2: (points: readonly Point2[], radii: readonly number[], segmentsFor: (sweep: number) => number) => Point2[];
     declare const GIMBAL_SINE: number;
@@ -17654,6 +17905,7 @@ declare namespace Bit {
         isPointInside2d(inputs: Inputs.Polyline.PointInPolygon2Dto): boolean;
         orient2d(inputs: Inputs.Polyline.OrientPolygon2Dto): Inputs.Base.Point2[];
         roundCorners2d(inputs: Inputs.Polyline.RoundPolygon2Dto): Inputs.Base.Point2[];
+        clipByLine2d(inputs: Inputs.Polyline.ClipPolygonByLine2Dto): Inputs.Base.Point2[];
         tangents(inputs: Inputs.Polyline.PolylineTangentsDto): Inputs.Base.Vector3[];
         sweepFrames(inputs: Inputs.Polyline.PolylineSweepDto): Inputs.Base.Frame[];
         sweepPlacements(inputs: Inputs.Polyline.PolylineSweepDto): Inputs.Base.TransformMatrix[];

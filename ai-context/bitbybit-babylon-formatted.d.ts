@@ -8706,8 +8706,9 @@ declare namespace Bit {
                 none = "none"
             }
             /**
-             * The relief where two mitered flanges' bends meet at a corner: `bendRegion`, the square both bends
-             * would share, cut away; `circular` and `square` add a round or a square hole there.
+             * The relief where two mitered flanges' bends meet at a corner, or where a flange's or a hem's end
+             * meets a bend: `bendRegion`, the square both bends would share, cut away; `circular` and `square`
+             * add a round or a square hole there.
              */
             enum sheetMetalCornerReliefEnum {
                 bendRegion = "bendRegion",
@@ -25474,7 +25475,8 @@ declare namespace Bit {
                  */
                 radius?: number | undefined;
                 /**
-                 * The bend angle the row is for, in degrees from flat.
+                 * The bend angle the row is for, in degrees from flat: 180 minus the opening angle a DIN 6935
+                 * table gives.
                  * @default 90
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -25490,7 +25492,8 @@ declare namespace Bit {
                 gives?: sheetMetalBendTableValueEnum | undefined;
                 /**
                  * The K-factor (0 to 1), or the allowance or deduction in model units, that a bend of this row
-                 * takes.
+                 * takes. `engineering.sheetMetal.bends.din.kFactorOfCompensation` turns a DIN 6935 compensation
+                 * value into a K-factor.
                  * @default 0.5
                  * @minimum 0
                  * @maximum Infinity
@@ -25549,8 +25552,8 @@ declare namespace Bit {
                  */
                 bendRadius?: number | undefined;
                 /**
-                 * Where the neutral layer of a bend lies, as a share of the thickness from its inner face. Not
-                 * used when `bendTable` has rows.
+                 * Where the neutral layer of a bend lies, as a share of the thickness from its inner face: half of
+                 * DIN 6935's k. Not used when `bendTable` has rows.
                  * @default 0.5
                  * @minimum 0
                  * @maximum 1
@@ -25590,7 +25593,8 @@ declare namespace Bit {
                  */
                 reliefDepth?: number | undefined;
                 /**
-                 * The relief cut where two mitered flanges' bends meet at a corner.
+                 * The relief cut where two mitered flanges' bends meet at a corner, and where a flange's or a
+                 * hem's end meets a bend unless the feature gives its own.
                  * @default bendRegion
                  */
                 cornerRelief?: sheetMetalCornerReliefEnum | undefined;
@@ -25819,7 +25823,7 @@ declare namespace Bit {
              * which bends one flange off a straight edge.
              */
             class SheetMetalFlangeDto<T, F, E, W> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
                 /**
                  * The sheet metal part a previous operation returned.
                  * @default undefined
@@ -25836,7 +25840,7 @@ declare namespace Bit {
                  */
                 edge: E;
                 /**
-                 * The bend's angle in degrees from flat.
+                 * The bend's angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
                  * @default 90
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -25860,7 +25864,8 @@ declare namespace Bit {
                  */
                 direction?: sheetMetalBendDirectionEnum | undefined;
                 /**
-                 * What `length` is measured to along the flange.
+                 * What `length` is measured to along the flange. `engineering.sheetMetal.bends.din.flangeLength`
+                 * turns a leg on a DIN 6935 drawing into a length measured this way.
                  * @default outerSharp
                  */
                 lengthReference?: sheetMetalLengthReferenceEnum | undefined;
@@ -25987,6 +25992,40 @@ declare namespace Bit {
                  */
                 reliefDepth?: number | undefined;
                 /**
+                 * The relief where the flange's start meets a bend already in the part, at the edge's first point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular start corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                startCornerReliefSize?: number | undefined;
+                /**
+                 * The relief where the flange's end meets a bend already in the part, at the edge's last point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular end corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endCornerReliefSize?: number | undefined;
+                /**
                  * The name the flange's regions and bends are recorded under. Left out or empty, `flange` and the
                  * lowest number the part does not use.
                  * @default undefined
@@ -26017,7 +26056,7 @@ declare namespace Bit {
                  */
                 edges: E[];
                 /**
-                 * The bends' angle in degrees from flat.
+                 * The bends' angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
                  * @default 90
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -26040,7 +26079,8 @@ declare namespace Bit {
                  */
                 direction?: sheetMetalBendDirectionEnum | undefined;
                 /**
-                 * What `length` is measured to along each flange.
+                 * What `length` is measured to along each flange. `engineering.sheetMetal.bends.din.flangeLength`
+                 * turns a leg on a DIN 6935 drawing into a length measured this way.
                  * @default outerSharp
                  */
                 lengthReference?: sheetMetalLengthReferenceEnum | undefined;
@@ -26106,7 +26146,7 @@ declare namespace Bit {
              * edge back over the sheet.
              */
             class SheetMetalHemDto<T, F, E> {
-                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
                 /**
                  * The sheet metal part a previous operation returned.
                  * @default undefined
@@ -26128,8 +26168,8 @@ declare namespace Bit {
                  */
                 style?: sheetMetalHemStyleEnum | undefined;
                 /**
-                 * From the fold's outside to the free edge, or a `teardrop`'s run; `rolled` takes none. Left out
-                 * or 0, 10, or the longest teardrop run that fits.
+                 * From the fold's outside to the free edge, or a `teardrop`'s run. Left out or 0: five
+                 * thicknesses or the folds' reach if longer, or the longest teardrop run.
                  * @default undefined
                  * @optional true
                  * @minimum 0
@@ -26226,6 +26266,40 @@ declare namespace Bit {
                  */
                 reliefDepth?: number | undefined;
                 /**
+                 * The relief where the hem's start meets a bend already in the part, at the edge's first point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular start corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                startCornerReliefSize?: number | undefined;
+                /**
+                 * The relief where the hem's end meets a bend already in the part, at the edge's last point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular end corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endCornerReliefSize?: number | undefined;
+                /**
                  * The name the hem's regions and bends are recorded under. Left out or empty, `hem` and the lowest
                  * number the part does not use.
                  * @default undefined
@@ -26260,7 +26334,7 @@ declare namespace Bit {
                  */
                 to: Base.Point3;
                 /**
-                 * The bend's angle in degrees from flat.
+                 * The bend's angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
                  * @default 90
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -37227,9 +37301,10 @@ declare namespace Bit {
             }
         }
         /**
-         * Parameters for `engineering`: the teeth of gears, and the sizes of fasteners, threads, ball
-         * bearings, keys, retaining rings, splines, knurls and compression springs by the standard that
-         * sets them. Each standard's sizes come in the `unit` asked for; gears and springs in model units.
+         * Parameters for `engineering`: the teeth of gears, the sizes of fasteners, threads, ball bearings,
+         * keys, retaining rings, splines, knurls and compression springs by the standard that sets them, and
+         * the bends of formed sheet. Each standard's sizes come in the `unit` asked for; gears, springs and
+         * bends in model units.
          */
         declare namespace Engineering {
             /**
@@ -37436,6 +37511,62 @@ declare namespace Bit {
                 b6208 = "6208",
                 b6209 = "6209",
                 b6210 = "6210"
+            }
+            /**
+             * Which way a bend in formed sheet turns: `up`, toward the side the sheet's inside face looks at,
+             * which makes that face the bend's concave side, or `down`, the other way.
+             */
+            enum bendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            /**
+             * What a flange's lengths are measured to along each straight run: `outerSharp`, the point where the
+             * outer faces would meet without the bend, `innerSharp`, the same for the inner faces, or `tangent`,
+             * where the bend ends.
+             */
+            enum flangeLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            /**
+             * Where a flange's first bend sits against the edge it is bent from: `materialInside` keeps the
+             * flange's outer face flush with the edge, `materialOutside` puts its inner face there, and
+             * `bendOutside` starts the bend at the edge.
+             */
+            enum flangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * The shape of a hem: `closed` and `open` fold the edge back a half turn and run back over the
+             * sheet, flat on it or with a gap; `teardrop` folds past a half turn and runs back toward the sheet;
+             * `rolled` is the fold alone; `double` rolls the edge over twice, hiding it.
+             */
+            enum hemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            /**
+             * Where a hem lies against the edge it is folded from: `inside` the sheet's outline, its outer face
+             * flush with the edge, or `outside` it, starting at the edge.
+             */
+            enum hemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            /**
+             * Where the flat material a fold takes lies against its line: `centerline` centers it on the line,
+             * `bendOutside` starts it at the line, on the side that moves.
+             */
+            enum foldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
             }
             /**
              * The teeth of an involute spur gear, shared by `engineering.mechanical.gears.spurGearSizes` and
@@ -38825,6 +38956,553 @@ declare namespace Bit {
                  * @step 0.1
                  */
                 length?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet for `engineering.sheetMetal.bends.bendSizes`: the sheet's thickness, the
+             * bend's inner radius and angle, and where its neutral layer lies.
+             */
+            class BendSizesDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees: 90 is square, 180 folds the sheet back on itself.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Where the neutral layer, which keeps its length in a bend, lies: a share of the thickness from
+                 * the concave face, 0.5 midway. DIN 6935's k is twice this share.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet and the bend allowance a shop gives for it, for
+             * `engineering.sheetMetal.bends.kFactorOfAllowance`.
+             */
+            class KFactorOfAllowanceDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, allowance?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of flat material the bend takes, in model units, as a bend table gives it.
+                 * @default 2.356
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                allowance?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet and the bend deduction a shop gives for it, for
+             * `engineering.sheetMetal.bends.kFactorOfDeduction`.
+             */
+            class KFactorOfDeductionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, deduction?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees; below 180, where the outer faces still meet.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * How much shorter the flat is than the two legs measured to the outer virtual sharp, in model
+                 * units, as a bend table gives it.
+                 * @default 1.644
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                deduction?: number | undefined;
+            }
+            /**
+             * A jog for `engineering.sheetMetal.bends.jogRise`: two equal bends that turn back to the first
+             * direction, and the sheet they are made in.
+             */
+            class JogRiseDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of each bend's concave face, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far each of the two bends turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @step 1
+                 */
+                angle?: number | undefined;
+            }
+            /**
+             * One more bend and straight run after a flange's first, for `engineering.sheetMetal.bends.flangeSection`:
+             * Z shapes, clips, returns and stepped flanges are a flange with a profile.
+             */
+            class FlangeSectionSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                /**
+                 * The bend's angle in degrees from flat: positive turns the same way as the flange's first bend,
+                 * negative the other way.
+                 * @default 90
+                 * @minimum -180
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of the straight run after the bend, in model units, measured as the flange's
+                 * `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the flange's own `innerRadius`.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+            }
+            /**
+             * A flange bent off an edge of formed sheet, for `engineering.sheetMetal.bends.flangeSection`: its
+             * first bend and length, what the length is measured to, where the bend sits against the edge, and
+             * any further bends.
+             */
+            class FlangeSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, direction?: bendDirectionEnum, length?: number, lengthReference?: flangeLengthReferenceEnum, position?: flangePositionEnum, profile?: FlangeSectionSegmentDto[], bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the first bend's concave face, and of every later bend that gives none, in
+                 * model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the first bend turns from flat, in degrees, short of 180; a sheet folded right back is a hem.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the first bend turns: `up`, toward the side the sheet's inside face looks at, or
+                 * `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * The length of the straight run after the first bend, in model units, measured as
+                 * `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * What every run's length is measured to, at the bends at both its ends.
+                 * @default outerSharp
+                 */
+                lengthReference?: flangeLengthReferenceEnum | undefined;
+                /**
+                 * Where the first bend sits against the edge, which decides how far the sheet is cut back.
+                 * @default materialInside
+                 */
+                position?: flangePositionEnum | undefined;
+                /**
+                 * Further bends and runs after the first run, in order. Left out, the flange has one bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                profile?: FlangeSectionSegmentDto[] | undefined;
+                /**
+                 * How many straight pieces each bend's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A hem folded off an edge of formed sheet, for `engineering.sheetMetal.bends.hemSection`: its
+             * style, which way it folds, where it lies against the edge, and the sizes its style takes.
+             */
+            class HemSectionDto {
+                constructor(thickness?: number, style?: hemStyleEnum, direction?: bendDirectionEnum, position?: hemPositionEnum, length?: number, gap?: number, radius?: number, angle?: number, bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The shape of the hem.
+                 * @default closed
+                 */
+                style?: hemStyleEnum | undefined;
+                /**
+                 * Which way the hem folds: `up`, toward the side the sheet's inside face looks at, or `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * Where the hem lies against the edge: `inside` keeps its outer face flush with the edge,
+                 * `outside` starts its fold there.
+                 * @default inside
+                 */
+                position?: hemPositionEnum | undefined;
+                /**
+                 * From the hem's outer face back over the sheet, in model units. Left out or 0: five thicknesses
+                 * or the folds' reach if longer, or the longest teardrop run.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The space between an `open` or `double` hem's layers, in model units. An open hem needs one; a
+                 * double hem keeps at least a tenth of the thickness.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The radius of a `teardrop` or `rolled` hem's fold, in model units; the other styles size their
+                 * folds from `gap`.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * How far a `teardrop` or `rolled` hem's fold turns, in degrees; a teardrop's turns past 180.
+                 * The other styles fold back 180.
+                 * @default 225
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * How many straight pieces each fold's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A fold along a line across formed sheet, for `engineering.sheetMetal.bends.foldSection`: its bend,
+             * where the material the bend takes lies against the line, and for a jog the height between the
+             * two sides.
+             */
+            class FoldSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number, direction?: bendDirectionEnum, position?: foldPositionEnum, offset?: number, bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Where the neutral layer lies, a share of the thickness from the concave face; it decides how
+                 * much flat material the bend takes.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * Which way the side that moves turns: `up`, toward the side the sheet's inside face looks at, or
+                 * `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * Where the flat material the fold takes lies against its line.
+                 * @default centerline
+                 */
+                position?: foldPositionEnum | undefined;
+                /**
+                 * For a jog, the height between the two sides' inside faces, in model units: a second bend turns
+                 * back so they run parallel. 0 folds once.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                offset?: number | undefined;
+                /**
+                 * How many straight pieces each bend's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A bend's inner radius and the sheet's thickness, for `engineering.sheetMetal.bends.din.kFactor`,
+             * which gives the K-factor DIN 6935's formula sets for them.
+             */
+            class DinKFactorDto {
+                constructor(thickness?: number, innerRadius?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; it has to be more than about a twentieth
+                 * of the thickness.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+            }
+            /**
+             * One bend as a DIN 6935 drawing gives it, with the compensation value a shop's table gives for it,
+             * for `engineering.sheetMetal.bends.din.kFactorOfCompensation`.
+             */
+            class DinKFactorOfCompensationDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, compensation?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * The angle between the bend's two legs, in degrees, as a DIN 6935 drawing gives it: 90 is square,
+                 * and the bend turns 180 minus it from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                openingAngle?: number | undefined;
+                /**
+                 * The value DIN 6935 adds to the two legs' lengths to give the flat length, in model units;
+                 * usually negative, though it can be positive at an acute opening.
+                 * @default -1.919
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                compensation?: number | undefined;
+            }
+            /**
+             * One leg of a bend as a DIN 6935 drawing gives it, and what the flange length that comes back is
+             * measured to, for `engineering.sheetMetal.bends.din.flangeLength`.
+             */
+            class DinFlangeLengthDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, length?: number, lengthReference?: flangeLengthReferenceEnum);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * The angle between the bend's two legs, in degrees, as a DIN 6935 drawing gives it: 90 is square,
+                 * and the bend turns 180 minus it from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                openingAngle?: number | undefined;
+                /**
+                 * The leg's length as drawn, in model units: to the outer virtual sharp at an opening of 90
+                 * degrees or more, and to the outside of the bend below.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * What the flange length that comes back is measured to: the outer virtual sharp, the inner one or
+                 * the tangent line, as a flange's `lengthReference` says.
+                 * @default outerSharp
+                 */
+                lengthReference?: flangeLengthReferenceEnum | undefined;
             }
         }
         /**
@@ -43677,6 +44355,33 @@ declare namespace Bit {
                 segments?: number | undefined;
             }
             /**
+             * A flat outline and the line `polyline.clipByLine2d` cuts it by.
+             */
+            class ClipPolygonByLine2Dto {
+                constructor(points?: Base.Point2[], point?: Base.Point2, direction?: Base.Vector2, keepLeft?: boolean);
+                /**
+                 * The outline's corners in order; the last joins back to the first.
+                 * @default undefined
+                 */
+                points: Base.Point2[];
+                /**
+                 * A point the line passes through.
+                 * @default undefined
+                 */
+                point: Base.Point2;
+                /**
+                 * The direction the line runs in; its length does not matter, but it cannot be 0.
+                 * @default undefined
+                 */
+                direction: Base.Vector2;
+                /**
+                 * When true the part on the left of the line, looking along `direction`, is kept; when false
+                 * the part on its right.
+                 * @default true
+                 */
+                keepLeft?: boolean | undefined;
+            }
+            /**
              * A path and, optionally, the directions it starts and ends in, for `polyline.tangents`.
              */
             class PolylineTangentsDto {
@@ -48082,7 +48787,7 @@ declare namespace Bit {
             }
             /**
              * A sketch a build drew, listed when the build is asked for its sketches: the sketch feature's `id`,
-             * its outline as a face (`face` true), or as a wire when it is open or its `face` is false, the `frame` it was
+             * its outline as a face (`face` true), a compound of faces when its loops make several, or as a wire when it is open or its `face` is false, the `frame` it was
              * drawn in, and per edge of the outline, in `shapes.edge.getEdges` order, the command that drew it as
              * `"<sketch id>.<command id>"`, or null for a command without an id.
              */
@@ -48426,11 +49131,14 @@ declare namespace Bit {
                 direction?: DesignPoint;
             };
             /**
-             * A sketch: pen commands on a placement, or `loops`, several closed outlines making one face, the
-             * first its outside and each further one a hole in it, such as a washer or a plate with cut-outs. An
-             * outline is closed when it ends with `close` or back at its start; a closed outline is made a face
-             * unless `face` is false, and an open one stays a wire. Each command's `id`, distinct across the
-             * sketch's loops, names the sides a later feature sweeps from it.
+             * A sketch: pen commands on a placement, or `loops`, closed outlines nested by where they lie, in any
+             * order: a loop inside another is a hole in it, a loop inside a hole is a face again, and loops apart
+             * from each other make faces of their own. One face with its holes makes a washer or a plate with
+             * cut-outs; several faces, such as an opening and the bolt holes round it, are for a sheet cut or a
+             * form, and any other feature refuses them. An outline is closed when it ends with `close` or back at
+             * its start; a closed outline is made a face unless `face` is false, and an open one stays a wire.
+             * Each command's `id`, distinct across the sketch's loops, names the sides a later feature sweeps
+             * from it.
              */
             interface DesignSketchFeature extends DesignFeatureBase {
                 type: "sketch";
@@ -49383,8 +50091,9 @@ declare namespace Bit {
              * `thickness`, the inner `bendRadius` of its bends (the thickness when left out), the `kFactor` or
              * the `bendTable` a bend that folds drawn material is laid out by, the `relief` beside a bend that
              * stops short of an end of its edge (`rectangular`, `obround`, `tear` or `none`) with its
-             * `reliefWidth` and `reliefDepth`, the `cornerRelief` where mitred flanges meet (`bendRegion`,
-             * `circular` or `square`) with its `cornerReliefSize`, and the shop's `minimumFlange` and
+             * `reliefWidth` and `reliefDepth`, the `cornerRelief` where mitred flanges meet and where a
+             * flange's or a hem's end meets a bend (`bendRegion`, `circular` or `square`) with its
+             * `cornerReliefSize`, and the shop's `minimumFlange` and
              * `minimumRadius`. Each setting left out takes the start operation's default. The document's `sheet`
              * gives the defaults of every sheet it starts, a material's makes it a gauge a start feature names,
              * and a start feature's own settings lie over both; the sheet records them, so every later sheet
@@ -49486,11 +50195,12 @@ declare namespace Bit {
              * `body`. One edge is `occt.fabrication.sheetMetal.flange`: `angle`, `length` as `lengthReference`
              * measures it, `direction` (`up` rises the way the inside face looks), `position` against the edge,
              * the extents, the slanted sides, a `profile` of more bends and runs, an `outline` sketch of its last
-             * run (drawn on the plane z 0, x along the edge and y from the bend), and the bend's own `bendRadius`,
-             * `kFactor` and relief. Several edges on one inside face are `flanges`: each runs its whole edge and
+             * run (drawn on the plane z 0, x along the edge and y from the bend), the bend's own `bendRadius`,
+             * `kFactor` and relief, and where an end meets a bend already in the body, the relief at the
+             * `startCornerRelief` and `endCornerRelief` corners with their sizes. Several edges on one inside face are `flanges`: each runs its whole edge and
              * neighbours meet mitred, `gap` apart, with the `cornerRelief` where their bends meet. Its faces are
-             * named as the API names them, by its id: `end`, `sides`, `legEnds`, `reliefs` and `rim.1` on for one
-             * flange; `corners`, and each flange's own from 1 in the order of the edges, as `2.end`, for several.
+             * named as the API names them, by its id: `end`, `sides`, `legEnds`, `reliefs`, `corners` and `rim.1`
+             * on for one flange; `corners`, and each flange's own from 1 in the order of the edges, as `2.end`, for several.
              * With an `outline`, each face along one of its edges is also a `rim`, with the sketch command that
              * drew the edge as `from`, as a plate's `walls` are, so the name stays when corners are added before it.
              * Its regions and bends are named as a start feature's.
@@ -49518,6 +50228,10 @@ declare namespace Bit {
                 relief?: "rectangular" | "obround" | "tear" | "none";
                 reliefWidth?: DesignNumber;
                 reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
                 gap?: DesignNumber;
                 cornerRelief?: "bendRegion" | "circular" | "square";
                 cornerReliefSize?: DesignNumber;
@@ -49525,8 +50239,8 @@ declare namespace Bit {
             /**
              * Folds the straight edge `edge` names on a region's inside face of the sheet body `body` back over
              * the sheet, as `occt.fabrication.sheetMetal.hem` does: `closed` flat on it (the default), `open` with
-             * a `gap`, a `teardrop`, a `rolled` edge of `radius` or a `double` hem. Its faces are named as a
-             * single flange's.
+             * a `gap`, a `teardrop`, a `rolled` edge of `radius` or a `double` hem. Its end corners and its
+             * faces' names are a single flange's.
              */
             interface DesignSheetHemFeature extends DesignFeatureBase {
                 type: "sheetHem";
@@ -49545,6 +50259,10 @@ declare namespace Bit {
                 relief?: "rectangular" | "obround" | "tear" | "none";
                 reliefWidth?: DesignNumber;
                 reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
             }
             /**
              * Folds the region whose inside face `face` names along the `line` through two points on its plane,
@@ -49651,8 +50369,9 @@ declare namespace Bit {
                 gap?: DesignNumber;
             }
             /**
-             * Adds the face the sketch `profile` draws on the plane of the region whose inside face `face` names
-             * to that region as a tab of the sheet's thickness, as `occt.fabrication.sheetMetal.tab` does. The
+             * Adds the face the sketch `profile` draws on the plane of the region whose inside or outside face
+             * `face` names to that region as a tab of the sheet's thickness, as `occt.fabrication.sheetMetal.tab`
+             * does. A profile drawn on the outside face's plane is moved onto the inside face's plane first. The
              * tab's faces through the thickness are named `walls`.
              */
             interface DesignSheetTabFeature extends DesignFeatureBase {
@@ -50299,9 +51018,8 @@ declare namespace Bit {
                  */
                 frames: Record<string, Base.Frame>;
                 /**
-                 * The sheet's record as JSON text: its thickness, its settings, and its regions, bends, seams and
-                 * forms by name, each with its faces as `shapes.face.getFaces` numbers them. The next operation
-                 * reads it; parse it to look inside.
+                 * The sheet's record as JSON text, which the next operation reads. Parse it as a `SheetRecord` to
+                 * read its thickness, settings, regions, bends, seams and forms.
                  */
                 record: string;
                 /**
@@ -50329,6 +51047,275 @@ declare namespace Bit {
                  * Notes that leave it a sheet, such as a bend tighter than the sheet's `minimumRadius`.
                  */
                 warnings: string[];
+            }
+            /**
+             * The faces of one layer pair of a sheet: the inside layer and the outside layer, each as face
+             * indexes in the order `shapes.face.getFaces` numbers them.
+             */
+            interface SheetRecordFaces {
+                /**
+                 * The faces on the inside layer.
+                 */
+                inside: number[];
+                /**
+                 * The faces on the outside layer, a thickness away.
+                 */
+                outside: number[];
+            }
+            /**
+             * A flat region of a sheet: one of the flat areas its bends join.
+             */
+            interface SheetRecordRegion {
+                /**
+                 * The region's name, unique among the record's regions and formed regions.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the region.
+                 */
+                feature: string;
+                /**
+                 * The region's frame: its origin on the plane of the inside face, its normal through the
+                 * material toward the outside face.
+                 */
+                frame: Base.Frame;
+                /**
+                 * The region's inside and outside faces.
+                 */
+                faces: SheetRecordFaces;
+            }
+            /**
+             * A line in space: a point on it and its direction.
+             */
+            interface SheetRecordAxis {
+                /**
+                 * A point on the line.
+                 */
+                origin: Base.Point3;
+                /**
+                 * The line's direction.
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * The faces of one bend: its concave and convex faces and its faces at the two ends of its span.
+             */
+            interface SheetRecordBendFaces {
+                /**
+                 * The concave faces.
+                 */
+                inner: number[];
+                /**
+                 * The convex faces.
+                 */
+                outer: number[];
+                /**
+                 * The faces at the two ends of the span.
+                 */
+                ends: number[];
+            }
+            /**
+             * The bend allowance a bend was made with.
+             */
+            interface SheetRecordAllowance {
+                /**
+                 * Where the neutral layer lies: a share of the thickness from the concave face.
+                 */
+                kFactor: number;
+            }
+            /**
+             * A bend of a sheet: the band that joins two regions, turning about an axis.
+             */
+            interface SheetRecordBend {
+                /**
+                 * The bend's name, unique among the record's bends.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the bend.
+                 */
+                feature: string;
+                /**
+                 * The two regions the bend joins, in the order it was built: the one that stayed, then the one
+                 * that moved.
+                 */
+                regions: [
+                    string,
+                    string
+                ];
+                /**
+                 * The bend's axis, its direction along the span.
+                 */
+                axis: SheetRecordAxis;
+                /**
+                 * Where the bend starts and ends along its axis, measured from the axis' origin.
+                 */
+                span: [
+                    number,
+                    number
+                ];
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 */
+                angle: number;
+                /**
+                 * Which way the bend turns: `up`, toward the side the first region's inside face looks at, or
+                 * `down`.
+                 */
+                direction: "up" | "down";
+                /**
+                 * The radius of the concave face; for a conical bend, at the start of its span.
+                 */
+                innerRadius: number;
+                /**
+                 * A conical bend's inner radius at the end of its span. Left out for a bend of one radius.
+                 */
+                innerRadiusEnd?: number;
+                /**
+                 * How each end of the span is cut: `square` or `helical`.
+                 */
+                ends: [
+                    "square" | "helical",
+                    "square" | "helical"
+                ];
+                /**
+                 * The bend's faces.
+                 */
+                faces: SheetRecordBendFaces;
+                /**
+                 * The K-factor the bend was made with, when its shape or its settings name one.
+                 */
+                allowance?: SheetRecordAllowance;
+            }
+            /**
+             * Two regions of a sheet that meet without a bend: a rip's gap, or a closed corner's butt, overlap
+             * or underlap.
+             */
+            interface SheetRecordSeam {
+                /**
+                 * The seam's name, unique among the record's seams.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the seam.
+                 */
+                feature: string;
+                /**
+                 * How the two regions meet.
+                 */
+                kind: "rip" | "butt" | "overlap" | "underlap";
+                /**
+                 * The two regions that meet.
+                 */
+                regions: [
+                    string,
+                    string
+                ];
+                /**
+                 * The gap left between them, in model units.
+                 */
+                gap: number;
+            }
+            /**
+             * A form stamped into a sheet, such as a louver, a dimple or a bead.
+             */
+            interface SheetRecordForm {
+                /**
+                 * The form's name, unique among the record's forms.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the form.
+                 */
+                feature: string;
+                /**
+                 * What the form is, such as `louver`.
+                 */
+                kind: string;
+                /**
+                 * Where the form sits.
+                 */
+                at: Base.Frame;
+                /**
+                 * The form's faces.
+                 */
+                faces: number[];
+            }
+            /**
+             * One segment of a formed region's profile: a line's start and end, or an arc's start, the point
+             * halfway along it and its end.
+             */
+            type SheetRecordSegment = [
+                Base.Point3,
+                Base.Point3
+            ] | [
+                Base.Point3,
+                Base.Point3,
+                Base.Point3
+            ];
+            /**
+             * A formed region of a sheet: a smooth region ruled between two profiles, neither flat nor a bend.
+             */
+            interface SheetRecordFormed {
+                /**
+                 * The formed region's name, unique among the record's regions and formed regions.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made it.
+                 */
+                feature: string;
+                /**
+                 * Its inside and outside faces, the inside layer on the side the profiles curve toward.
+                 */
+                faces: SheetRecordFaces;
+                /**
+                 * The two profiles it is ruled between, segment by segment: segment `i` of one to segment `i`
+                 * of the other.
+                 */
+                profiles: [
+                    SheetRecordSegment[],
+                    SheetRecordSegment[]
+                ];
+            }
+            /**
+             * What a sheet metal part is made of, as the `record` of a `SheetPart` holds it once parsed: its
+             * regions, bends, seams, forms and formed regions by name, each with its faces as `shapes.face.getFaces`
+             * numbers them.
+             */
+            interface SheetRecord {
+                /**
+                 * The record's format, 1.
+                 */
+                version: number;
+                /**
+                 * The sheet's thickness, in model units.
+                 */
+                thickness: number;
+                /**
+                 * The sheet's settings, which later operations inherit unless they give their own.
+                 */
+                settings: Record<string, unknown>;
+                /**
+                 * The flat regions.
+                 */
+                regions: SheetRecordRegion[];
+                /**
+                 * The bends joining them.
+                 */
+                bends: SheetRecordBend[];
+                /**
+                 * The regions that meet without a bend.
+                 */
+                seams: SheetRecordSeam[];
+                /**
+                 * The stamped forms.
+                 */
+                forms: SheetRecordForm[];
+                /**
+                 * The formed regions. Left out when the sheet has none.
+                 */
+                formed?: SheetRecordFormed[];
             }
             /**
              * A straight segment from the current point to `to`, which is a sketch point, or an offset from the
@@ -66530,9 +67517,9 @@ declare namespace Bit {
         /**
          * Bends a flange off a straight edge of a region's inside face.
          *
-         * The extents shorten or widen it along the edge, with reliefs where it stops short. Side angles
-         * or offsets slant its ends, `profile` adds bends for Z shapes and returns, and `outline` draws its
-         * last run. Roles `end`, `sides`, `legEnds`, `reliefs` and `rim.1` on.
+         * Extents shorten or widen it, relieved where it stops short; side angles or offsets slant its
+         * ends, `profile` adds bends and `outline` draws its last run. Ends at an existing bend get corner
+         * reliefs. Roles `end`, `sides`, `legEnds`, `reliefs`, `corners`, `rim.1` on.
          * @param inputs - The part, the inside face and edge, and the flange's shape
          * @returns The flanged part
          * @group flange
@@ -66569,8 +67556,8 @@ declare namespace Bit {
          * Folds a straight edge of a region back over the sheet as a hem: closed flat on it, open with a
          * gap, a teardrop, a rolled edge or a double hem that hides the raw edge.
          *
-         * Extents, reliefs and roles work as a flange's. A teardrop given no `length` runs as far as fits
-         * before it meets the sheet.
+         * Extents, reliefs, corners and roles work as a flange's. A teardrop given no `length` runs as far
+         * as fits before it meets the sheet.
          * @param inputs - The part, the inside face and edge, and the hem's shape
          * @returns The hemmed part
          * @group flange
@@ -85951,12 +86938,14 @@ declare namespace Bit {
     /**
      * Engineering knowledge by its numbers, grouped by domain, with no CAD kernel needed. `mechanical`
      * holds the machine elements: gears and racks, fasteners and threads, ball bearings, keys, retaining
-     * rings, splines, knurls and springs, each standard's sizes in the unit asked for. Each domain gives
-     * sizes and outlines for any kernel to build from.
+     * rings, splines, knurls and springs, each standard's sizes in the unit asked for. `sheetMetal` holds
+     * the arithmetic of bends in formed sheet. Each domain gives sizes and outlines for any kernel to
+     * build from.
      * @beta
      */
     declare class Engineering {
         readonly mechanical: EngineeringMechanical;
+        readonly sheetMetal: EngineeringSheetMetal;
         constructor();
     }
     /**
@@ -87054,6 +88043,213 @@ declare namespace Bit {
     declare class EngineeringThreads {
         readonly iso: EngineeringThreadsIso;
         readonly ansi: EngineeringThreadsAnsi;
+        constructor();
+    }
+    /**
+     * Bends as a DIN 6935 drawing gives them, turned into the K-factor and lengths the other bend methods
+     * and `occt.fabrication.sheetMetal` take, with no CAD kernel needed. A DIN 6935 drawing gives a
+     * bend's opening angle, the angle between its legs, where a bend here turns 180 minus it from flat;
+     * its correction factor k is a share of half the thickness, so the K-factor is half of k. Lengths are
+     * in model units and angles in degrees.
+     * @beta
+     */
+    declare class EngineeringBendsDin {
+        /**
+         * Works out a bend's K-factor by DIN 6935's formula for cold-formed steel, from its inner radius
+         * and the sheet's thickness.
+         *
+         * DIN's k is 0.65 plus half the base-10 logarithm of radius over thickness, and 1 from five
+         * thicknesses up; the K-factor is half of k. A radius of about a twentieth of the thickness or
+         * less is refused.
+         * @param inputs - The sheet's thickness and the bend's inner radius
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname din k-factor
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.din.kFactor({ thickness: 2, innerRadius: 2 });
+         * const sizes = bitbybit.engineering.sheetMetal.bends.bendSizes({ thickness: 2, innerRadius: 2, angle: 90, kFactor });
+         * ```
+         */
+        kFactor(inputs: Inputs.Engineering.DinKFactorDto): number;
+        /**
+         * Works out the K-factor a DIN 6935 compensation value implies.
+         *
+         * DIN adds it to the legs, measured to the outer virtual sharp from an opening of 90 degrees and
+         * to the bend's outside below. Past an opening of 165 degrees DIN gives 0, which implies no
+         * K-factor. A result outside 0 to 1 means the value does not fit.
+         * @param inputs - The sheet's thickness, the bend's inner radius and opening angle, and its compensation value
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname din k-factor of compensation
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.din.kFactorOfCompensation({ thickness: 2, innerRadius: 2, openingAngle: 90, compensation: -3.84 });
+         * ```
+         */
+        kFactorOfCompensation(inputs: Inputs.Engineering.DinKFactorOfCompensationDto): number;
+        /**
+         * Works out a flange's length from its leg on a DIN 6935 drawing, measured as `lengthReference`
+         * says.
+         *
+         * DIN 6935 measures a leg to the outer virtual sharp from an opening of 90 degrees, and below it to
+         * the bend's outside, where the outer virtual sharp lies further out. A leg shorter than the bend
+         * reaches is refused.
+         * @param inputs - The sheet's thickness, the bend's inner radius and opening angle, the leg's length and what the result is measured to
+         * @returns The flange's length in model units
+         * @group flanges
+         * @shortname din flange length
+         * @drawable false
+         * @example
+         * ```typescript
+         * const length = bitbybit.engineering.sheetMetal.bends.din.flangeLength({ thickness: 2, innerRadius: 2, openingAngle: 60, length: 40 });
+         * const section = bitbybit.engineering.sheetMetal.bends.flangeSection({ thickness: 2, innerRadius: 2, angle: 180 - 60, length });
+         * ```
+         */
+        flangeLength(inputs: Inputs.Engineering.DinFlangeLengthDto): number;
+    }
+    /**
+     * The arithmetic of bends in formed sheet, with no CAD kernel needed: how much flat material a bend
+     * takes, how far its tangent lines sit back from the virtual sharps, the K-factor a shop's bend table
+     * implies, and the sections of flanges, hems and folds. `din` turns bends as a DIN 6935 drawing
+     * gives them into these numbers. `occt.fabrication.sheetMetal` builds the bends as solids.
+     * @beta
+     */
+    declare class EngineeringBends {
+        readonly din: EngineeringBendsDin;
+        constructor();
+        /**
+         * Works out the sizes of one bend: its neutral radius, bend allowance, outside and inside setbacks
+         * and bend deduction.
+         *
+         * From 180 degrees up the faces of the two legs no longer meet, so the setbacks and the deduction
+         * are `Infinity`; the allowance still holds.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its K-factor
+         * @returns The bend's sizes in model units
+         * @group bends
+         * @shortname bend sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sizes = bitbybit.engineering.sheetMetal.bends.bendSizes({ thickness: 1.5, innerRadius: 1.5, angle: 90, kFactor: 0.44 });
+         * const straightPart = 40 - sizes.outsideSetback;
+         * ```
+         */
+        bendSizes(inputs: Inputs.Engineering.BendSizesDto): BendSizes;
+        /**
+         * Works out the K-factor a bend allowance implies, so a shop's table of allowances can be used
+         * where a K-factor is asked for.
+         *
+         * A result outside 0 to 1 means the allowance does not fit a bend of this radius and thickness.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its allowance
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname k-factor of allowance
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.kFactorOfAllowance({ thickness: 2, innerRadius: 2, angle: 90, allowance: 4.4 });
+         * ```
+         */
+        kFactorOfAllowance(inputs: Inputs.Engineering.KFactorOfAllowanceDto): number;
+        /**
+         * Works out the K-factor a bend deduction implies, so a shop's table of deductions can be used
+         * where a K-factor is asked for.
+         *
+         * The angle stays below 180 degrees, where the outer faces still meet. A result outside 0 to 1
+         * means the deduction does not fit a bend of this radius and thickness.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its deduction
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname k-factor of deduction
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.kFactorOfDeduction({ thickness: 2, innerRadius: 2, angle: 90, deduction: 3.6 });
+         * ```
+         */
+        kFactorOfDeduction(inputs: Inputs.Engineering.KFactorOfDeductionDto): number;
+        /**
+         * Works out how far a jog rises across the sheet: two equal bends that turn back to the first
+         * direction with no straight run between them.
+         *
+         * A jog that should rise less than this cannot be made with these bends.
+         * @param inputs - The sheet's thickness and each bend's inner radius and angle
+         * @returns The smallest rise, in model units
+         * @group jogs
+         * @shortname jog rise
+         * @drawable false
+         * @example
+         * ```typescript
+         * const rise = bitbybit.engineering.sheetMetal.bends.jogRise({ thickness: 1, innerRadius: 1, angle: 45 });
+         * ```
+         */
+        jogRise(inputs: Inputs.Engineering.JogRiseDto): number;
+        /**
+         * Draws a flange's section square to its edge, from where the sheet is cut back to the free end.
+         *
+         * X runs outward from the edge and Y up from the sheet's inside face, so the sheet lies at X
+         * below 0 and Y from 0 to minus its thickness. Runs shorter than their bends reach are refused.
+         * @param inputs - The sheet's thickness, the first bend and length, the length reference, the position and any further bends
+         * @returns The section's layers as points, its bends, its runs and its free end
+         * @group flanges
+         * @shortname flange section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const section = bitbybit.engineering.sheetMetal.bends.flangeSection({ thickness: 1, innerRadius: 1, angle: 90, length: 20, profile: [{ angle: -90, length: 8 }] });
+         * const outline = [...section.inside, ...section.outside.reverse()];
+         * ```
+         */
+        flangeSection(inputs: Inputs.Engineering.FlangeSectionDto): FlangeSection;
+        /**
+         * Draws a hem's section square to its edge, from where the sheet is cut back to the free end.
+         *
+         * X runs outward from the edge and Y up from the sheet's inside face, as in `flangeSection`.
+         * Layers that would touch stay a tenth of the thickness apart, and a length the style cannot reach
+         * is refused.
+         * @param inputs - The sheet's thickness, the hem's style, direction and position, and the sizes its style takes
+         * @returns The section's layers as points, its folds, its runs and its free end
+         * @group hems
+         * @shortname hem section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const section = bitbybit.engineering.sheetMetal.bends.hemSection({ thickness: 1, style: Bit.Inputs.Engineering.hemStyleEnum.teardrop, radius: 1.5 });
+         * const outline = [...section.inside, ...section.outside.reverse()];
+         * ```
+         */
+        hemSection(inputs: Inputs.Engineering.HemSectionDto): FlangeSection;
+        /**
+         * Draws a fold's section square to its line: its bend, or a jog's two, from the side that stays to
+         * the side that moves.
+         *
+         * X runs across the line toward the side that moves, Y up from the sheet's inside face. Flat
+         * sheet past `from` plus `band` continues from the end. An offset below the jog's rise is refused.
+         * @param inputs - The sheet's thickness, the bend's radius, angle, K-factor and direction, its position and any jog offset
+         * @returns The section's layers as points, its bends and runs, and where the side that moves starts
+         * @group folds
+         * @shortname fold section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const jog = bitbybit.engineering.sheetMetal.bends.foldSection({ thickness: 1, innerRadius: 1, angle: 45, offset: 6 });
+         * const movedStart = jog.end.origin;
+         * ```
+         */
+        foldSection(inputs: Inputs.Engineering.FoldSectionDto): FoldSection;
+    }
+    /**
+     * Sheet metal by its numbers, with no CAD kernel needed: `bends` holds the arithmetic of bends in
+     * formed sheet, from bend allowances and setbacks to the K-factor a shop's table implies and the
+     * section of a flange. Lengths are in model units and angles in degrees.
+     * `occt.fabrication.sheetMetal` builds sheet parts as solids.
+     * @beta
+     */
+    declare class EngineeringSheetMetal {
+        readonly bends: EngineeringBends;
         constructor();
     }
     /**
@@ -89190,6 +90386,7 @@ declare namespace Bit {
     declare const signedArea2: (points: readonly Point2[]) => number;
     declare const wound2: (points: readonly Point2[], counterClockwise: boolean) => Point2[];
     declare const isInsidePolygon2: (point: Point2, outline: readonly Point2[]) => boolean;
+    declare const clippedByLine2: (points: readonly Point2[], point: Point2, direction: Inputs.Base.Vector2, keepLeft: boolean) => Point2[];
     declare const perimeter2: (points: readonly Point2[]) => number;
     declare const roundedCorners2: (points: readonly Point2[], radii: readonly number[], segmentsFor: (sweep: number) => number) => Point2[];
     declare const GIMBAL_SINE: number;
@@ -93163,6 +94360,23 @@ declare namespace Bit {
          * ```
          */
         roundCorners2d(inputs: Inputs.Polyline.RoundPolygon2Dto): Inputs.Base.Point2[];
+        /**
+         * Cuts a flat outline by a line and keeps the part on one side of it.
+         *
+         * The left side, looking along `direction`, is kept, or the right when `keepLeft` is false. An
+         * outline crossing the line more than twice comes back joined along it.
+         * Example: [[0,0], [4,0], [4,4], [0,4]], line [2,0] along [0,1] -> [[0,0], [2,0], [2,4], [0,4]]
+         * @param inputs - The outline, a point on the line, its direction and the side to keep
+         * @returns The kept part's corners, in the outline's order
+         * @group polygon 2d
+         * @shortname clip by line 2d
+         * @drawable false
+         * @example
+         * ```typescript
+         * const leftHalf = bitbybit.polyline.clipByLine2d({ points: [[0, 0], [4, 0], [4, 4], [0, 4]], point: [2, 0], direction: [0, 1] });
+         * ```
+         */
+        clipByLine2d(inputs: Inputs.Polyline.ClipPolygonByLine2Dto): Inputs.Base.Point2[];
         /**
          * Finds the direction a path heads in at each of its points.
          *
