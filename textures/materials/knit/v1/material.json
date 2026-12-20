@@ -3,8 +3,8 @@
     "name": "Knit",
     "category": "fabric",
     "size": [
-        300,
-        300
+        150,
+        150
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "c2811945734aec40ab41e7c7a325489704206d9e2e568db66cc3fb95b82ee7d7",
-        "bytes": 10618
+        "sha256": "1e8ab59e52a9ce2141dc69d5e13580e7e608e0df71a9c547c881281915585146",
+        "bytes": 9442
     },
     "source": {
         "site": "ambientCG",

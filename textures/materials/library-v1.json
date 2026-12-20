@@ -6,8 +6,8 @@
             "name": "Oak",
             "category": "wood",
             "size": [
-                800,
-                800
+                250,
+                250
             ],
             "pixels": [
                 1024,
@@ -53,8 +53,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "1fea224669d856bbca8fc8e62060a2051ba39878b6a957d7e90b15a9994bdafc",
-                "bytes": 6730
+                "sha256": "5b1a3be4a6498a97ab7c8b0eba4e9aab42e47ed0b3ca0b66a657b6c120b29f21",
+                "bytes": 8442
             },
             "source": {
                 "site": "ambientCG",
@@ -69,8 +69,8 @@
             "name": "Walnut",
             "category": "wood",
             "size": [
-                800,
-                800
+                250,
+                250
             ],
             "pixels": [
                 1024,
@@ -116,8 +116,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "1209bdfa20ae8f985c18d93a22c8bf6d33a5f9264d2551380da731e5c347e967",
-                "bytes": 5606
+                "sha256": "2837b96ae8d6aa1ddba1f6c9bd3617d9d5caf890be691ef230ebb01568dec5c3",
+                "bytes": 6086
             },
             "source": {
                 "site": "ambientCG",
@@ -132,8 +132,8 @@
             "name": "Cherry",
             "category": "wood",
             "size": [
-                400,
-                400
+                200,
+                200
             ],
             "pixels": [
                 1024,
@@ -179,8 +179,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "0eb0aa76421e045363f7ec9c7178d0c0f30a2c51e5fb48ca7a24ba81213d4798",
-                "bytes": 9016
+                "sha256": "ad5d5fd1f636cef13bab9fcee9ea27a18872dfae495aba6ae5fe96ec36e84579",
+                "bytes": 8326
             },
             "source": {
                 "site": "ambientCG",
@@ -321,8 +321,8 @@
             "name": "Pine",
             "category": "wood",
             "size": [
-                500,
-                500
+                300,
+                300
             ],
             "pixels": [
                 1024,
@@ -368,8 +368,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "a12937483d00ba834ead66303ca8c249c22f3165166e88eb8095a83045438c69",
-                "bytes": 6196
+                "sha256": "7f0552021da790e2bacfc6dcb87a48860391bd81168e669424057dd41f8190f2",
+                "bytes": 6218
             },
             "source": {
                 "site": "ambientCG",
@@ -384,8 +384,8 @@
             "name": "Teak",
             "category": "wood",
             "size": [
-                800,
-                800
+                300,
+                300
             ],
             "pixels": [
                 1024,
@@ -431,8 +431,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "01e1add81cc408f604b3e60e18e6f71b2af8691d482bd67366d7e2d2a4530e60",
-                "bytes": 6274
+                "sha256": "7d909de24ee582b9cec5210f58626285e62b86b7dc106011eb7f1937a2793e3f",
+                "bytes": 6468
             },
             "source": {
                 "site": "ambientCG",
@@ -447,8 +447,8 @@
             "name": "Parquet",
             "category": "wood",
             "size": [
-                1800,
-                1800
+                1000,
+                1000
             ],
             "pixels": [
                 1024,
@@ -494,8 +494,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "5a6b2d98a43f1545fd742527d5d6005ba88550d1a9064fc5e52602c551c61df4",
-                "bytes": 6200
+                "sha256": "8a557af29a41d99972e43c936f0eab97672f1f7731268bd8a8f18bb97dfe4dc9",
+                "bytes": 6826
             },
             "source": {
                 "site": "ambientCG",
@@ -1644,8 +1644,8 @@
             "name": "Canvas",
             "category": "fabric",
             "size": [
-                400,
-                400
+                100,
+                100
             ],
             "pixels": [
                 1024,
@@ -1691,8 +1691,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "ecdbdaa6eeb335bb8169651fb48d05b1f82d50f12158b005cefe615efa4b17b4",
-                "bytes": 16222
+                "sha256": "731fec968496a3e387943c41a0a279773c3e365303d79baa20f7b0b42739b293",
+                "bytes": 8918
             },
             "source": {
                 "site": "ambientCG",
@@ -1707,8 +1707,8 @@
             "name": "Knit",
             "category": "fabric",
             "size": [
-                300,
-                300
+                150,
+                150
             ],
             "pixels": [
                 1024,
@@ -1754,8 +1754,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "c2811945734aec40ab41e7c7a325489704206d9e2e568db66cc3fb95b82ee7d7",
-                "bytes": 10618
+                "sha256": "1e8ab59e52a9ce2141dc69d5e13580e7e608e0df71a9c547c881281915585146",
+                "bytes": 9442
             },
             "source": {
                 "site": "ambientCG",
@@ -1770,8 +1770,8 @@
             "name": "Carpet",
             "category": "fabric",
             "size": [
-                1700,
-                1700
+                400,
+                400
             ],
             "pixels": [
                 1024,
@@ -1817,8 +1817,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "6cfffe87babdf906fb1f26eba2755f4c80f0329ab0a93794eca49c324c87ac76",
-                "bytes": 6560
+                "sha256": "02d3a56925ed8acd0c94d3926e44b6446169bbd2f27d66e19b3abd85403a6f07",
+                "bytes": 9400
             },
             "source": {
                 "site": "ambientCG",
@@ -1833,8 +1833,8 @@
             "name": "Black leather",
             "category": "leather",
             "size": [
-                300,
-                300
+                150,
+                150
             ],
             "pixels": [
                 1024,
@@ -1880,8 +1880,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "7d89bf9011fd33d41e876b0c431ffcfc35d84d7b78266c9176a1764aea444dbd",
-                "bytes": 6072
+                "sha256": "ffa6d4e1a40832b9c0eb05f8e8c878092f7625305f8be31aa83e8ad0512cad40",
+                "bytes": 5068
             },
             "source": {
                 "site": "ambientCG",
@@ -1896,8 +1896,8 @@
             "name": "Brown leather",
             "category": "leather",
             "size": [
-                450,
-                450
+                150,
+                150
             ],
             "pixels": [
                 1024,
@@ -1943,8 +1943,8 @@
             },
             "thumbnail": {
                 "file": "thumbnail.webp",
-                "sha256": "7d0f9e320a47b032da4d80e1de9ed2385da9bdaa1babb1014b7653d25edcab90",
-                "bytes": 7076
+                "sha256": "766147ed391ea19cdf954512a765ade241eb127f6ea54ea8d01a6ae6a96cd3e8",
+                "bytes": 5162
             },
             "source": {
                 "site": "ambientCG",

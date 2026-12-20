@@ -3,8 +3,8 @@
     "name": "Canvas",
     "category": "fabric",
     "size": [
-        400,
-        400
+        100,
+        100
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "ecdbdaa6eeb335bb8169651fb48d05b1f82d50f12158b005cefe615efa4b17b4",
-        "bytes": 16222
+        "sha256": "731fec968496a3e387943c41a0a279773c3e365303d79baa20f7b0b42739b293",
+        "bytes": 8918
     },
     "source": {
         "site": "ambientCG",

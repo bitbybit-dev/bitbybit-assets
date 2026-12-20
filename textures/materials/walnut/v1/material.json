@@ -3,8 +3,8 @@
     "name": "Walnut",
     "category": "wood",
     "size": [
-        800,
-        800
+        250,
+        250
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "1209bdfa20ae8f985c18d93a22c8bf6d33a5f9264d2551380da731e5c347e967",
-        "bytes": 5606
+        "sha256": "2837b96ae8d6aa1ddba1f6c9bd3617d9d5caf890be691ef230ebb01568dec5c3",
+        "bytes": 6086
     },
     "source": {
         "site": "ambientCG",

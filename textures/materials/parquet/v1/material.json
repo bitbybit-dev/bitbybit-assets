@@ -3,8 +3,8 @@
     "name": "Parquet",
     "category": "wood",
     "size": [
-        1800,
-        1800
+        1000,
+        1000
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "5a6b2d98a43f1545fd742527d5d6005ba88550d1a9064fc5e52602c551c61df4",
-        "bytes": 6200
+        "sha256": "8a557af29a41d99972e43c936f0eab97672f1f7731268bd8a8f18bb97dfe4dc9",
+        "bytes": 6826
     },
     "source": {
         "site": "ambientCG",

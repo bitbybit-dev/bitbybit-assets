@@ -3,8 +3,8 @@
     "name": "Brown leather",
     "category": "leather",
     "size": [
-        450,
-        450
+        150,
+        150
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "7d0f9e320a47b032da4d80e1de9ed2385da9bdaa1babb1014b7653d25edcab90",
-        "bytes": 7076
+        "sha256": "766147ed391ea19cdf954512a765ade241eb127f6ea54ea8d01a6ae6a96cd3e8",
+        "bytes": 5162
     },
     "source": {
         "site": "ambientCG",

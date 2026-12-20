@@ -3,8 +3,8 @@
     "name": "Carpet",
     "category": "fabric",
     "size": [
-        1700,
-        1700
+        400,
+        400
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "6cfffe87babdf906fb1f26eba2755f4c80f0329ab0a93794eca49c324c87ac76",
-        "bytes": 6560
+        "sha256": "02d3a56925ed8acd0c94d3926e44b6446169bbd2f27d66e19b3abd85403a6f07",
+        "bytes": 9400
     },
     "source": {
         "site": "ambientCG",

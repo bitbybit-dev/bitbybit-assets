@@ -3,8 +3,8 @@
     "name": "Oak",
     "category": "wood",
     "size": [
-        800,
-        800
+        250,
+        250
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "1fea224669d856bbca8fc8e62060a2051ba39878b6a957d7e90b15a9994bdafc",
-        "bytes": 6730
+        "sha256": "5b1a3be4a6498a97ab7c8b0eba4e9aab42e47ed0b3ca0b66a657b6c120b29f21",
+        "bytes": 8442
     },
     "source": {
         "site": "ambientCG",

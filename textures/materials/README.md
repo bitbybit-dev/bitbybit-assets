@@ -8,14 +8,14 @@ published: a different image is a new folder.
 
 | Preset | Size (mm) | Made from |
 |---|---|---|
-| oak | 800 x 800 | [ambientCG Wood049](https://ambientcg.com/a/Wood049) |
-| walnut | 800 x 800 | [ambientCG Wood051](https://ambientcg.com/a/Wood051) |
-| cherry | 400 x 400 | [ambientCG Wood066](https://ambientcg.com/a/Wood066) |
+| oak | 250 x 250 | [ambientCG Wood049](https://ambientcg.com/a/Wood049) |
+| walnut | 250 x 250 | [ambientCG Wood051](https://ambientcg.com/a/Wood051) |
+| cherry | 200 x 200 | [ambientCG Wood066](https://ambientcg.com/a/Wood066) |
 | maple | 400 x 400 | [ambientCG Wood057](https://ambientcg.com/a/Wood057) |
 | ash | 400 x 400 | [ambientCG Wood058](https://ambientcg.com/a/Wood058) |
-| pine | 500 x 500 | [ambientCG Wood096](https://ambientcg.com/a/Wood096) |
-| teak | 800 x 800 | [ambientCG Wood092](https://ambientcg.com/a/Wood092) |
-| parquet | 1800 x 1800 | [ambientCG WoodFloor051](https://ambientcg.com/a/WoodFloor051) |
+| pine | 300 x 300 | [ambientCG Wood096](https://ambientcg.com/a/Wood096) |
+| teak | 300 x 300 | [ambientCG Wood092](https://ambientcg.com/a/Wood092) |
+| parquet | 1000 x 1000 | [ambientCG WoodFloor051](https://ambientcg.com/a/WoodFloor051) |
 | rustic-planks | 1300 x 650 | [ambientCG WoodFloor043](https://ambientcg.com/a/WoodFloor043) |
 | osb | 600 x 600 | [ambientCG Chipboard004](https://ambientcg.com/a/Chipboard004) |
 | cork | 150 x 150 | [ambientCG Cork002](https://ambientcg.com/a/Cork002) |
@@ -34,11 +34,11 @@ published: a different image is a new folder.
 | linen | 100 x 100 | [ambientCG Fabric036](https://ambientcg.com/a/Fabric036) |
 | upholstery | 150 x 150 | [ambientCG Fabric030](https://ambientcg.com/a/Fabric030) |
 | felt | 200 x 200 | [ambientCG Fabric034](https://ambientcg.com/a/Fabric034) |
-| canvas | 400 x 400 | [ambientCG Fabric061](https://ambientcg.com/a/Fabric061) |
-| knit | 300 x 300 | [ambientCG Fabric085](https://ambientcg.com/a/Fabric085) |
-| carpet | 1700 x 1700 | [ambientCG Carpet016](https://ambientcg.com/a/Carpet016) |
-| black-leather | 300 x 300 | [ambientCG Leather026](https://ambientcg.com/a/Leather026) |
-| brown-leather | 450 x 450 | [ambientCG Leather030](https://ambientcg.com/a/Leather030) |
+| canvas | 100 x 100 | [ambientCG Fabric061](https://ambientcg.com/a/Fabric061) |
+| knit | 150 x 150 | [ambientCG Fabric085](https://ambientcg.com/a/Fabric085) |
+| carpet | 400 x 400 | [ambientCG Carpet016](https://ambientcg.com/a/Carpet016) |
+| black-leather | 150 x 150 | [ambientCG Leather026](https://ambientcg.com/a/Leather026) |
+| brown-leather | 150 x 150 | [ambientCG Leather030](https://ambientcg.com/a/Leather030) |
 | saddle-leather | 300 x 300 | [ambientCG Leather033A](https://ambientcg.com/a/Leather033A) |
 | red-leather | 300 x 300 | [ambientCG Leather037](https://ambientcg.com/a/Leather037) |
 | suede | 300 x 300 | [ambientCG Leather039](https://ambientcg.com/a/Leather039) |

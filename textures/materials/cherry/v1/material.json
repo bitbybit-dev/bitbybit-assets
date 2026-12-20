@@ -3,8 +3,8 @@
     "name": "Cherry",
     "category": "wood",
     "size": [
-        400,
-        400
+        200,
+        200
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "0eb0aa76421e045363f7ec9c7178d0c0f30a2c51e5fb48ca7a24ba81213d4798",
-        "bytes": 9016
+        "sha256": "ad5d5fd1f636cef13bab9fcee9ea27a18872dfae495aba6ae5fe96ec36e84579",
+        "bytes": 8326
     },
     "source": {
         "site": "ambientCG",

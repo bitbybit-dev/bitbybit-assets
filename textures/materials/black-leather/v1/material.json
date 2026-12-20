@@ -3,8 +3,8 @@
     "name": "Black leather",
     "category": "leather",
     "size": [
-        300,
-        300
+        150,
+        150
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "7d89bf9011fd33d41e876b0c431ffcfc35d84d7b78266c9176a1764aea444dbd",
-        "bytes": 6072
+        "sha256": "ffa6d4e1a40832b9c0eb05f8e8c878092f7625305f8be31aa83e8ad0512cad40",
+        "bytes": 5068
     },
     "source": {
         "site": "ambientCG",

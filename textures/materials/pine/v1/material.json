@@ -3,8 +3,8 @@
     "name": "Pine",
     "category": "wood",
     "size": [
-        500,
-        500
+        300,
+        300
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "a12937483d00ba834ead66303ca8c249c22f3165166e88eb8095a83045438c69",
-        "bytes": 6196
+        "sha256": "7f0552021da790e2bacfc6dcb87a48860391bd81168e669424057dd41f8190f2",
+        "bytes": 6218
     },
     "source": {
         "site": "ambientCG",

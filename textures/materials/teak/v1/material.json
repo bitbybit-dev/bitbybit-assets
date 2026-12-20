@@ -3,8 +3,8 @@
     "name": "Teak",
     "category": "wood",
     "size": [
-        800,
-        800
+        300,
+        300
     ],
     "pixels": [
         1024,
@@ -50,8 +50,8 @@
     },
     "thumbnail": {
         "file": "thumbnail.webp",
-        "sha256": "01e1add81cc408f604b3e60e18e6f71b2af8691d482bd67366d7e2d2a4530e60",
-        "bytes": 6274
+        "sha256": "7d909de24ee582b9cec5210f58626285e62b86b7dc106011eb7f1937a2793e3f",
+        "bytes": 6468
     },
     "source": {
         "site": "ambientCG",
