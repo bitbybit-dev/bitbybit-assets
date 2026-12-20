@@ -1,0 +1,63 @@
+{
+    "id": "ash",
+    "name": "Ash",
+    "category": "wood",
+    "size": [
+        400,
+        400
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "115aef2475155b8b947e9b96383240996a6b90c4503c59219ae40c952f2a0ccf",
+                "bytes": 241086
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "b2751d3cb574d0b8674f9257949b05bd352dcade72c953770816be5c506dfc48",
+                "bytes": 166897
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "cfc0e97dae94abc7903a611be2ea7539b45a23d7844c52ea2e4a3685dcf4c5dd",
+                "bytes": 262220
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "64704c7e6e5af39c088d303d6ff491bbba9a01279d3891dedbfdf55040051e63",
+                "bytes": 961327
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "b17f82e8b2603e5b27bbf2530f2071870097db84169b4ead190628cb852c22fb",
+                "bytes": 249821
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "9ad373858421168175999903c6ed8c461246cf924cf6fb39c71a849b956989f3",
+                "bytes": 424712
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "947a4605dd4d4b4af7dc54550718c3fd5184dc7226d9bd49b512b81d40ffea88",
+        "bytes": 8638
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood058",
+        "page": "https://ambientcg.com/a/Wood058",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

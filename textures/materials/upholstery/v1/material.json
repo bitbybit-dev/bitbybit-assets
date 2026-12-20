@@ -1,0 +1,63 @@
+{
+    "id": "upholstery",
+    "name": "Upholstery",
+    "category": "fabric",
+    "size": [
+        150,
+        150
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "d6a08fa267a6d18261f164e6e2b923bf39b4d3ce2f41bb3600ae650e1c65cfc2",
+                "bytes": 419119
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "3cb2debbf3dfd179fb005329306278a4f8e67d1d203ac32c9c49210b1c42b55d",
+                "bytes": 153082
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "79aa474a816cb0ad78cdbce8a34e8e1071bcc06a6727a1f6a0f382bfe620079b",
+                "bytes": 757394
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "e4d183045d1a0a756d14f83b529b436ef88b18f21c9650940c1f988fb1d3e31e",
+                "bytes": 1250632
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "3447ee63ca71870347b8790c1ee52fdede3cddf878f4642360aecc17b5cb6d4c",
+                "bytes": 423828
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "19041f75af755d96b731610b9f35c486d2dcfaafcfa44f7d6cacf523e3cb717f",
+                "bytes": 900129
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7ed3b18ca999a0328bd46048b4a25a68383cefd816badb4e3f2580f898fcd1eb",
+        "bytes": 7222
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric030",
+        "page": "https://ambientcg.com/a/Fabric030",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

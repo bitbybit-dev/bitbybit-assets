@@ -1,0 +1,63 @@
+{
+    "id": "corrugated-steel",
+    "name": "Corrugated steel",
+    "category": "metal",
+    "size": [
+        450,
+        450
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "1f2e9db0d640025689d9f9d6751a5a606b767ed6e83b132c01bebd44cb09a9cd",
+                "bytes": 192639
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "0f685b7eb736d06e9a3db10540d21068611d5a0b0d6f1dff001ed4923b11f265",
+                "bytes": 153920
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "d3163835c65be7dadb132f6f230819314857cb425a67e41408795bf6770eff16",
+                "bytes": 137044
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "034d155e3927b4c4132eb03fab973d64012f9a64a6ac3999e0d56ceb9c509e99",
+                "bytes": 521007
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "8d2b28b76c413fce8296aeb134ed1b805404174bd7944bc7267b50dbabb2b27e",
+                "bytes": 239715
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "267d0cb63a52b2f8cff60dc2d0b2184cc010537153a5f3fb7be3b897f30e17f8",
+                "bytes": 827260
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "daf5a375704f6f0dad5f673e67af947114979d975e8fcfcacb9fb469bd27d51f",
+        "bytes": 10546
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "CorrugatedSteel005",
+        "page": "https://ambientcg.com/a/CorrugatedSteel005",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

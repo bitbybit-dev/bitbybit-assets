@@ -1,0 +1,63 @@
+{
+    "id": "white-plastic",
+    "name": "White plastic",
+    "category": "plastic",
+    "size": [
+        200,
+        200
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "eb5ba03127e9f03cb0d65011fd2a30adf4b697353d9586d6be0cdfb230024df5",
+                "bytes": 12141
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "421fd867bebdbd23d2c3a79cae19fb4327ea18c7d762460630fcf66b7ac82340",
+                "bytes": 25788
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "323fbd88fec14ef2c8262cf7e2fc1fcc64f365bc51af260f212e46d3ef407eea",
+                "bytes": 20433
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "794841b3346c4e94504564a603acac35f2ad4f2c8bb5a58b1aa43f9bbc604684",
+                "bytes": 402812
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "2047482854bea4228321b8217ae1d4e5c70f3f0fe3f45d477267b543997fdc33",
+                "bytes": 136021
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "701dafae677b692c90015ee365f6e7803f8e323f16a0647bfd07d87423ce7af9",
+                "bytes": 302407
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "661144d907cfc3f4732d7bc128133a3d06ae19c7b098b1c272cf809ce2e6fa41",
+        "bytes": 4412
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Plastic010",
+        "page": "https://ambientcg.com/a/Plastic010",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

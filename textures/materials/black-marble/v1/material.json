@@ -1,0 +1,63 @@
+{
+    "id": "black-marble",
+    "name": "Black marble",
+    "category": "stone",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "fa915f3c9540dbcea9408850c67c587309abdf5a38a04f337f83e466d5621db5",
+                "bytes": 354681
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "d080b637513062d80cde297b29924543a939064e3e7e72764b4e60efb9e877f0",
+                "bytes": 175446
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "a118cb5ac09f1e39d91d783203f2611a7e05e04db37f839fb3ad70f6ebd2e015",
+                "bytes": 7031
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "44de1ebee43dfff37ed5e083b7e98bd976073ff8935857d76c46e82c33b7b095",
+                "bytes": 406988
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "65830ae4fe9352939ec3fca3163f360cce9d130d1073bc67aface1b790b601ec",
+                "bytes": 72081
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "2b24b41b95e9e581740aabed60f74d813d06394f69fedaa1e059e33a10871c01",
+                "bytes": 408576
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "5defe24e29e09483faae5c19cb864ceaf118110c39ce9b3fed725eb15e063986",
+        "bytes": 9596
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Marble016",
+        "page": "https://ambientcg.com/a/Marble016",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

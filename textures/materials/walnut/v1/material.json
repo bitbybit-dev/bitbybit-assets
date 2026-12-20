@@ -1,0 +1,63 @@
+{
+    "id": "walnut",
+    "name": "Walnut",
+    "category": "wood",
+    "size": [
+        800,
+        800
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "675cfa540c0906e51bbbe5d2cd9c4821a48dcfa78d91f705824ca2a12ef09f64",
+                "bytes": 145941
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "addc865f1e1507f891619d440aa5965c41b6d54e0ae634f7bcec1cc05b61f759",
+                "bytes": 136846
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "4bda05346ad96e1382e07a7027dc89a39fe56cc548a1cd513e6fcf4e7ba7cd46",
+                "bytes": 271545
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "b7f7cf60e3d93f9fe3d71958ece3d2b3c2d8a4a513ff87221d95a765fc54f96e",
+                "bytes": 833290
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "4e37a9280582e5b3ae4b584ec75297a57a2974d85623533175a362b6cafc887a",
+                "bytes": 244447
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "782eb76ce3a9b73dddc182043c4e22ccfdb80f1c377b0a942f4c930d3e3bfdd2",
+                "bytes": 421670
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "1209bdfa20ae8f985c18d93a22c8bf6d33a5f9264d2551380da731e5c347e967",
+        "bytes": 5606
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood051",
+        "page": "https://ambientcg.com/a/Wood051",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

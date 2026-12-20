@@ -1,0 +1,63 @@
+{
+    "id": "aluminum",
+    "name": "Aluminum",
+    "category": "metal",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "6001556a7803a8982af6e3ae2ba42c7777b955dab6d4d16d60e119e899258858",
+                "bytes": 60263
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "019ba4bd4bc43cf5a3555dc3923be043b15685e1e03d8e8792c81b51ddf283db",
+                "bytes": 85465
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "116ca08d80bb58566ed8f24153c1ad5053de95c381a0e3e01574642f3a9d6309",
+                "bytes": 7226
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "9899e29f6823f75744463ddd5e0f12644881a40df00c85617a00509e5a8fef4c",
+                "bytes": 429054
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "1ad529175cb3eb81fcd3a285c2c1810df4b7e6529398ec2cbce2900388885558",
+                "bytes": 35959
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "29b342ac544736b5547b12ae8a1a3c20df3882871cdf0773181fd1353c0366c7",
+                "bytes": 505793
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "2e623f0cfc780a1b19f453843c45e984f7b7987714246cba446a942c1c39f114",
+        "bytes": 6592
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal050A",
+        "page": "https://ambientcg.com/a/Metal050A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "id": "saddle-leather",
+    "name": "Saddle leather",
+    "category": "leather",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "0827f83b8d3b42a9c44a981d3a0c637c9cdd71b99dbee086b743ae9c734ed827",
+                "bytes": 338295
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "c9fa87a69135fbbc5077e0e568818d845ed77b4938b2ab73e1633ed2a85600d1",
+                "bytes": 167496
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "ab1be0313d4f840a07ccce3cd8bf0b1e6c2e00c20a7aa39723274a65d3c35a94",
+                "bytes": 188209
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "9cf00857a1e689639ef6cf93cb57496053bab0644980b9878d93df3c49c1c797",
+                "bytes": 681033
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "bc946229208b7ba34159010902a440753a573ca62d794e62ba708d7b41a3ef42",
+                "bytes": 190024
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "24e69c6273a18fc44a39929556081a4e8bdc911b7cdb5b219f35d98dd9f114c7",
+                "bytes": 417301
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "f96fdb24c9a8a0e19b4824ec33671544eb72e6ae3a4583399dfb9b32e424c8ce",
+        "bytes": 7758
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Leather033A",
+        "page": "https://ambientcg.com/a/Leather033A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

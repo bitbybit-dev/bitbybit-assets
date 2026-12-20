@@ -1,0 +1,63 @@
+{
+    "id": "satin-steel",
+    "name": "Satin steel",
+    "category": "metal",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "d928ff827c0bf7b953f1fc2f0c56a7a477a9844c83a1ce52ace5bf114e2c4594",
+                "bytes": 72572
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "c8e27de45b06d11c2132117696931ec8b99c2be3ac7fca8f119dfb706a45b2a0",
+                "bytes": 104517
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "4a32c3896cb771b75742e91c3eaf310aaad84dc7214f5a62d15a883eaaae7b96",
+                "bytes": 6916
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "b0858e3c9824a7caf40ee4c510b19ca655ae9aa7d4c541653c45bf05bcd1723a",
+                "bytes": 370839
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "dab2ff9322fde2c9680344702e7c57d5e19e7fff226fc4c4531e0eb583ba53ff",
+                "bytes": 59660
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "45d9e961ca5f475fd085f9504c823669a080d45b977912442a50e486e1359adf",
+                "bytes": 440130
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "9b6e6febf1d0c4a51ec3ee58088a76a9a8c4d3c29d341caaf62f4def01773ae7",
+        "bytes": 4928
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal032",
+        "page": "https://ambientcg.com/a/Metal032",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

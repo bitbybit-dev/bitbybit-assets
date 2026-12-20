@@ -1,0 +1,63 @@
+{
+    "id": "granite",
+    "name": "Granite",
+    "category": "stone",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "ffc25415cf2c85ae145b2f322da5b9d9e2eac73c61fae5e872bc98805c5a7377",
+                "bytes": 536030
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "4be9f336c075ed7763b1b0aa5d9ef4aa669e70d28dbd1718a11768ac1d7b58da",
+                "bytes": 180093
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "22afca9776b680c75aa243d4fc0b85b546d36d3d1df3fdeaa594ad99bdcd1124",
+                "bytes": 242156
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "c5737bf6cfebd0035657abd0524d9167fb11c13653a43f608e9c1ecbe8178378",
+                "bytes": 1040035
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "2deb876b161833507b2a3d54ace2f2cc5eb3042cfacb05943c91d37b8c57f440",
+                "bytes": 172715
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "3a2fd67e7a05e7646fa9ad247962c4d0c077ff2d55f762ffe872d667ce0c753e",
+                "bytes": 313891
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "42a57c751c72e839f663e3fe55e52d8d89d3e363dc8182b0ed8728f7b3ef205e",
+        "bytes": 15328
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Granite005B",
+        "page": "https://ambientcg.com/a/Granite005B",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

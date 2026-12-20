@@ -1,0 +1,63 @@
+{
+    "id": "brown-leather",
+    "name": "Brown leather",
+    "category": "leather",
+    "size": [
+        450,
+        450
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "32a1bb500f736bcda4e3d2b8f23508448eea5d5d835cde83c5a6f8d885f4559a",
+                "bytes": 209589
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "7f492a094fc1e9176895188ad1390dfe165d8daa98359e3fb64551c803a6c718",
+                "bytes": 152148
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "f73cfc7057e0c6378addf29d09483c556e4dadde1b1b66375d96ff33639379d2",
+                "bytes": 211488
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "f5bdd49b3fd80a27bb075fe30fc55d96ac61376b7b07c55a520195c2851a1fac",
+                "bytes": 903255
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "d4714e6c309a8297b1e9f1bab9ae0ecba5a00f5b76340f7986bd6c37c1dd2e1d",
+                "bytes": 542087
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "114ac8a7b82762fbf93d112a92b26ce4887c1b9abde0110e86fcb08112c1e40f",
+                "bytes": 914264
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7d0f9e320a47b032da4d80e1de9ed2385da9bdaa1babb1014b7653d25edcab90",
+        "bytes": 7076
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Leather030",
+        "page": "https://ambientcg.com/a/Leather030",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

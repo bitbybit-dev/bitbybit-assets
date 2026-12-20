@@ -1,0 +1,63 @@
+{
+    "id": "rustic-planks",
+    "name": "Rustic planks",
+    "category": "wood",
+    "size": [
+        1300,
+        650
+    ],
+    "pixels": [
+        1024,
+        512
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "c80a54d43da8bf4a3931f4e8ab55192e7d66cd9cbe29815deeebb4cfbcd391a1",
+                "bytes": 116057
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "f36a3fc7ea4f153d5498adcbc0f9282d10c4af670617ed96009911e11fdd7d2b",
+                "bytes": 81248
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "83d2c69c4e1c974ef7e11329b6106fb0ad851c6ce096a0a0c3e31fd640f65e7a",
+                "bytes": 50542
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "ce5317f0123a58d680189ccbfd11aecb305170d58caaf8492e75cfd039c5643f",
+                "bytes": 205134
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "6af732c6396aab649b4c73b2c0d9bc469e1f6523504e20a98c848cf6c368b43c",
+                "bytes": 63493
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "3eada0ad30b768499d066384b4124db2dd62f1b3d88cdde0a90ca712126f23d5",
+                "bytes": 228900
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "4e27cd1c66fa70775f3fec6522ca2f0b3bed7c2ae31ee61014514ba481c2409e",
+        "bytes": 7040
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "WoodFloor043",
+        "page": "https://ambientcg.com/a/WoodFloor043",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

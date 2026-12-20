@@ -1,0 +1,63 @@
+{
+    "id": "knit",
+    "name": "Knit",
+    "category": "fabric",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "4024e61ed46b3bd2a4c87c3a3c2ccac0b646f6be7cbedf45da4af58030850f5d",
+                "bytes": 319809
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "85bfd3e130108cb2ecfc96e4ea32678f1baf748febeab895aaac7cb3269f35ed",
+                "bytes": 169348
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "5731aa6cebbb1fc789bb16404a5c15c2121461a033ca1347fe08de6bfe08aea3",
+                "bytes": 522486
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "135aab20ec601f898be0433f1247b8864f3943b2778cf4306b0b55ae58377b39",
+                "bytes": 1251757
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "943a413f35d1a99870b998723cafa9bb386c79852a8e95d017da64e8333a5bf3",
+                "bytes": 201543
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "6eb66811105ba9e4a2620cb31b518210a6130f6724254aae621a71318ef9628b",
+                "bytes": 1007872
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "c2811945734aec40ab41e7c7a325489704206d9e2e568db66cc3fb95b82ee7d7",
+        "bytes": 10618
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric085",
+        "page": "https://ambientcg.com/a/Fabric085",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

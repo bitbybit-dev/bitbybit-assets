@@ -1,0 +1,63 @@
+{
+    "id": "linen",
+    "name": "Linen",
+    "category": "fabric",
+    "size": [
+        100,
+        100
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "cdd29a89856721366af0dbebf4041bfa1a6e48c29786edfc4ea2983e221210e0",
+                "bytes": 225356
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "5565ed81a98c851284c9807adf809bd3932ef029c6e455bc679f4397086a1419",
+                "bytes": 154044
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "1eaf7931de18c7d9966b0f8be71954325f2131a84ed9603c66477a1d4addab5f",
+                "bytes": 685537
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "6505bdf02e128ed82a7dac457a6cda30a03ed8d153e5fb6492cdfe14d6ee970e",
+                "bytes": 1221045
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "469518f3d29208db2d293c295b3eb99bb0ba18855aad367488548e0b377e9031",
+                "bytes": 513211
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "b972357e5e508d7944c4def220a5e04eb2834baa874f754d820e79a4d5b4ce70",
+                "bytes": 507805
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "60cd96dc2ce4570bfdd564dbd7a260e181b09ac9c863f0c5e098dd21bb667959",
+        "bytes": 5810
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric036",
+        "page": "https://ambientcg.com/a/Fabric036",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

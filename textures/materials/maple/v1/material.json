@@ -1,0 +1,63 @@
+{
+    "id": "maple",
+    "name": "Maple",
+    "category": "wood",
+    "size": [
+        400,
+        400
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "d1e78234ce7b67f262875abbf21d5026f3309c4e81b7a5fbe31354e785fff9fa",
+                "bytes": 267299
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "9916d8b1572c32aa79c56580c15788628009afc9f38e5ae5aba4bdefb6a0c37d",
+                "bytes": 163383
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "d8af013bcfa75dcbf84e306a44ad9662db9df14f15b49dc28ec8e41604c3cc87",
+                "bytes": 318957
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "4f72140f70807b2e9ea86f9208573b17b2cc0cae1e7756866f98a88a661c3d0e",
+                "bytes": 1142248
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "10351ea8e5320cc2dcbae04faf8fe351eb5a5f732d70192366b5c617e1aa211f",
+                "bytes": 298957
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "6a9f7f4ab240d04584ab69c8b2d9bd93af41fff18a98fd9074f6a71676c535a4",
+                "bytes": 545067
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "da4a3847c1e6e481ec800096801ee871634b566817dd9fb6332e61ca429565d3",
+        "bytes": 9372
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood057",
+        "page": "https://ambientcg.com/a/Wood057",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

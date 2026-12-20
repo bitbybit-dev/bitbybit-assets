@@ -1,0 +1,63 @@
+{
+    "id": "cardboard",
+    "name": "Cardboard",
+    "category": "paper",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "f877666e18c47a697bf5711cbe27261ee0aca6a4aeab040dafcde34a68fed521",
+                "bytes": 149978
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "2f3a1942a135fa59b35101f8747a6ed6a5d7d565f12ee84ecf57a550d970a025",
+                "bytes": 137596
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "59b17707bc69edeb207a8283bc13335051fc9090222521159b5590543836ad24",
+                "bytes": 114567
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "302dd946cefe1310b7c646626ae0956c36fdcbd9d2bb63937658b237ede4eb97",
+                "bytes": 476752
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "0b7deda45da6f44753b529a6bdf3f5c99fe65faf493b37d81c1c8a8475b93dc2",
+                "bytes": 156513
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "064ee177d7cfed973d4fe4dbf14c1a9b448a7e1702293115dd6a2b6a7b1bb94c",
+                "bytes": 294129
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "f32edcef3289bd6ea17d5ad776d448eeee03ecc1e0eabb46ae458c4852e80d40",
+        "bytes": 5154
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Cardboard004",
+        "page": "https://ambientcg.com/a/Cardboard004",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

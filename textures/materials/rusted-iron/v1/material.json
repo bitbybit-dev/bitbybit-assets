@@ -1,0 +1,63 @@
+{
+    "id": "rusted-iron",
+    "name": "Rusted iron",
+    "category": "metal",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "f1042e90547749375137c5661960f28a03236763b23bbb21305ae040d768bb89",
+                "bytes": 324654
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "ad562e8723520550f01a4375f7f4c7f0d0ccb8e2b5b9927059843c9beee2dc79",
+                "bytes": 194189
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "d95123ea09dfa2349eb958243e8a33a5ce5f6989f63c636f0f581291bdd0980d",
+                "bytes": 45318
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "4a9792ed4f215ee44af1df521726b1cbf58d006e385ddcac0001236f86611b6c",
+                "bytes": 414432
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "d46453d1407aeb5086029831799dac791795f9dd68315dc67a6713192ffd6859",
+                "bytes": 381144
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "2bd4cc1916a8d8331456b55f47f499f295ea0114e845044e4171dc93a6f3f5dd",
+                "bytes": 1011239
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "1f3d2e50c01537329abfbde01601cadc7fbbede19edda00dadeb85820b94f078",
+        "bytes": 9568
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal053C",
+        "page": "https://ambientcg.com/a/Metal053C",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

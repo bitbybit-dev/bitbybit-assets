@@ -1,0 +1,63 @@
+{
+    "id": "terrazzo",
+    "name": "Terrazzo",
+    "category": "stone",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "75fcd9281c3fadb3b8f76ef159d34626dd194e1196ff5e0888bd07db4b927174",
+                "bytes": 254552
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "e33cd760ccdceee1722f3a145c6f7d85cda655cf18c9212c8600ad732c608ee4",
+                "bytes": 140743
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "8720ff948595642488905793d889ecc5165bc70d3d460808ce4981320fc79a6d",
+                "bytes": 37230
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "40adeedd2e89b5060e000837cac392562803d84c86cba4b911a99657120f3434",
+                "bytes": 337801
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "a49b4331bd2f6105f6d8f30535f6872d51fafa27a850f2deb15be4cdbc3d325e",
+                "bytes": 152079
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "be0962751e0d9cbf9da8abd32725749f2f7269c3d86810673c0c3d855ea54a22",
+                "bytes": 463805
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "bfb3cb83ec4a139d55d46c9d2777ffa25156526646fb218b555f475c05713bb4",
+        "bytes": 13998
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Terrazzo013",
+        "page": "https://ambientcg.com/a/Terrazzo013",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

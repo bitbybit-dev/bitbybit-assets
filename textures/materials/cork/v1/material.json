@@ -1,0 +1,63 @@
+{
+    "id": "cork",
+    "name": "Cork",
+    "category": "wood",
+    "size": [
+        150,
+        150
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "27eb663fe75934507054352dd275c016b80002d6b66f5183c99807f9162070c5",
+                "bytes": 428809
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "e7e65123c548abe9fc7bbe9a4a7a43839a322f4bddba66bf9dedd09f4e5f1b52",
+                "bytes": 164604
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "7ea09544bb60e9b365b29638b34e2e5f7867cfe86d4ef542953034761d9f4c25",
+                "bytes": 354634
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "de109e3ab066e197a89053aab90e11c846c6f9792bb16a9c7d01bd695c555e07",
+                "bytes": 1258044
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "7994546f74d1b43b5cfe9903595d51ff6169178ddf8be3e319680952c7d60f0d",
+                "bytes": 148178
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "8e553a4ba00f76bfe31da42e5313eadb5161404dcf22bd9f0642fabd730cc3b4",
+                "bytes": 296844
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "3a54138afec99d4f0cbf3a5bb8e12f25d8a71cc3ff7c0ed02b2a3b95095cb506",
+        "bytes": 8980
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Cork002",
+        "page": "https://ambientcg.com/a/Cork002",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

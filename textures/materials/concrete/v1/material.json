@@ -1,0 +1,63 @@
+{
+    "id": "concrete",
+    "name": "Concrete",
+    "category": "stone",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "75b63207e54b0108125501de3943bf2bed3e8c87a659bdea96de45895d314c78",
+                "bytes": 151838
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "d4afcf6ed08e8d10a580be72ad5f28479b1629e0dcd79eaa12df3453a37e62ab",
+                "bytes": 145429
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "d7a18c4bef20e5bd2f9932b6935ca0c0f3ff8fd0c434d796f3b2f7913fd888af",
+                "bytes": 316908
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "0e7d51e76661813d526ca40b4ad4af6147b1b99de3b0cd4b0b27675a93216755",
+                "bytes": 1270142
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "41f48ee70ba0d5e4d58ce88f8ae3b488bbbdb382fe6d1acf85a941436625ebfd",
+                "bytes": 168070
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "0bf8c34a7ef2409e8839d2e5458b2d3137f6a4fa77f5a4d69725b877ab06f27a",
+                "bytes": 815049
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "3d86292470d8e1793ff2f465f911ec2dc20ebaaec38373c82058267e32a25876",
+        "bytes": 5118
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Concrete030",
+        "page": "https://ambientcg.com/a/Concrete030",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

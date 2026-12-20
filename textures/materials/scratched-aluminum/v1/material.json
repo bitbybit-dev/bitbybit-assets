@@ -1,0 +1,63 @@
+{
+    "id": "scratched-aluminum",
+    "name": "Scratched aluminum",
+    "category": "metal",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "14ab30cdd5637a628de9e664e4e874ab4dfe043136597c13d65240f2f10b06a7",
+                "bytes": 65088
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "bf61d9fff727e918f0c47743edd25b0196a47d68712f10cd67288ff6c0c86920",
+                "bytes": 89074
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "21d45a64f560dc4942116b7f9b61e6ea4321b4578b3ad97c5987eef3fad362d0",
+                "bytes": 32418
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "731bc3fa58a636cfd0e5edd6117530df63614ce5c6ff5952781bc767d12d61f7",
+                "bytes": 443080
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "78f37466e8fa653d54f48868ae6751af246b55507818e65200c5e4f10317264d",
+                "bytes": 194206
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "aaea5fe1952fb1715e9a2ff9a15ea2e1fc4c3a4d327fad9d1e09cb4cf382effc",
+                "bytes": 497671
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "e4fd9f51c03038793cfd1216b80895ce559165b4c5b4f86ce3612b1e589ca37c",
+        "bytes": 8170
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal050C",
+        "page": "https://ambientcg.com/a/Metal050C",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

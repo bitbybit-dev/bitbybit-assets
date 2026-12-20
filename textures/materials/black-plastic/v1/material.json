@@ -1,0 +1,63 @@
+{
+    "id": "black-plastic",
+    "name": "Black plastic",
+    "category": "plastic",
+    "size": [
+        200,
+        200
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "75fdb5cff7ce8aa59c079bd14264f8c980ce7c586cfb731f0208045bb60f5b98",
+                "bytes": 104430
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "3c0d5b68f257c2fd850f1a9e60b85b3c73acfd732315d3f2a7023cf244be2119",
+                "bytes": 126039
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "51844369e69b2d4c3c457b57e30a380edd161c836df4d3a66cdfe1fb6a07aba8",
+                "bytes": 39917
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "168c76f2db12e90a1a7c4b0360a9e365daeadc36a96a6917643312db35a627fc",
+                "bytes": 262897
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "5959a36c39c602aa77bdb769c05a5294d8268fe7ae3a79e6c02f2f2ac5bba000",
+                "bytes": 148791
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "2f18f524924e8410c37a2124219a7168e49a96c7d2e3ea9678e9b81c1ec010c0",
+                "bytes": 336609
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "b686974a8a586b3f73a39826d3abb2411408b22e369f1e708a77ea3936ce3cfb",
+        "bytes": 5628
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Plastic006",
+        "page": "https://ambientcg.com/a/Plastic006",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

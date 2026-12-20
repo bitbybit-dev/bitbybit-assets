@@ -1,0 +1,63 @@
+{
+    "id": "carpet",
+    "name": "Carpet",
+    "category": "fabric",
+    "size": [
+        1700,
+        1700
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "f7f70429634bc3eb3f07a3ba392c4d58bef90f3d45cd62cf239116c0fe15fc88",
+                "bytes": 211568
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "80fb7cebda42b4faedb10309bdb9c73c08d7b7c27c0a31dc9a8ebd8eb4750de3",
+                "bytes": 158185
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "17b6727e29e908fddf6f3cd3899e55440f02ae1bbc60a5dce3e93e46a46e6815",
+                "bytes": 522080
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "62a4c87143d2feb410c385dfb3a753bf2be84de7e5af88394a1c6ca5947f243a",
+                "bytes": 1197166
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "a2ccd02e89a24c318a2fa69ab35aa4795aadaadd604f9f802b7f75e39c4ff4f1",
+                "bytes": 184106
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "e0c3635d3aa88baa5e5a01ca812b1b669ec22d4018d3f1b7be3b333d71d3d2ca",
+                "bytes": 762103
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "6cfffe87babdf906fb1f26eba2755f4c80f0329ab0a93794eca49c324c87ac76",
+        "bytes": 6560
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Carpet016",
+        "page": "https://ambientcg.com/a/Carpet016",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

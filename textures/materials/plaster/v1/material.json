@@ -1,0 +1,63 @@
+{
+    "id": "plaster",
+    "name": "Plaster",
+    "category": "stone",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "7470816130c985f389afceeb43e5fcafbebcf4b595ef16afcd338b11bdbf6f48",
+                "bytes": 152775
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "f7952d93644ea8b9d45db410ee0030dd39548cde11f25cb3344e8c1545f418cb",
+                "bytes": 137992
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "99964c86175e2cc57930ce7aa3f8b158f790d6771a7718b6be340dcf9b962d0b",
+                "bytes": 465040
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "f11556657694cfcd1154f8adfbb006e17cf33fee062b99d4a12fec08d5281498",
+                "bytes": 1339720
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "4b8bed1f1a4cc15e2ab06b915bad6bd6d776d0cbcb087e78d34663cca7b035f6",
+                "bytes": 86681
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "76e35723eb89b4e7a7ba0d44b72b89d9d8e331f96e8cb57f5a56c24f3609d595",
+                "bytes": 384711
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "69440acb2ba0979c3f1847382383051b982c5d08f9b743c7921a094e0f073db8",
+        "bytes": 5636
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Plaster001",
+        "page": "https://ambientcg.com/a/Plaster001",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "id": "pine",
+    "name": "Pine",
+    "category": "wood",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "94e4c3f85c77805437f6bd5ebe54331faa43d6d957235a4923173c05506318bf",
+                "bytes": 127948
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "8e17fb553c4497a4ce3c8c7f524e66dd373c48e98ea8560d18a18f8774c55fb3",
+                "bytes": 136531
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "38fc632c3623f6c69f3fce7ef7d1cf4dc29bb302e34da4ae3b33316981725b08",
+                "bytes": 66481
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "684fa84914c058dd1c47ac4d9eb58bb137c8b21dd0113c2a0ce32d8ea2ce24db",
+                "bytes": 368001
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "285c7d2fb0b8ec33a6beea72d7836dcb9cc70960395f6c2704477c7504d30b81",
+                "bytes": 181990
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "d2105f519451ca1e16fa022d8ccdcabd32b9fa43686d13547d84cbfda8bde641",
+                "bytes": 365446
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "a12937483d00ba834ead66303ca8c249c22f3165166e88eb8095a83045438c69",
+        "bytes": 6196
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood096",
+        "page": "https://ambientcg.com/a/Wood096",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

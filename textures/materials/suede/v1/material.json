@@ -1,0 +1,63 @@
+{
+    "id": "suede",
+    "name": "Suede",
+    "category": "leather",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "2811f4ddcb005d154b6eaae1d13eb1b96ede68f62e9d240cbb9ee8d1fcb65821",
+                "bytes": 169799
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "0506f5209dd4c5127326f8bd1eb4ca424af2606926ec04bf63569502e748471c",
+                "bytes": 134010
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "6ddc5c39cf38ba809a46cc4fe9c0c27d5a6dc8f7499ddfa00c1c30c5f203e83c",
+                "bytes": 263598
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "f8b44b0a30d4d683705cfb1c6296ff8fbd70a3b39f998bc04050d1920f29f8ad",
+                "bytes": 1026019
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "6c4ccafaffe05f4c67ef29c1a482dac2e817f230f37d260390f82cacfcdc30b8",
+                "bytes": 256438
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "9138265fc7acadf1c37b841ca00c9b71e3256ec0f01ec161e3826dd727f0362d",
+                "bytes": 595807
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "5493c484924f3e253d15ab73cdc42b731e92e9ccf7124b1c85f9cada8e614c27",
+        "bytes": 5742
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Leather039",
+        "page": "https://ambientcg.com/a/Leather039",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

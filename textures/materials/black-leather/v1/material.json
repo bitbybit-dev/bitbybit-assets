@@ -1,0 +1,63 @@
+{
+    "id": "black-leather",
+    "name": "Black leather",
+    "category": "leather",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "1137292c237a5c6903190002f3d1e1bcd522a2723ea6b19b0e07cec20577537f",
+                "bytes": 96304
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "8059bc3a904889a6a33e9d62101c6c88fe475c9890fa2eb8c8d7d90b7d71704d",
+                "bytes": 110249
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "ea0e669cf8fbf6e13007689fa9f715e687a440981bbc3c318c83de9ab6b4aedb",
+                "bytes": 283320
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "ef53b8215986082772225558b41fdaa670d5dbef66fdb95faa9a970a78c1e24f",
+                "bytes": 1096665
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "04a9fb3fb96827111406d4bf5a1308fe0fc3f5315b53e1002621de54192e1826",
+                "bytes": 141792
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "d63e7cf17664239d4c0f9896b97ec9de960d48f9568831a881ae8f6b51ef0f84",
+                "bytes": 262595
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7d89bf9011fd33d41e876b0c431ffcfc35d84d7b78266c9176a1764aea444dbd",
+        "bytes": 6072
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Leather026",
+        "page": "https://ambientcg.com/a/Leather026",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

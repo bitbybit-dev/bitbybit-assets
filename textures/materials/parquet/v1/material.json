@@ -1,0 +1,63 @@
+{
+    "id": "parquet",
+    "name": "Parquet",
+    "category": "wood",
+    "size": [
+        1800,
+        1800
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "6a0eef4f281b1001a956345b76607864d6506735bc587a0411d48dce8158d3f2",
+                "bytes": 186113
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "85f16411af0a2be6ca024518ed12b623fca0ae7adb81258214d2d45b48ad3724",
+                "bytes": 152193
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "4d0d8855e4830232a10c70657ee1cb3a0d1ee773b053328da75c17e712a621b9",
+                "bytes": 93363
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "074573c1d09364d2d85fa00ba7885a507bf2ec1157ba81cec70ec598a90b8fc5",
+                "bytes": 431206
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "5ee61dd70dd44b41b2dc038456841c570d504da7ba429e2b181cabc20b513a89",
+                "bytes": 134642
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "2ac5a1b64e865eba259e8fbe8eda53edb2a300eab050acb32535e0b90fe55114",
+                "bytes": 388174
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "5a6b2d98a43f1545fd742527d5d6005ba88550d1a9064fc5e52602c551c61df4",
+        "bytes": 6200
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "WoodFloor051",
+        "page": "https://ambientcg.com/a/WoodFloor051",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

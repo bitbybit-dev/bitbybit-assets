@@ -1,0 +1,63 @@
+{
+    "id": "brushed-steel",
+    "name": "Brushed steel",
+    "category": "metal",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "0e1c4fba9ff389678d50afe5b91eee54c4ab566aa97b6ea03fd9b755b712936f",
+                "bytes": 111696
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "2d2af3856ba02c5bef635d9af93c99ab90197966ba5792773a463404c932d282",
+                "bytes": 111391
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "5b4741f343c49e62a08a5c34189583549bb2cad07e4d9c54dd08b79e545379be",
+                "bytes": 93962
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "df4e7d32a1bcaa5f1c76f1c2f922813e9d07c9e04e4e82e86cba5e9171e26b2a",
+                "bytes": 408379
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "846857f03daf8c9ca8a5a3aba2d9884c63ce04ac5502c8e739b1a8c4db601095",
+                "bytes": 175162
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "c9e311d6b2897f037646356a598c7d83945d2b2afddbfeea1463ee9369ab6716",
+                "bytes": 428268
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "91abfc2b1e7013fe64b70dfd3a0960f68ef8e87c8b52e637daaa00df95811142",
+        "bytes": 6482
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal009",
+        "page": "https://ambientcg.com/a/Metal009",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

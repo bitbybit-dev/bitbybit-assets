@@ -328,6 +328,22 @@ environment-high.env, the 4K HDRI turned into one with 1024 px faces.
 
 License: https://creativecommons.org/publicdomain/zero/1.0/
 
+ambientCG Materials (CC0)
+-------------------------
+The material presets under textures/materials/ are made from ambientCG
+material sets, dedicated to the public domain under CC0 1.0 Universal; no
+attribution is required, and the credit is given anyway. Each preset folder
+(<id>/v1/) holds the colour, normal and occlusion-roughness-metalness images
+as JPG and KTX2, made from the set's 1K JPG maps, and a thumbnail rendered
+by Bit by bit developers. Each preset's material.json names the set it was
+made from, its page and the day it was downloaded; README.md there lists
+them all, and library-v1.json is the library's index.
+
+  - textures/materials/              ambientCG sets
+      https://ambientcg.com
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
 Three.js-Sourced Assets
 -----------------------
 The following texture originates from the three.js project's examples and

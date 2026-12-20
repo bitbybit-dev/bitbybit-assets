@@ -1,0 +1,63 @@
+{
+    "id": "textured-plastic",
+    "name": "Textured plastic",
+    "category": "plastic",
+    "size": [
+        200,
+        200
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "3d7ce41d5c806df2a20ef789224ba37f4bd16fbf3bf4f57cd9fad17e138734c7",
+                "bytes": 68789
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "c5df9abdbc393d4892a120e7eade064bc722ace70f106767cf0902e43fa4deec",
+                "bytes": 105002
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "e344d3b29f1dcbfa14561c27949ecb2203c5f8bbb8b6bf9e5a99fc63075dd2b1",
+                "bytes": 194959
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "f6945bf4b3666cb0ed0301d37233270a340ca27f48c393a7e6d9f78668384859",
+                "bytes": 934378
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "d83bf4c6e5a97e9b5e1da8e65e7a2c7e7b7dd7d9381b53bdba38e64e02cc7dd1",
+                "bytes": 156700
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "ed5c59b492b9a6a840117bd5191e7cb2b176214f07560ffb491007f32c47b55d",
+                "bytes": 360050
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "d7d6edf2a58f023b964db677cceca98513634c31b0ed1e6c02ca42cde58d8071",
+        "bytes": 4394
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Plastic018A",
+        "page": "https://ambientcg.com/a/Plastic018A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "id": "diamond-plate",
+    "name": "Diamond plate",
+    "category": "metal",
+    "size": [
+        300,
+        300
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "97c277c5f82f7a8ce05cb5768009be351ce8afd36a662e6fa3b8c038fb0116da",
+                "bytes": 168801
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "e6e397199d663316117a9fbea6c4f5ea559bfc89c39ff1825fbe913edd5fca3a",
+                "bytes": 144936
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "78eedee7a900112bb637746e22e6b3dde447076488be52ca9442ce9f1766080f",
+                "bytes": 269891
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "459b3ab1143fb02ff6e0fdefafab521f55cdcb997f918fbf8d527e78546b6c5e",
+                "bytes": 754693
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "dfe7f72428541ad792d6d45451353cd8603d5dbb669e4650473358dde4440890",
+                "bytes": 326032
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "98b7b0deecb4a4495fcea1c1dd832ffb33d374ec53e699da2b82fd6cd3e36dd9",
+                "bytes": 997869
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "84d75b5438d27da0abc22ff9a41c6e830b78c56a3d35b5a23109088e3bc255d4",
+        "bytes": 12292
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "DiamondPlate008A",
+        "page": "https://ambientcg.com/a/DiamondPlate008A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

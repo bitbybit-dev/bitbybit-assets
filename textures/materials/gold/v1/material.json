@@ -1,0 +1,63 @@
+{
+    "id": "gold",
+    "name": "Gold",
+    "category": "metal",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "1035ea728fbe959d9adf54f898d8cce0090067fe26141bd6f8dea1a864daabe9",
+                "bytes": 48172
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "d5e2814a4d15e8fc9e82aa140afc8880b4212bae4736e3f1863abbacbff302b8",
+                "bytes": 77278
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "dd773572c7fd2640bdbf0cbf9c85a73ca7834eb7332bc5ca9290c09523c4dd33",
+                "bytes": 7400
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "82290577cc6ccf5471879c77753dcf03804525dfdb6563873903ffa9955ae745",
+                "bytes": 432819
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "9a0c007670036c298449daa354a98914f885681d98f3a64fc2ad55cc1f836851",
+                "bytes": 17991
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "92b1041f009c8a00f47ebe23f4c36958e93b0c736d45a7323b841d3c6ae86047",
+                "bytes": 334301
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7689ce3a61f3e6ab3c40b2331031a43411359d75232f59edb07e64c0788f00cd",
+        "bytes": 6712
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal048A",
+        "page": "https://ambientcg.com/a/Metal048A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

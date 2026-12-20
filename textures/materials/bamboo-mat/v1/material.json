@@ -1,0 +1,63 @@
+{
+    "id": "bamboo-mat",
+    "name": "Bamboo mat",
+    "category": "wood",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "e54960e1e4c949db846a0d2ed21d4383bac0392191c43d6a2cf1ea74f5f86ae6",
+                "bytes": 247179
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "5b77fec9fcb723600a2374de8af5f29eccceb1310c9839f9e94c0bc557f45952",
+                "bytes": 143345
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "b15efc607bb7a752227372312c8e7eb2b9faa11f39dd1ed275a7b8d38722e47f",
+                "bytes": 311160
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "711a95b5fcd6ad84f4c5b5e94c434bdf312c759c50958903e3012c3075cbc6f0",
+                "bytes": 719530
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "19bb7c373fa5acba366159de8ee10294f04d51daa806458ac2ab209bed72694d",
+                "bytes": 159667
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "4bf1523cb6666119693921221e87d3425a656b200cf934f800281a737d1a2553",
+                "bytes": 497253
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "249c3532ce8730786cdf98da99b705a3acb60047a905046d751fd7b77e559d74",
+        "bytes": 10696
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wicker013",
+        "page": "https://ambientcg.com/a/Wicker013",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

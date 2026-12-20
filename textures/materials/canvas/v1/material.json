@@ -1,0 +1,63 @@
+{
+    "id": "canvas",
+    "name": "Canvas",
+    "category": "fabric",
+    "size": [
+        400,
+        400
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "ac6e8969745844e00fc3064fd29a76098000af460420cdf47f340eed84827f25",
+                "bytes": 360766
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "cbdd735441f5c924e71bc0593048c405ec1dbdab5d68f89abb49775d76858068",
+                "bytes": 164052
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "a6294ff60af6723eb3422257884a722a720a4c9cabfa535597dbe9505ae17c77",
+                "bytes": 406530
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "954ad126c982cca9bce612b8fe896238ac91fca7a1796821d38196a5666562f6",
+                "bytes": 1090725
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "bd62288b8e3b4fe7c405aa3fab02bac344dbdaafbf029e14a02c69a560b8e1ec",
+                "bytes": 179834
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "8aaec7e64025d5c2ecd0e7681a9c9cc9c73f596f881953d2d91708e41d8990fd",
+                "bytes": 786686
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "ecdbdaa6eeb335bb8169651fb48d05b1f82d50f12158b005cefe615efa4b17b4",
+        "bytes": 16222
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric061",
+        "page": "https://ambientcg.com/a/Fabric061",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

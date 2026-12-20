@@ -1,0 +1,63 @@
+{
+    "id": "paper",
+    "name": "Paper",
+    "category": "paper",
+    "size": [
+        300,
+        176
+    ],
+    "pixels": [
+        1024,
+        600
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "b33c694c0d106096a83a51ca68729140f33fce3a08f40d7d1fb8b4d83c15d09c",
+                "bytes": 70871
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "35781075e9865b5f9b359920f829bacadabfcc537c34033d20a091544c2afae3",
+                "bytes": 79466
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "b65d7e200195e7317e8716416c839cd756ca57be787aa46f7078341ee344112c",
+                "bytes": 250669
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "b04e79d3ee90f5624dc220e0920028279a3be796830d09e8c5fca2af8d03cb5a",
+                "bytes": 711626
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "782a9903294c3b7001f48d91ba2c810dec318c9c11e9951a97d8a9134c4fe7fe",
+                "bytes": 177144
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "72afeef67a065e864f6d9786aac2296ef350a9441ce9939d01e71c71f1d6ffe9",
+                "bytes": 339791
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "f07adf215923d1001955e3e6a01ae31a9badafedc45c4362ff07c7fbcb35e8bc",
+        "bytes": 4704
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Paper001",
+        "page": "https://ambientcg.com/a/Paper001",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

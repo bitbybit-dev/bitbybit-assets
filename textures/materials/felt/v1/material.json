@@ -1,0 +1,63 @@
+{
+    "id": "felt",
+    "name": "Felt",
+    "category": "fabric",
+    "size": [
+        200,
+        200
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "6a63499091fdf78430db3ba92c2a151c9f38d083b4b31552ecff4ff062a3cc65",
+                "bytes": 286758
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "4bd9b4dace3f35d89e4a549878d4699ac6543f1ae66080f464b5036b6be04802",
+                "bytes": 167228
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "5d3a6aa6e2444baa48d935770644151711a1bff636e00b160009661816954bf6",
+                "bytes": 475711
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "d0e8773fd5d5c2c057773dfe91c99d2c7998c807ee998a79d9fb142874c6be98",
+                "bytes": 1198984
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "21d9fdd6a3b793d4562b18544fb0379f6d8fd3fd3fa5c5383c9012a18f98657f",
+                "bytes": 276800
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "ff5bc7cab56472500d6bf96daffafb0e95fba1b91dfd5a3c092619fbbb662beb",
+                "bytes": 459174
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7617a8ccb62eb532ea27d57198ba775048be4e09056f445701be2bef0c2dc9af",
+        "bytes": 8886
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric034",
+        "page": "https://ambientcg.com/a/Fabric034",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

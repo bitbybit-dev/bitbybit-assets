@@ -1,0 +1,63 @@
+{
+    "id": "black-steel",
+    "name": "Black steel",
+    "category": "metal",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "684161ca3ab542ca7d0605111793dc5d4adec4a6dd3251898f787c02399a006c",
+                "bytes": 113953
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "2d8434918f61bc82cfec561130383181b3dac71a90c6dfeefce0f352580885c7",
+                "bytes": 131083
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "ce656295f0833d2dfe6637221a21bf40a56a927875b2ff6ff937078910d08e34",
+                "bytes": 146558
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "2ad3686cdbcdbd28aa81f9fa823f6fdc531a8bb8f7657cfbcd53f4e5c1d3c11c",
+                "bytes": 618514
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "a7a8b6e8f7b6e6fea7ace150c1df70b10170a9bc0efc660b87fdb573a5792c1d",
+                "bytes": 96183
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "8dd4270383c9d05939a77740b348c2680dc1635c9e99693e6b3389edfc55f75d",
+                "bytes": 504053
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "674a086cb683adba9d7464c441fe41e35bd31f15ff05c04309446741f1534e7b",
+        "bytes": 6506
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal046A",
+        "page": "https://ambientcg.com/a/Metal046A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

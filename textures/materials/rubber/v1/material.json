@@ -1,0 +1,63 @@
+{
+    "id": "rubber",
+    "name": "Rubber",
+    "category": "plastic",
+    "size": [
+        750,
+        750
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "67ba8bb2bb15b3ffc4af367ba27887ee8291a32b4c40f286dc9b97e9222fa5a6",
+                "bytes": 218504
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "37c16f46d7e102571fea0f7ca8a5f21b2a7b5188b3d6812d032302abc3083c8a",
+                "bytes": 153357
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "9d349bc62303b00d3baf541b8fcabce52d70b9599d2a1dcb378c487a2a814a87",
+                "bytes": 486440
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "823256fa275e52c59fd0739abeda8c5ccaa348944b5da46ff0cfae9b2e237e93",
+                "bytes": 1302343
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "001559a75bba0dd778465178e7f6574cf15fc1bd1620951a5adada93383d3f4c",
+                "bytes": 303746
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "6b2183531621c1884313b6f753494a138d202335683d4f45e660d8789457dab0",
+                "bytes": 672181
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "3a566b34f2170b9cc533a186ccb83ecf29cd1beaaa88bb4786a4838f1618341c",
+        "bytes": 6796
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Rubber004",
+        "page": "https://ambientcg.com/a/Rubber004",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

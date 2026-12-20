@@ -1,0 +1,63 @@
+{
+    "id": "chrome",
+    "name": "Chrome",
+    "category": "metal",
+    "size": [
+        500,
+        500
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "2a1227d132d4b90426b9748992808c8211bb0e72d022d9e857260fa10f3c8032",
+                "bytes": 45586
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "5a985047aeeafa13be0ebc1c3a7a2e7b739578e10e5876673d3b20358b85bbe0",
+                "bytes": 54600
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "e5ff2c802bf9fbf6ac79865949f7d844c56aa2fcc0e282ed7f37e66e29a291c1",
+                "bytes": 7282
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "b774cfb9e74fbed1e3e2c48746a8c687d5b8419b7617d2b61f53c852fb4a71b7",
+                "bytes": 430645
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "917cc0b67aa6d451a10c38e7e033f53670ec7607b171a5db2da418491429b882",
+                "bytes": 35954
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "9dd2739809ea30cef8e031a4ed6896aeea5c1f16f88fa093dc4ad6f960306d95",
+                "bytes": 502505
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "12e9db6ba841b659303c548846db794548c0fd181a0f38e31de2a85c8943dd77",
+        "bytes": 7544
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Metal049A",
+        "page": "https://ambientcg.com/a/Metal049A",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

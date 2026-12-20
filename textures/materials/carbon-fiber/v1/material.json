@@ -1,0 +1,63 @@
+{
+    "id": "carbon-fiber",
+    "name": "Carbon fiber",
+    "category": "fabric",
+    "size": [
+        50,
+        50
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "bbc6c327e0ccf38b9577cf1ad6ff3b3974a4f0b812f57ad017f5a51de0849b68",
+                "bytes": 42732
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "a3eef43c6a06d2e08f1bb54bec9f4fac2e79e5a6c3abf6c2092f58f1ca0e6195",
+                "bytes": 46548
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "80116c9dd4f09f790a11969a614a7102e4a0a6bbca2a2aa797bd1d757fecd9f2",
+                "bytes": 134938
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "6c23531ae3a45a66145dfcd3cd1986052165ee62c4ec8c00447a2053b398cc80",
+                "bytes": 191401
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "c756f4569ba04a742f0cee3140cb37acdecc7e703294a8325a42f9bb7f8a21f3",
+                "bytes": 147648
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "f59aed985973b2a16472cf9b80d4c702acc2efc3630f0822588dc009c7df63af",
+                "bytes": 461546
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "311ecc545b74a2f5e12d420d255ded2772e1814f2ce858099af72b4f7bdf65d0",
+        "bytes": 12922
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Fabric004",
+        "page": "https://ambientcg.com/a/Fabric004",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

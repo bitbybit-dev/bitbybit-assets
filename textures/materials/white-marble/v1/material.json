@@ -1,0 +1,63 @@
+{
+    "id": "white-marble",
+    "name": "White marble",
+    "category": "stone",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "e73ecd9ec4724fa94024dc012c91e071f650e9008fb90c0ba99f251d63e65163",
+                "bytes": 321808
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "4c83e8b458f196502fd007c7324cbedf5a3448d3998adf820eda56c734d4237e",
+                "bytes": 161939
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "079d9470de58a55845f37796498ec540f1225ad6fdfad7ed10963311ec6498fc",
+                "bytes": 6934
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "dc587eca27e9165f55d9e176ce8a3d897e61b3a06087ba6ab10f341c3e26c63d",
+                "bytes": 381509
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "4d740b5a17ec56acb57c1544317b88b1ac7cf37d2e9f108092b90b4f5973c1ed",
+                "bytes": 152302
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "d176fcbcdbc95631d76822f76689107ce9df5b2498211a9fa9795cab39a15ec3",
+                "bytes": 379662
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "5c4a720bdd847a55b65ae4d3d269836c56d1b24ea7a5eaf7e5281de891f56353",
+        "bytes": 8944
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Marble012",
+        "page": "https://ambientcg.com/a/Marble012",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

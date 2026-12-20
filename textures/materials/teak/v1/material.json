@@ -1,0 +1,63 @@
+{
+    "id": "teak",
+    "name": "Teak",
+    "category": "wood",
+    "size": [
+        800,
+        800
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "2b750b9dc60f7e46bdc58d4bd52d2c8196962a294ed729d44765f24b427da8de",
+                "bytes": 142799
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "cc2eebba7ffa344956d9793cd0d2e37f8ea14d211dcc59702b4cc8bd6e53568d",
+                "bytes": 142318
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "7a7b2970b4831f018a90b7797ab0cbdc060a29774154336031ca4b8167fde6f4",
+                "bytes": 80079
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "4be822af154c11e6a215f5c16dc5a304645369f8e67c6ca5a85dfd5f32be87b7",
+                "bytes": 323921
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "4e8d5f73ac24044435eb050d7eb9dba9e4bc69b5f79c9d9da0dc95f6e66b4d0d",
+                "bytes": 94406
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "51f702a91f1bdcf25d65cba81441cd3316d338dede698217acf3c418828908da",
+                "bytes": 334898
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "01e1add81cc408f604b3e60e18e6f71b2af8691d482bd67366d7e2d2a4530e60",
+        "bytes": 6274
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood092",
+        "page": "https://ambientcg.com/a/Wood092",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

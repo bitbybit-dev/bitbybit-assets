@@ -1,0 +1,63 @@
+{
+    "id": "light-concrete",
+    "name": "Light concrete",
+    "category": "stone",
+    "size": [
+        1100,
+        550
+    ],
+    "pixels": [
+        1024,
+        512
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "9cb86042a361adec92f831ccfacfe5667ee00aeae173093c165e37927a463192",
+                "bytes": 75546
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "c9db96520d006c8fc257c36b640906c82d732361bcc4c17ce58f98f18a2a0513",
+                "bytes": 73645
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "037d11ceec9c3427db28310f374312e67e6f8ec483ba991a3102d64d7687a540",
+                "bytes": 138412
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "a392548092e751de26b2e8289917a764a61d0dd6769a8a8585f9aebcf177dcdc",
+                "bytes": 544271
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "70f0fd581fed9e5cadb89d288a275bd847bc34285d5817eaf99aa09f9023cfdf",
+                "bytes": 60442
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "38d463e49b6bc620d2cc335a6f14d3abab4260e0899d6da1f585b35cdb3c97bd",
+                "bytes": 182890
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "7f5d2c80d39c9aaa0c228ba002bf2c6622e86f29682e2f7411ddbcdc5a5133b0",
+        "bytes": 5512
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Concrete034",
+        "page": "https://ambientcg.com/a/Concrete034",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

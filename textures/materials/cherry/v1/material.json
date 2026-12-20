@@ -1,0 +1,63 @@
+{
+    "id": "cherry",
+    "name": "Cherry",
+    "category": "wood",
+    "size": [
+        400,
+        400
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "a207abfdf3c12c7dd31321f56eb6fd9351ab28252668f7e03522e8f639002410",
+                "bytes": 348702
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "6343d4384101eb386634472099c0af0396fe34eb3beeacf3268de1f068af1b50",
+                "bytes": 168773
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "046d0b31e258f809dff0c721793680b7dbd7e319c4ac738606e02c4e587e6cba",
+                "bytes": 68711
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "c8f9fdbf31358e23af85ca7e68473af60616b66679e6b58871bb78d6bacbec94",
+                "bytes": 320076
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "caf611bfd3c6a236cab9b02823cffe4325aae07be564e4a46d530e9d6d6bee33",
+                "bytes": 79846
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "f0572bd482b2e1db13f69821c323b33923db787aea729308b45e58454492d85b",
+                "bytes": 298535
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "0eb0aa76421e045363f7ec9c7178d0c0f30a2c51e5fb48ca7a24ba81213d4798",
+        "bytes": 9016
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Wood066",
+        "page": "https://ambientcg.com/a/Wood066",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

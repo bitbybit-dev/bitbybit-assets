@@ -1,0 +1,63 @@
+{
+    "id": "osb",
+    "name": "OSB",
+    "category": "wood",
+    "size": [
+        600,
+        600
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "8e2340daf4c1aef2b24f0b3b60278892c6913ac98a9627fb0a9ff86719c93931",
+                "bytes": 295380
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "1f57184ce0bb70c6754c90aae68fb67f77f13856c4e7b24030e91fd47d3c80bc",
+                "bytes": 178034
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "212c992e8d7197bb6afa4b3f48a985644a31f6ac9eadab08a96ed7957284553c",
+                "bytes": 355548
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "9c4e9c742858a3207f8fade69426dd3546d9eae3868732489899e461ed40a070",
+                "bytes": 1296398
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "128daeeb2578d68eccb835fdda3ed866a9c16bbe1e1eea28da87bea4bcddff7b",
+                "bytes": 245010
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "6f550155d7a0650f5222e8a9fda6ee5aef0312b0ce66ffc164441231c931a454",
+                "bytes": 542000
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "d35ffcedf18d79e27fa611acaf1bb0085119592579f8de3382976e83109445d1",
+        "bytes": 9838
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Chipboard004",
+        "page": "https://ambientcg.com/a/Chipboard004",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}

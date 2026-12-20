@@ -1,0 +1,63 @@
+{
+    "id": "white-tiles",
+    "name": "White tiles",
+    "category": "stone",
+    "size": [
+        1000,
+        1000
+    ],
+    "pixels": [
+        1024,
+        1024
+    ],
+    "maps": {
+        "baseColor": {
+            "jpg": {
+                "file": "base-color.jpg",
+                "sha256": "60646d6120fc177205b1804b41d883417c04639376fbd529c746709cb13b4bdb",
+                "bytes": 65436
+            },
+            "ktx2": {
+                "file": "base-color.ktx2",
+                "sha256": "ca53709e6f506b16b111db5cffed72142e0c91f8a0cccef7ecb9bf189f0784ef",
+                "bytes": 24852
+            }
+        },
+        "normal": {
+            "jpg": {
+                "file": "normal.jpg",
+                "sha256": "9184d1293d6899efb0688d3ae997a4ef693fd29822432c0fba3e77fa499d75f9",
+                "bytes": 111626
+            },
+            "ktx2": {
+                "file": "normal.ktx2",
+                "sha256": "c80cbdf46b115bcbaf7aed488a1bf1d76f61af1f346e047a4eaf78e6a689420a",
+                "bytes": 443647
+            }
+        },
+        "orm": {
+            "jpg": {
+                "file": "orm.jpg",
+                "sha256": "4b811201e40cfbcfb4e56288265f204d46dbff69faf1ec73b8ec5c53638f19cf",
+                "bytes": 96716
+            },
+            "ktx2": {
+                "file": "orm.ktx2",
+                "sha256": "55855c2e4e144bf9d207f11f396b0fea30602498aebdb7cf1b7c9815a85ad791",
+                "bytes": 230579
+            }
+        }
+    },
+    "thumbnail": {
+        "file": "thumbnail.webp",
+        "sha256": "65452798116ffbfb09ff8777e108e4dfaba6c9560bfe78169e41ffc5dc0d83fc",
+        "bytes": 5538
+    },
+    "source": {
+        "site": "ambientCG",
+        "asset": "Tiles107",
+        "page": "https://ambientcg.com/a/Tiles107",
+        "licence": "CC0-1.0",
+        "retrieved": "2026-12-20"
+    }
+}
