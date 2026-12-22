@@ -412,8 +412,9 @@ declare namespace Bit {
                 of: number;
                 /**
                  * The indices of what is cut away, all at once. A solid tool that ends within the recipe's
-                 * `tolerance` of a side of the solid's bounding box, as the half-spaces before it leave the
-                 * solid, passes through that side.
+                 * `tolerance` of a face of the solid, as the half-spaces before it leave the solid, passes
+                 * through that face: a side of the solid's bounding box, or a face inside it that the tool's end
+                 * lies wholly on.
                  */
                 tools: number[];
             }
@@ -439,8 +440,9 @@ declare namespace Bit {
             /**
                  * A host solid with openings cut through it, such as a wall with its doors' and windows' holes.
                  * The same as a difference, kept apart so an executor can cut openings through flat hosts in 2D.
-                 * An opening that ends within the recipe's `tolerance` of a side of the host's bounding box passes
-                 * through that side, so an opening as deep as its wall cuts through it however its placement rounds.
+                 * An opening that ends within the recipe's `tolerance` of a face of the host passes through that
+                 * face, a side of the host's bounding box or a face inside it that the opening's end lies wholly on,
+                 * so an opening as deep as its wall cuts through it however its placement rounds.
                  * @beta
                  */
             interface RecipeVoidsNode {
@@ -1070,9 +1072,11 @@ declare namespace Bit {
                 /**
                  * The distance below which two positions count as the same, in the recipe's units, as the
                  * recipe's source measured it. Every executor applies it to cuts: an opening of a `voids` step,
-                 * or a solid tool of a `difference`, that ends within it of a side of the bounding box of what it
-                 * cuts passes through that side. Elsewhere an executor may use it where it compares positions,
-                 * or not.
+                 * or a solid tool of a `difference`, that ends within it of a face of what it cuts passes through
+                 * that face, whether a side of the bounding box of what it cuts or a face inside it that the cut's
+                 * end lies wholly on. An executor that cannot move such an end out without moving more of the
+                 * cut, as beside a shallow chamfer of it, or with a part of what it cuts just beyond the end,
+                 * leaves it as drawn. Elsewhere an executor may use it where it compares positions, or not.
                  */
                 tolerance: number;
                 /**
@@ -1143,6 +1147,35 @@ declare namespace Bit {
                 centimetre = "cm",
                 metre = "m",
                 inch = "in"
+            }
+            /**
+                 * The coordinate system the numbers of a model are in: left-handed, as a default Babylon.js
+                 * scene is, or right-handed, as three.js, PlayCanvas and CAD files are. Y is up in both. It
+                 * decides how a file, a drawing or a shape that names a hand maps to those numbers.
+                 */
+            enum coordinateSystemEnum {
+                leftHanded = "leftHanded",
+                rightHanded = "rightHanded"
+            }
+            /**
+                 * How a result is turned between the two up axes geometry comes in: `keep` leaves it as it is,
+                 * `zUpToYUp` turns a Z-up file or recipe into this library's Y-up, and `yUpToZUp` turns a Y-up
+                 * model into Z-up for a tool that treats Z as up. Each method says which of them it takes.
+                 */
+            enum upAxisConversionEnum {
+                keep = "keep",
+                zUpToYUp = "zUpToYUp",
+                yUpToZUp = "yUpToZUp"
+            }
+            /**
+                 * How closed loops decide what lies inside them. Under `evenOdd` a point is inside when a ray
+                 * from it crosses the loops an odd number of times, whichever way each loop runs, so the loop
+                 * inside an `O` leaves its middle open; under `nonZero` the loops' directions count, and a loop
+                 * inside another running the same way fills it.
+                 */
+            enum loopFillRuleEnum {
+                evenOdd = "evenOdd",
+                nonZero = "nonZero"
             }
             /**
                  * Defines how colors are mapped to entities when there are more entities than colors.
@@ -4919,7 +4952,7 @@ declare namespace Bit {
              * @beta
              */
             class BuildRecipeDto {
-                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean);
+                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The recipe: steps such as polygons, extrusions and cuts, and the roots to build from them, as
                  * a package that describes geometry as data writes it.
@@ -4936,9 +4969,17 @@ declare namespace Bit {
                  */
                 circularSegments?: number | undefined;
                 /**
-                 * When true, each solid turns a quarter turn about X so the recipe's Z points along Y, which is
-                 * up when drawn: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default false
+                 * `zUpToYUp` turns each solid a quarter turn about X so the recipe's Z points along Y, and
+                 * `(x, y, z)` becomes `(x, z, -y)`; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the solids turn as `upAxis` `zUpToYUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -4955,7 +4996,7 @@ declare namespace Bit {
              * @beta
              */
             class RecipeSurfaceMeshesDto {
-                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean);
+                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The recipe: steps such as polygons, extrusions and triangle meshes, and the roots to build
                  * from them, as a package that describes geometry as data writes it.
@@ -4970,9 +5011,17 @@ declare namespace Bit {
                  */
                 roots?: number[] | undefined;
                 /**
-                 * When true, each mesh turns a quarter turn about X so the recipe's Z points along Y, as
-                 * `recipes.build` turns its solids: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default false
+                 * Whether the meshes turn: `zUpToYUp` turns each a quarter turn about X so the recipe's Z points
+                 * along Y, as `recipes.build` turns its solids; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the meshes turn as `upAxis` `zUpToYUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
             }
@@ -4983,7 +5032,7 @@ declare namespace Bit {
              * @beta
              */
             class BuildRecipeMeshesDto {
-                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, minSharpAngle?: number);
+                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, minSharpAngle?: number, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The recipe: steps such as polygons, extrusions and cuts, and the roots to draw from them, as
                  * a package that describes geometry as data writes it.
@@ -4999,9 +5048,17 @@ declare namespace Bit {
                  */
                 circularSegments?: number | undefined;
                 /**
-                 * When true, every placement turns a quarter turn about X so the recipe's Z points along Y,
-                 * which is up when drawn: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default false
+                 * Whether the placements turn: `zUpToYUp` turns each a quarter turn about X so the recipe's Z
+                 * points along Y, which is up when drawn; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the placements turn as `upAxis` `zUpToYUp` does; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -7712,7 +7769,7 @@ declare namespace Bit {
              * model's recipe as OpenCascade shapes.
              */
             class GeometryToShapesDto<T> {
-                constructor(model?: T, elements?: string[], adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number);
+                constructor(model?: T, elements?: string[], adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The model whose elements are built.
                  * @default undefined
@@ -7726,9 +7783,17 @@ declare namespace Bit {
                  */
                 elements?: string[] | undefined;
                 /**
-                 * When true, the shapes turn a quarter turn about X so the model's Z points along Y, which is up
-                 * when drawn: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default true
+                 * `zUpToYUp` turns the shapes a quarter turn about X so the model's Z points along Y, and
+                 * `(x, y, z)` becomes `(x, z, -y)`; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the shapes keep their axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -8074,10 +8139,13 @@ declare namespace Bit {
              * A handle to an OpenCascade document - the container used for assemblies, holding a shape
              * hierarchy along with names, colors and placements. This is what STEP assembly import and export
              * work against, as opposed to a single loose shape.
+             *
+             * Like a shape handle it is a small reference to an object the kernel holds, tagged as a document
+             * so a draw call knows it from a shape; free it with `assembly.manager.deleteDocument`.
              */
             type TDocStdDocumentPointer = {
                 hash: number;
-                type: "occ-entity";
+                type: "occ-document";
             };
             /**
              * Any shape handle, whatever its kind - vertex, edge, wire, face, shell, solid or compound.
@@ -8439,6 +8507,333 @@ declare namespace Bit {
             enum sectionKeepEnum {
                 behindAll = "behindAll",
                 behindAny = "behindAny"
+            }
+            /**
+             * Which way a sheet metal plate's thickness grows from the face it is drawn from: `back` behind the
+             * face, which stays the inside face, looking where it looked; `front` along the face's normal;
+             * `centered` half each way.
+             */
+            enum sheetMetalPlateSideEnum {
+                back = "back",
+                front = "front",
+                centered = "centered"
+            }
+            /**
+             * Where the thickness of a contour or swept flange lies against its drawn line, seen along the
+             * direction it runs: `left` of the line as it is walked, `right` of it, or `centered` on it.
+             */
+            enum sheetMetalContourSideEnum {
+                left = "left",
+                right = "right",
+                centered = "centered"
+            }
+            /**
+             * Where a lofted flange's thickness goes from the surface between its profiles: `inside`, toward the
+             * side the profiles curve toward, `outside`, away from it, or `centered`, half each way.
+             */
+            enum sheetMetalLoftSideEnum {
+                inside = "inside",
+                outside = "outside",
+                centered = "centered"
+            }
+            /**
+             * How a lofted flange is made. `bent` facets two convex profiles in parallel planes into flat
+             * facets joined by press-brake bends; `formed` rules one smooth region between two open profiles of
+             * lines and arcs, with no bends.
+             */
+            enum sheetMetalLoftMethodEnum {
+                bent = "bent",
+                formed = "formed"
+            }
+            /**
+             * Which way a bend turns: `up` toward the side the inside face looks at, so the inside face becomes
+             * the bend's concave side, or `down`, the other way.
+             */
+            enum sheetMetalBendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            /**
+             * What a flange's length is measured to, along each straight run: `outerSharp`, the point where the
+             * outer faces would meet without the bend, `innerSharp`, the same for the inner faces, or `tangent`,
+             * where the bend ends.
+             */
+            enum sheetMetalLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            /**
+             * Where a flange's bend sits against its edge: `materialInside` keeps the flange's outer face flush
+             * with the edge, `materialOutside` puts its inner face there, `bendOutside` starts the bend at the
+             * edge.
+             */
+            enum sheetMetalFlangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * The relief notched into the sheet beside a bend that stops short of an end of its edge:
+             * `rectangular`, `obround` (its floor a half circle), `tear` (a slit one kerf wide) or `none`.
+             */
+            enum sheetMetalReliefEnum {
+                rectangular = "rectangular",
+                obround = "obround",
+                tear = "tear",
+                none = "none"
+            }
+            /**
+             * The relief where two mitered flanges' bends meet at a corner, or where a flange's or a hem's end
+             * meets a bend: `bendRegion`, the square both bends would share, cut away; `circular` and `square`
+             * add a round or a square hole there.
+             */
+            enum sheetMetalCornerReliefEnum {
+                bendRegion = "bendRegion",
+                circular = "circular",
+                square = "square"
+            }
+            /**
+             * The shape of a hem. `closed` and `open` fold back a half turn and run back over the sheet, flat on
+             * it or with a gap; `teardrop` folds past a half turn; `rolled` is the fold alone; `double` rolls
+             * the edge over twice, hiding it.
+             */
+            enum sheetMetalHemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            /**
+             * Where a hem lies against its edge: `inside` the sheet's outline, its outer face flush with the
+             * edge, or `outside` it, starting at the edge.
+             */
+            enum sheetMetalHemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            /**
+             * Where the material a fold takes lies against its line: `centerline` centers the bend on the line,
+             * `bendOutside` starts it at the line, on the side that moves.
+             */
+            enum sheetMetalFoldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * Which side of a fold's line stays where it is: `left` is the side the region's normal crossed with
+             * the line's direction points to, `right` the other.
+             */
+            enum sheetMetalFixedSideEnum {
+                left = "left",
+                right = "right"
+            }
+            /**
+             * Where a flange's slanted sides start: `tangent`, where its last bend ends, so the bend keeps square
+             * ends, or `edge`, at the bend's start, so the slant runs through the bend.
+             */
+            enum sheetMetalTaperFromEnum {
+                tangent = "tangent",
+                edge = "edge"
+            }
+            /**
+             * How two flanges close the corner between them: `overlap`, the first covers the second's edge,
+             * `underlap`, the second covers the first's, or `butt`, both meet on the corner's miter.
+             */
+            enum sheetMetalClosureEnum {
+                overlap = "overlap",
+                underlap = "underlap",
+                butt = "butt"
+            }
+            /**
+             * Which blank corners of a region are rounded or beveled: `convex` ones, where the material's angle
+             * is below a half turn, `concave` ones, or `all`.
+             */
+            enum sheetMetalCornerKindEnum {
+                all = "all",
+                convex = "convex",
+                concave = "concave"
+            }
+            /**
+             * How a blank corner is finished: `round`, a round of the size as its radius, or `bevel`, cut off flat
+             * the size along both sides.
+             */
+            enum sheetMetalCornerStyleEnum {
+                round = "round",
+                bevel = "bevel"
+            }
+            /**
+             * The stamped form to press into a region: `dimple`, `louver`, `bridge` and `extrudedHole` are placed
+             * at points; `emboss` follows closed profiles and `bead` open or closed paths.
+             */
+            enum sheetMetalFormEnum {
+                dimple = "dimple",
+                louver = "louver",
+                bridge = "bridge",
+                extrudedHole = "extrudedHole",
+                emboss = "emboss",
+                bead = "bead"
+            }
+            /**
+             * What a row of a bend table gives for its thickness, radius and angle: the bend's `kFactor`, its
+             * bend `allowance` or its bend `deduction`, as shops keep them.
+             */
+            enum sheetMetalBendTableValueEnum {
+                kFactor = "kFactor",
+                allowance = "allowance",
+                deduction = "deduction"
+            }
+            /**
+             * Which lines of a bend `fabrication.sheetMetal.bendLines` draws: `insideTangents` and `outsideTangents`, where the
+             * bend meets its flat regions on the inside or the outside layer, or `insideCenter` and
+             * `outsideCenter`, halfway round the bend on that layer.
+             */
+            enum sheetMetalBendLineEnum {
+                insideTangents = "insideTangents",
+                outsideTangents = "outsideTangents",
+                insideCenter = "insideCenter",
+                outsideCenter = "outsideCenter"
+            }
+            /**
+             * What `patterns.voronoi.cells2d` builds: `faces`, one face a cell, or `edges`, the cells' edges with each edge
+             * two cells share made once.
+             */
+            enum voronoiCells2dOutputEnum {
+                faces = "faces",
+                edges = "edges"
+            }
+            /**
+             * What `patterns.voronoi.cells3d` builds: `solids`, one solid a cell, `faces`, the cells' faces with each face
+             * two cells share made once, or `edges`, the cells' edges with each edge made once.
+             */
+            enum voronoiCells3dOutputEnum {
+                solids = "solids",
+                faces = "faces",
+                edges = "edges"
+            }
+            /**
+             * What `patterns.voronoi.delaunay2d` builds: `edges`, a straight edge between every two seeds whose cells share
+             * an edge, or `triangles`, a flat triangle between every three seeds whose cells meet at a point.
+             */
+            enum voronoiDelaunayOutputEnum {
+                edges = "edges",
+                triangles = "triangles"
+            }
+            /**
+             * What the `voronoi` methods do with a seed outside the face or solid: `refuse` it, naming its
+             * position in the list, or `drop` it, reporting its cell as `dropped`.
+             */
+            enum voronoiOutsideSeedsEnum {
+                refuse = "refuse",
+                drop = "drop"
+            }
+            /**
+             * What the `voronoi` methods do with seeds too close together: `refuse` them, naming both positions,
+             * or `merge` each into the first of them, reporting it as `merged`.
+             */
+            enum voronoiCoincidentSeedsEnum {
+                refuse = "refuse",
+                merge = "merge"
+            }
+            /**
+             * How `patterns.voronoi.perforate`, `frames3d` and `foam` size an opening: `scale` shrinks a cell or face about
+             * its centroid by a factor, `inset` moves each of its edges or faces inward by a distance.
+             */
+            enum voronoiShrinkEnum {
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * How an affector's influence falls from its strength at the shape to 0 at its radius: `linear` evenly,
+             * `smooth` gently at both ends, `inverse` steeply near the shape, `exponential` quickly, then slowly.
+             */
+            enum voronoiFalloffEnum {
+                linear = "linear",
+                smooth = "smooth",
+                inverse = "inverse",
+                exponential = "exponential"
+            }
+            /**
+             * How the influences of several affectors combine at a point: `max` takes the strongest, `min` the
+             * weakest, `sum` adds them up to at most 1, `mean` averages them, an affector out of reach counting 0.
+             */
+            enum voronoiCombineEnum {
+                max = "max",
+                min = "min",
+                sum = "sum",
+                mean = "mean"
+            }
+            /**
+             * How `patterns.voronoi.affector` measures its shape: `auto` takes a solid or closed shell as a region and anything
+             * else by distance; `region` gives full influence inside; `surface` measures to the boundary either side.
+             */
+            enum voronoiAffectorModeEnum {
+                auto = "auto",
+                region = "region",
+                surface = "surface"
+            }
+            /**
+             * How `patterns.voronoi.seeds2d` and `seeds3d` place seeds: `random` uniformly, `grid` on a square grid shifted at
+             * random by a jitter, `poisson` evenly spaced, the spacing graded by affectors.
+             */
+            enum voronoiSeedMethodEnum {
+                random = "random",
+                grid = "grid",
+                poisson = "poisson"
+            }
+            /**
+             * What `patterns.voronoi.beams2d` and `beams3d` build: `solids`, a cylinder or prism a beam and a sphere at each
+             * node, or `graph`, only the beams' edges, reported the same way.
+             */
+            enum voronoiBeamBuildEnum {
+                solids = "solids",
+                graph = "graph"
+            }
+            /**
+             * What `patterns.voronoi.frames3d` makes of each cell: `none` frames each face flat, `scale` makes the cell a
+             * hollow wall whose inside is the cell scaled toward its centroid, `inset` one whose inside is the cell with
+             * every face moved inward.
+             */
+            enum voronoiWallEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * Whether `patterns.voronoi.foam` opens its voids into each other: `none` keeps every void sealed, `scale` cuts a
+             * window in each face two voided cells share, the face scaled about its centroid, `inset` the face with every
+             * edge moved inward.
+             */
+            enum voronoiWindowsEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            /**
+             * Which way `operations.thickenPlanarShell` thickens each face: `inward` into a closed shell, `normal` along each
+             * face's normal, `reversed` against it.
+             */
+            enum planarThickenSideEnum {
+                inward = "inward",
+                normal = "normal",
+                reversed = "reversed"
+            }
+            /**
+             * What `operations.thickenPlanarShell` gives back: `solid`, the faces joined into one solid along their mitres, or
+             * `pieces`, a compound of one solid a face in the faces' order.
+             */
+            enum planarThickenOutputEnum {
+                solid = "solid",
+                pieces = "pieces"
+            }
+            /**
+             * What `operations.thickenPlanarShell` does with a hole whose tunnel would cut a mitre or a side of its piece:
+             * `refuse` the call, naming the face and the hole, or `close` the hole and report it.
+             */
+            enum planarThickenCuttingHolesEnum {
+                refuse = "refuse",
+                close = "close"
             }
             /**
              * Which faces carry which color: the face indexes of each color, keyed by `#rrggbbaa`.
@@ -11539,12 +11934,14 @@ declare namespace Bit {
                  */
                 edge: U;
                 /**
-                 * The radius in model units at each position in `paramsU`; the lists must have the same length.
+                 * The radius in model units, above 0, at each position in `paramsU`; the lists must have the
+                 * same length.
                  * @default undefined
                  */
                 radiusList: number[];
                 /**
-                 * Positions along the edge as fractions from 0 at its start to 1 at its end, one per radius.
+                 * Where each radius applies: a fraction of the edge's length from the start of its curve, 0 to 1,
+                 * in any order; an end without one takes the nearest radius.
                  * @default undefined
                  */
                 paramsU: number[];
@@ -11572,8 +11969,8 @@ declare namespace Bit {
                  */
                 radiusLists: number[][];
                 /**
-                 * One list per edge of positions as fractions from 0 to 1 along it, each pairing with the
-                 * matching list in `radiusLists`.
+                 * One list of positions per edge, each a fraction of that edge's own length as
+                 * `filletEdgeVariableRadius` reads it, pairing with the matching list in `radiusLists`.
                  * @default undefined
                  */
                 paramsULists: number[][];
@@ -11595,12 +11992,14 @@ declare namespace Bit {
                  */
                 edges: U[];
                 /**
-                 * The radius in model units at each position in `paramsU`; the lists must have the same length.
+                 * The radius in model units, above 0, at each position in `paramsU`; the lists must have the
+                 * same length.
                  * @default undefined
                  */
                 radiusList: number[];
                 /**
-                 * Positions along each edge as fractions from 0 at its start to 1 at its end, one per radius.
+                 * Where each radius applies on every edge, read as for `filletEdgeVariableRadius`: a fraction of
+                 * each edge's own length from the start of its curve.
                  * @default undefined
                  */
                 paramsU: number[];
@@ -13292,7 +13691,8 @@ declare namespace Bit {
                  */
                 angle?: number | undefined;
                 /**
-                 * The direction of the axis, which passes through the origin.
+                 * The direction of the axis, which passes through the origin. An axis off a flat profile's
+                 * plane by a ten-thousandth of its size or less is put into it.
                  * @default [0, 1, 0]
                  */
                 direction?: Base.Vector3 | undefined;
@@ -13893,6 +14293,53 @@ declare namespace Bit {
                 removeIntEdges?: boolean | undefined;
             }
             /**
+             * A shell or compound of planar faces and their thicknesses for `operations.thickenPlanarShell` and
+             * `operations.thickenPlanarShellWithReport`, which thicken each face into a solid piece mitred to its neighbours.
+             */
+            class ThickenPlanarShellDto<T> {
+                constructor(shape?: T, thickness?: number, thicknesses?: number[], side?: planarThickenSideEnum, output?: planarThickenOutputEnum, cuttingHoles?: planarThickenCuttingHolesEnum);
+                /**
+                 * A shell, a solid or a compound of faces, every face planar, bounded by straight edges, its holes
+                 * of lines and circular arcs; faces sharing an edge are joined there.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * Every face's thickness, in model units, unless `thicknesses` gives them one by one; it must stay
+                 * above the shape's tolerance.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 1000000000
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * One thickness a face, in model units, in the order the shape's faces are listed, replacing
+                 * `thickness`. Left empty, every face takes `thickness`.
+                 * @default []
+                 */
+                thicknesses?: number[] | undefined;
+                /**
+                 * Which way each face thickens: `inward` into a closed shell, which its faces' outlines must close,
+                 * or along or against each face's normal for an open one.
+                 * @default inward
+                 */
+                side?: planarThickenSideEnum | undefined;
+                /**
+                 * Whether to join the pieces into one solid along their mitres, or keep one solid a face in a
+                 * compound, in the faces' order.
+                 * @default solid
+                 */
+                output?: planarThickenOutputEnum | undefined;
+                /**
+                 * What to do with a hole whose tunnel would cut a mitre or a side of its piece: refuse the call, or
+                 * close the hole and report it.
+                 * @default refuse
+                 */
+                cuttingHoles?: planarThickenCuttingHolesEnum | undefined;
+            }
+            /**
              * A shape and a scale, rotation and translation for `transforms.transform`, applied in that order
              * about the origin.
              */
@@ -14105,45 +14552,45 @@ declare namespace Bit {
                 toDirections?: Base.Vector3[] | undefined;
             }
             /**
-             * A shape and an axis for `transforms.mirror`, which mirrors the shape across the line through
-             * `origin` along `direction`.
+             * A shape and a line for `transforms.mirror`, which turns the shape a half turn about the line
+             * through `origin` along `direction`.
              */
             class MirrorDto<T> {
                 constructor(shape?: T, origin?: Base.Point3, direction?: Base.Vector3);
                 /**
-                 * The shape to mirror; it stays as it is and a mirrored copy comes back.
+                 * The shape to turn; it stays as it is and a turned copy comes back.
                  * @default undefined
                  */
                 shape: T;
                 /**
-                 * A point on the mirror axis.
+                 * A point on the line the shape turns about.
                  * @default [0, 0, 0]
                  */
                 origin?: Base.Point3 | undefined;
                 /**
-                 * The direction of the mirror axis.
+                 * The direction of the line the shape turns about.
                  * @default [0, 0, 1]
                  */
                 direction?: Base.Vector3 | undefined;
             }
             /**
-             * Shapes and one mirror axis each for `transforms.mirrorShapes`; all the lists must have the same
-             * length.
+             * Shapes and one line each for `transforms.mirrorShapes`, which turns each shape a half turn about
+             * its line; all the lists must have the same length.
              */
             class MirrorShapesDto<T> {
                 constructor(shapes?: T[], origins?: Base.Point3[], directions?: Base.Vector3[]);
                 /**
-                 * The shapes to mirror; they stay as they are and mirrored copies come back in the same order.
+                 * The shapes to turn; they stay as they are and turned copies come back in the same order.
                  * @default undefined
                  */
                 shapes: T[];
                 /**
-                 * One point per shape on its mirror axis.
+                 * One point per shape on the line it turns about.
                  * @default [[0, 0, 0]]
                  */
                 origins?: Base.Point3[] | undefined;
                 /**
-                 * One mirror axis direction per shape.
+                 * One direction per shape for the line it turns about.
                  * @default [[0, 0, 1]]
                  */
                 directions?: Base.Vector3[] | undefined;
@@ -14838,18 +15285,18 @@ declare namespace Bit {
                 point?: Base.Point3 | undefined;
             }
             /**
-             * An axis for `transforms.mirrorAxisToMatrix`, the matrix of a mirror across the line through
+             * A line for `transforms.mirrorAxisToMatrix`, the matrix of a half turn about the line through
              * `origin` along `direction`.
              */
             class MirrorAxisToMatrixDto {
                 constructor(origin?: Base.Point3, direction?: Base.Vector3);
                 /**
-                 * A point on the mirror axis.
+                 * A point on the line of the half turn.
                  * @default [0, 0, 0]
                  */
                 origin?: Base.Point3 | undefined;
                 /**
-                 * The direction of the mirror axis; any length will do, but not a zero vector.
+                 * The direction of the line of the half turn; any length will do, but not a zero vector.
                  * @default [1, 0, 0]
                  */
                 direction?: Base.Vector3 | undefined;
@@ -14983,6 +15430,8 @@ declare namespace Bit {
                 /**
                  * The rounding radius, in model units.
                  * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
                  * @step 0.1
                  */
                 radius?: number | undefined;
@@ -15028,6 +15477,8 @@ declare namespace Bit {
                 /**
                  * How far the bevel reaches back from the corner along its edges, in model units.
                  * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
                  * @step 0.1
                  */
                 distance?: number | undefined;
@@ -15230,7 +15681,7 @@ declare namespace Bit {
              * add each face's iso curves and a surface analysis value at every vertex.
              */
             class ShapeToMeshDto<T> {
-                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number);
+                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape to triangulate.
                  * @default undefined
@@ -15271,9 +15722,17 @@ declare namespace Bit {
                  */
                 precisionShare?: number | undefined;
                 /**
-                 * When true, the mesh is turned so this library's Y-up becomes Z-up, for tools that treat Z as
-                 * up.
-                 * @default false
+                 * `yUpToZUp` makes the mesh Z-up for tools that treat Z as up, turned about X when right-handed,
+                 * else with Y and Z swapped; `keep` leaves it. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the mesh turns as `upAxis` `yUpToZUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15335,7 +15794,7 @@ declare namespace Bit {
              * shape as three points.
              */
             class ShapeFacesToPolygonPointsDto<T> {
-                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, reversedPoints?: boolean);
+                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, reversedPoints?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape to triangulate.
                  * @default undefined
@@ -15352,9 +15811,17 @@ declare namespace Bit {
                  */
                 precision?: number | undefined;
                 /**
-                 * When true, the points are turned so this library's Y-up becomes Z-up, for tools that treat Z
-                 * as up.
-                 * @default false
+                 * `yUpToZUp` makes the points Z-up for tools that treat Z as up, turned about X when right-handed,
+                 * else with Y and Z swapped; `keep` leaves them. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the points turn as `upAxis` `yUpToZUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15391,7 +15858,7 @@ declare namespace Bit {
              * settings, iso curves and surface analysis included.
              */
             class ShapesToMeshesDto<T> {
-                constructor(shapes?: T[], precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number);
+                constructor(shapes?: T[], precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shapes to triangulate, one mesh per shape.
                  * @default undefined
@@ -15432,9 +15899,17 @@ declare namespace Bit {
                  */
                 precisionShare?: number | undefined;
                 /**
-                 * When true, the meshes are turned so this library's Y-up becomes Z-up, for tools that treat Z
-                 * as up.
-                 * @default false
+                 * `yUpToZUp` makes the meshes Z-up for tools that treat Z as up, turned about X when right-handed,
+                 * else with Y and Z swapped; `keep` leaves them. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the meshes turn as `upAxis` `yUpToZUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15496,7 +15971,7 @@ declare namespace Bit {
              * shapes into one mesh with the document's colors.
              */
             class DocToMeshDto<U> {
-                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean);
+                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The assembly document whose top-level shapes are meshed together; their face colors end up in
                  * the mesh's color groups.
@@ -15529,9 +16004,17 @@ declare namespace Bit {
                  */
                 relativeDeflection?: boolean | undefined;
                 /**
-                 * When true, the mesh is turned so this library's Y-up becomes Z-up, for tools that treat Z as
-                 * up.
-                 * @default false
+                 * `zUpToYUp` turns the mesh from the file's Z-up into Y-up, as `io.loadSTEPorIGES` turns a
+                 * shape; `yUpToZUp` makes it Z-up for tools that treat Z as up; `keep` leaves it.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the mesh turns as `upAxis` `yUpToZUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15564,7 +16047,7 @@ declare namespace Bit {
              * shape into its own mesh with the document's colors.
              */
             class DocToMeshesDto<U> {
-                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean);
+                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The assembly document whose top-level shapes are meshed one by one; each shape's face colors
                  * end up in its mesh's color groups.
@@ -15597,9 +16080,17 @@ declare namespace Bit {
                  */
                 relativeDeflection?: boolean | undefined;
                 /**
-                 * When true, the meshes are turned so this library's Y-up becomes Z-up, for tools that treat Z
-                 * as up.
-                 * @default false
+                 * `zUpToYUp` turns the meshes from the file's Z-up into Y-up, as `io.loadSTEPorIGES` turns a
+                 * shape; `yUpToZUp` makes them Z-up for tools that treat Z as up; `keep` leaves them.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the meshes turn as `upAxis` `yUpToZUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15632,7 +16123,7 @@ declare namespace Bit {
              * file.
              */
             class SaveStepDto<T> {
-                constructor(shape?: T, fileName?: string, adjustYtoZ?: boolean, tryDownload?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(shape?: T, fileName?: string, adjustYtoZ?: boolean, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape written to the file.
                  * @default undefined
@@ -15644,14 +16135,24 @@ declare namespace Bit {
                  */
                 fileName?: string | undefined;
                 /**
-                 * When true, Y and Z swap so Y-up becomes STEP's Z-up, which mirrors the shape. To keep it as
-                 * built, turn it 90 degrees about X with `transforms.rotate` instead.
-                 * @default false
+                 * `yUpToZUp` writes the file Z-up for CAD programs, Y and Z swapped when no conventions are set;
+                 * `keep` writes the model's axes. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the file is turned as `upAxis` `yUpToZUp` does; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
-                 * When true, the swap of `adjustYtoZ` becomes a turn of -90 degrees about X: the shape is not
-                 * mirrored but stands upside down in a Z-up tool.
+                 * When true, `upAxis` `yUpToZUp` turns the shape 90 degrees about X instead of swapping, for a
+                 * right-handed scene.
+                 * @deprecated Set the conventions once instead, `bitbybit.setConventions(1)`, which maps
+                 * every file for the engine in use.
                  * @default false
                  */
                 fromRightHanded?: boolean | undefined;
@@ -15673,7 +16174,7 @@ declare namespace Bit {
              * writes it as an STL file.
              */
             class SaveStlDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, binary?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, binary?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape written to the file.
                  * @default undefined
@@ -15691,9 +16192,17 @@ declare namespace Bit {
                  */
                 precision?: number | undefined;
                 /**
-                 * When true, Y and Z swap so Y-up becomes Z-up, which mirrors the shape. To keep it as built,
-                 * turn it 90 degrees about X with `transforms.rotate` instead.
-                 * @default false
+                 * `yUpToZUp` writes the file Z-up for CAD programs, Y and Z swapped when no conventions are set;
+                 * `keep` writes the model's axes. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the file is turned as `upAxis` `yUpToZUp` does; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -15714,9 +16223,10 @@ declare namespace Bit {
              * path records.
              */
             class ShapeToDxfPathsDto<T> {
-                constructor(shape?: T, angularDeflection?: number, curvatureDeflection?: number, minimumOfPoints?: number, uTolerance?: number, minimumLength?: number);
+                constructor(shape?: T, angularDeflection?: number, curvatureDeflection?: number, minimumOfPoints?: number, uTolerance?: number, minimumLength?: number, exactCurves?: boolean);
                 /**
-                 * The shape whose wires are traced; it must lie flat on the XZ ground plane.
+                 * The shape whose wires are traced, seen along Y: X stays X and Z becomes the drawing's Y (-Z
+                 * under right-handed conventions), so a flat shape keeps its size.
                  * @default undefined
                  */
                 shape: T;
@@ -15762,18 +16272,24 @@ declare namespace Bit {
                  * @step 1.0e-7
                  */
                 minimumLength?: number | undefined;
+                /**
+                 * When true, ellipses and splines stay exact, and other curves become cubic splines within
+                 * `curvatureDeflection`; when false, curves other than lines and circles are traced as points.
+                 * @default true
+                 */
+                exactCurves?: boolean | undefined;
             }
             /**
              * DXF paths, a layer and a color for `io.dxfPathsWithLayer`, which makes them one part of a DXF
              * drawing.
              */
             class DxfPathsWithLayerDto {
-                constructor(paths?: IO.DxfPathDto[], layer?: string, color?: Base.Color);
+                constructor(paths?: IO.DrawingPathDto[], layer?: string, color?: Base.Color, lineType?: IO.lineTypeEnum);
                 /**
                  * The paths from `io.shapeToDxfPaths`.
                  * @default undefined
                  */
-                paths: IO.DxfPathDto[];
+                paths: IO.DrawingPathDto[];
                 /**
                  * The name of the DXF layer the paths go on.
                  * @default Default
@@ -15784,27 +16300,42 @@ declare namespace Bit {
                  * @default #000000
                  */
                 color?: Base.Color | undefined;
+                /**
+                 * Whether the lines are whole or dashed, such as `hidden` for edges a view cannot see.
+                 * @default continuous
+                 */
+                lineType?: IO.lineTypeEnum | undefined;
             }
             /**
              * Layered DXF parts and file options for `io.dxfCreate`, which writes them into one DXF file.
              */
             class DxfPathsPartsListDto {
-                constructor(pathsParts?: IO.DxfPathsPartDto[], colorFormat?: dxfColorFormatEnum, acadVersion?: dxfAcadVersionEnum, tryDownload?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(pathsParts?: IO.DrawingPartDto[], colorFormat?: dxfColorFormatEnum, acadVersion?: dxfAcadVersionEnum, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, curveTolerance?: number);
                 /**
                  * The parts from `io.dxfPathsWithLayer`, each with its own layer and color.
                  * @default undefined
                  */
-                pathsParts: IO.DxfPathsPartDto[];
+                pathsParts: IO.DrawingPartDto[];
                 /**
-                 * How colors are written: `aci` as AutoCAD's indexed colors, `truecolor` as RGB.
+                 * How colors are written: `aci`, the nearest of AutoCAD's 255 indexed colors, or `truecolor`,
+                 * the exact color beside that index (`AC1015` only).
                  * @default aci
                  */
                 colorFormat?: dxfColorFormatEnum | undefined;
                 /**
-                 * The DXF version to write: `AC1009` is R12, the most widely readable, `AC1015` is 2000.
-                 * @default AC1009
+                 * The DXF version: `AC1015` (AutoCAD 2000) keeps splines and ellipses exact; `AC1009` (R12), for
+                 * old software, writes them as polylines within `curveTolerance`.
+                 * @default AC1015
                  */
                 acadVersion?: dxfAcadVersionEnum | undefined;
+                /**
+                 * The largest distance, in model units, between a curve and the polyline that stands in for it
+                 * where the version cannot hold the curve exactly.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                curveTolerance?: number | undefined;
                 /**
                  * The unit the drawing is in, written into its header so CAD programs open it at true size;
                  * `AC1015` only. Left out, no unit is stated.
@@ -15825,11 +16356,92 @@ declare namespace Bit {
                 tryDownload?: boolean | undefined;
             }
             /**
+             * Shapes, a layer name, a color and a line type for `io.svgLayer`, which makes them one layer of an
+             * SVG drawing.
+             */
+            class SvgLayerDto<T> {
+                constructor(shapes?: T[], layer?: string, color?: Base.Color, lineType?: IO.lineTypeEnum);
+                /**
+                 * The shapes whose wires are drawn on this layer.
+                 * @default undefined
+                 */
+                shapes: T[];
+                /**
+                 * The name of the layer, the group Inkscape shows for it.
+                 * @default Default
+                 */
+                layer?: string | undefined;
+                /**
+                 * The color of the lines as a hex string such as `#000000`.
+                 * @default #000000
+                 */
+                color?: Base.Color | undefined;
+                /**
+                 * Whether the lines are whole or dashed, such as `hidden` for edges a view cannot see.
+                 * @default continuous
+                 */
+                lineType?: IO.lineTypeEnum | undefined;
+            }
+            /**
+             * Layers of shapes and file options for `io.svgCreate`, which draws them into one SVG file.
+             */
+            class SvgLayersDto<T> {
+                constructor(layers?: SvgLayerDto<T>[], unit?: Base.unitOfLengthEnum, strokeWidth?: number, margin?: number, tolerance?: number, fileName?: string, tryDownload?: boolean);
+                /**
+                 * The layers from `io.svgLayer`; each becomes a group Inkscape reads as a layer.
+                 * @default undefined
+                 */
+                layers: SvgLayerDto<T>[];
+                /**
+                 * The unit the shapes are modelled in, which gives the file its true width and height. Left out,
+                 * the file states no size and viewers fit it to the window.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * How wide the lines are, in model units. Left out, a five-hundredth of the drawing's larger
+                 * side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                strokeWidth?: number | undefined;
+                /**
+                 * The empty border around the drawing, in model units. Left out, a fortieth of the drawing's
+                 * larger side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                margin?: number | undefined;
+                /**
+                 * The largest distance, in model units, between a curve SVG cannot draw exactly and the cubic
+                 * curves that stand in for it.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                tolerance?: number | undefined;
+                /**
+                 * The name the downloaded file gets.
+                 * @default bitbybit-dev.svg
+                 */
+                fileName?: string | undefined;
+                /**
+                 * When true, a browser download of the file is started where that is possible; the kernel
+                 * itself only returns the text.
+                 * @default true
+                 */
+                tryDownload?: boolean | undefined;
+            }
+            /**
              * STEP or IGES text and its kind for the core `occt.io.loadSTEPorIGESFromText`, which reads it into
              * a shape.
              */
             class ImportStepIgesFromTextDto {
-                constructor(text?: string, fileType?: fileTypeEnum, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(text?: string, fileType?: fileTypeEnum, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The full text of the STEP or IGES file.
                  * @default undefined
@@ -15841,8 +16453,17 @@ declare namespace Bit {
                  */
                 fileType?: fileTypeEnum | undefined;
                 /**
-                 * When true, the shape is turned so the file's Z-up becomes this library's Y-up.
-                 * @default true
+                 * Whether the shape turns: `zUpToYUp` turns the file's Z-up into this library's Y-up, and `keep`
+                 * leaves the file's axes. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the shape keeps its axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -15855,15 +16476,24 @@ declare namespace Bit {
              * A STEP or IGES file for the core `occt.io.loadSTEPorIGES`, which reads it into a shape.
              */
             class ImportStepIgesDto {
-                constructor(assetFile?: File, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(assetFile?: File, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The file to read; its extension decides whether it is STEP or IGES.
                  * @default undefined
                  */
                 assetFile: File;
                 /**
-                 * When true, the shape is turned so the file's Z-up becomes this library's Y-up.
-                 * @default true
+                 * Whether the shape turns: `zUpToYUp` turns the file's Z-up into this library's Y-up, and `keep`
+                 * leaves the file's axes. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the shape keeps its axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -15877,7 +16507,7 @@ declare namespace Bit {
              * into a shape.
              */
             class LoadStepOrIgesDto {
-                constructor(filetext?: string | ArrayBuffer, fileName?: string, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(filetext?: string | ArrayBuffer, fileName?: string, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The file's text for `.step`, `.stp`, `.iges` and `.igs`, or an ArrayBuffer for the compressed
                  * `.stpz` and `.igz` forms.
@@ -15891,8 +16521,17 @@ declare namespace Bit {
                  */
                 fileName?: string | undefined;
                 /**
-                 * When true, the shape is turned so the file's Z-up becomes this library's Y-up.
-                 * @default true
+                 * Whether the shape turns: `zUpToYUp` turns the file's Z-up into this library's Y-up, and `keep`
+                 * leaves the file's axes. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the shape keeps its axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -15969,9 +16608,9 @@ declare namespace Bit {
                  */
                 meshRelative?: boolean | undefined;
                 /**
-                 * When true, extra vertices are added inside curved faces for a closer fit, at the cost of
-                 * speed.
-                 * @default false
+                 * When true, flat and cylindrical faces get vertices inside them, not only along their edges;
+                 * when false, triangles can cut straight across a wide cylindrical face such as a bore.
+                 * @default true
                  */
                 internalVerticesMode?: boolean | undefined;
                 /**
@@ -16157,9 +16796,9 @@ declare namespace Bit {
                  */
                 meshRelative?: boolean | undefined;
                 /**
-                 * When true, extra vertices are added inside curved faces for a closer fit, at the cost of
-                 * speed.
-                 * @default false
+                 * When true, flat and cylindrical faces get vertices inside them, not only along their edges;
+                 * when false, triangles can cut straight across a wide cylindrical face such as a bore.
+                 * @default true
                  */
                 internalVerticesMode?: boolean | undefined;
                 /**
@@ -16210,8 +16849,17 @@ declare namespace Bit {
                  */
                 transformFormat?: gltfTransformFormatEnum | undefined;
                 /**
-                 * When true, the file's Z-up is turned into glTF's Y-up; false keeps Z up.
-                 * @default true
+                 * Whether the model turns: `zUpToYUp` turns the file's Z-up into glTF's Y-up, and `keep` keeps
+                 * Z up. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the model keeps its axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -16559,20 +17207,14 @@ declare namespace Bit {
                 colorRgba?: Base.ColorRGBA | undefined;
             }
             /**
-             * A document, a label and a color for `assembly.manager.setDocLabelColor`.
+             * A document and a color, shared by `SetDocLabelColorDto` and `SetDocLabelColorsDto`.
              */
-            class SetDocLabelColorDto<T> {
-                constructor(document?: T, label?: string, r?: number, g?: number, b?: number, a?: number);
+            abstract class SetDocLabelColorSharedDto<T> {
                 /**
                  * The document from `buildAssemblyDocument` or `loadStepToDoc`.
                  * @default undefined
                  */
                 document: T;
-                /**
-                 * The label of the part, instance or assembly to color, such as `0:1:1:1`.
-                 * @default undefined
-                 */
-                label: string;
                 /**
                  * The red channel, from 0 to 1.
                  * @default 0.5
@@ -16607,15 +17249,45 @@ declare namespace Bit {
                 a?: number | undefined;
             }
             /**
-             * A document, a label and a name for `assembly.manager.setDocLabelName`.
+             * A document, a label and a color for `assembly.manager.setDocLabelColor`.
              */
-            class SetDocLabelNameDto<T> {
-                constructor(document?: T, label?: string, name?: string);
+            class SetDocLabelColorDto<T> extends SetDocLabelColorSharedDto<T> {
+                constructor(document?: T, label?: string, r?: number, g?: number, b?: number, a?: number);
+                /**
+                 * The label of the part, instance or assembly to color, such as `0:1:1:1`.
+                 * @default undefined
+                 */
+                label: string;
+            }
+            /**
+             * A document, labels and one color for `assembly.manager.setDocLabelColors`, which gives every
+             * label the color in one change.
+             * @beta
+             */
+            class SetDocLabelColorsDto<T> extends SetDocLabelColorSharedDto<T> {
+                constructor(document?: T, labels?: string[], r?: number, g?: number, b?: number, a?: number);
+                /**
+                 * The labels of the parts, instances or assemblies to color, such as `0:1:1:1`; each takes the
+                 * one color.
+                 * @default undefined
+                 */
+                labels: string[];
+            }
+            /**
+             * The document labels are renamed in, shared by `SetDocLabelNameDto` and `SetDocLabelNamesDto`.
+             */
+            abstract class SetDocLabelNameSharedDto<T> {
                 /**
                  * The document from `buildAssemblyDocument` or `loadStepToDoc`.
                  * @default undefined
                  */
                 document: T;
+            }
+            /**
+             * A document, a label and a name for `assembly.manager.setDocLabelName`.
+             */
+            class SetDocLabelNameDto<T> extends SetDocLabelNameSharedDto<T> {
+                constructor(document?: T, label?: string, name?: string);
                 /**
                  * The label of the part, instance or assembly to rename, such as `0:1:1:1`.
                  * @default undefined
@@ -16628,6 +17300,24 @@ declare namespace Bit {
                 name?: string | undefined;
             }
             /**
+             * A document, labels and a name for each for `assembly.manager.setDocLabelNames`, which renames
+             * every label in one change.
+             * @beta
+             */
+            class SetDocLabelNamesDto<T> extends SetDocLabelNameSharedDto<T> {
+                constructor(document?: T, labels?: string[], names?: string[]);
+                /**
+                 * The labels of the parts, instances or assemblies to rename, such as `0:1:1:1`.
+                 * @default undefined
+                 */
+                labels: string[];
+                /**
+                 * The new name of each label in `labels`, in the same order; the lists are equally long.
+                 * @default undefined
+                 */
+                names: string[];
+            }
+            /**
              * A document for the queries that read it whole, such as `assembly.query.getDocumentParts` and
              * `getAssemblyHierarchy`, and for deleting it.
              */
@@ -16638,6 +17328,38 @@ declare namespace Bit {
                  * @default undefined
                  */
                 document: T;
+            }
+            /**
+             * A document and how closely the curves of its annotations are followed, for
+             * `assembly.query.getDocumentAnnotations`. Experimental: what that method gives back may still change.
+             * @beta
+             */
+            class DocumentAnnotationsDto<T> {
+                constructor(document?: T, deflection?: number, upAxis?: Base.upAxisConversionEnum);
+                /**
+                 * The document from `loadStepToDoc` or another loader, holding the annotations a STEP AP242
+                 * file brings along.
+                 * @default undefined
+                 */
+                document: T;
+                /**
+                 * How far, in the document's units, a curved annotation line may stray from its curve; smaller
+                 * draws circles and arcs with more points, up to about 130 points a circle.
+                 * @default 0.1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                deflection?: number | undefined;
+                /**
+                 * Whether the annotations and saved views turn, as `docToMesh` with the same `upAxis` turns the
+                 * parts: `zUpToYUp` from Z-up into Y-up, `yUpToZUp` into Z-up, and `keep` leaves the
+                 * document's axes.
+                 * @default keep
+                 * @beta
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
             }
             /**
              * A document and one label for the queries that read a single label, such as
@@ -16727,9 +17449,9 @@ declare namespace Bit {
                  */
                 meshAngle?: number | undefined;
                 /**
-                 * When true, extra vertices are added inside curved faces for a closer fit, at the cost of
-                 * speed.
-                 * @default false
+                 * When true, flat and cylindrical faces get vertices inside them, not only along their edges;
+                 * when false, triangles can cut straight across a wide cylindrical face such as a bore.
+                 * @default true
                  */
                 internalVerticesMode?: boolean | undefined;
                 /**
@@ -16840,6 +17562,368 @@ declare namespace Bit {
                  * @default false
                  */
                 dracoUnifiedQuantization?: boolean | undefined;
+            }
+            /**
+             * Which shape of a part a dimension, datum or tolerance refers to: the whole `part`, or one `face`,
+             * `edge` or `vertex` of it.
+             * @beta
+             */
+            enum pmiShapeKindEnum {
+                part = "part",
+                face = "face",
+                edge = "edge",
+                vertex = "vertex"
+            }
+            /**
+             * What a dimension states, under the names `assembly.query.getDocumentPmi` reads back:
+             * `linearDistance` and `angle` measure from one shape to another, `diameter`, `radius` and
+             * `curveLength` the size of one.
+             * @beta
+             */
+            enum pmiDimensionTypeEnum {
+                linearDistance = "Location_LinearDistance",
+                angle = "Location_Angular",
+                diameter = "Size_Diameter",
+                radius = "Size_Radius",
+                curveLength = "Size_CurveLength"
+            }
+            /**
+             * What a geometric tolerance controls, under the names `assembly.query.getDocumentPmi` reads back.
+             * `flatness`, `circularity` and `cylindricity` refer to no datum, `perpendicularity` and
+             * `parallelism` need one, `position` and `profileOfSurface` take either.
+             * @beta
+             */
+            enum pmiToleranceTypeEnum {
+                flatness = "Flatness",
+                circularity = "CircularityOrRoundness",
+                cylindricity = "Cylindricity",
+                profileOfSurface = "ProfileOfSurface",
+                perpendicularity = "Perpendicularity",
+                parallelism = "Parallelism",
+                position = "Position"
+            }
+            /**
+             * The material condition a tolerance applies at: `none`, or at the `maximum` or the `least`
+             * material of its feature, the circled M or L after its value.
+             * @beta
+             */
+            enum pmiMaterialConditionEnum {
+                none = "none",
+                maximum = "maximum",
+                least = "least"
+            }
+            /**
+             * One shape of a part in a document, for the `shapeRefs` of `assembly.manager.createPmiDimension`,
+             * `createPmiDatum` and `createPmiTolerance`, and for `createPmiShape`, which describes one;
+             * `assembly.query.getDocumentPmi` gives the same form.
+             * @beta
+             */
+            class PmiShapeDto {
+                constructor(part?: string, kind?: pmiShapeKindEnum, index?: number);
+                /**
+                 * The label of the part, such as `0:1:1:1`, as `assembly.query.getDocumentParts` lists it: a
+                 * part, not an assembly or an instance that places one.
+                 * @default undefined
+                 */
+                part: string;
+                /**
+                 * Whether the whole part is meant, or one face, edge or vertex of it.
+                 * @default face
+                 */
+                kind?: pmiShapeKindEnum | undefined;
+                /**
+                 * Which face, edge or vertex, counting from 0 as `shapes.face.getFace`, `shapes.edge.getEdge`
+                 * and `shapes.vertex.getVertices` count them on the part's shape; the whole part ignores it.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                index?: number | undefined;
+            }
+            /**
+             * A presentation drawn by the caller, in the part's own axes and units: its name, plane, text point,
+             * lines and filled marks. An annotation `assembly.query.getDocumentAnnotations` read is one as it is.
+             * @beta
+             */
+            class PmiPresentationDto {
+                constructor(plane?: Base.Frame, textPoint?: Base.Point3, lines?: Base.Point3[][], fills?: Base.Point3[][], name?: string);
+                /**
+                 * The plane it is drawn in: its `origin`, its `normal` facing the reader and its X axis
+                 * `direction`. A text point and fills need one.
+                 * @default undefined
+                 * @optional true
+                 */
+                plane?: Base.Frame | undefined;
+                /**
+                 * Where its text is attached, inside the box of its lines and fills: a STEP file keeps this
+                 * point as the plane's origin. Left out, it is the plane's origin.
+                 * @default undefined
+                 * @optional true
+                 */
+                textPoint?: Base.Point3 | undefined;
+                /**
+                 * Its lines, each a polyline of two or more points, no two neighbours in one place.
+                 * @default undefined
+                 * @optional true
+                 */
+                lines?: Base.Point3[][] | undefined;
+                /**
+                 * Its filled marks: closed loops of three or more points in the plane, the first not repeated; a
+                 * loop inside another is a hole, and loops never cross.
+                 * @default undefined
+                 * @optional true
+                 */
+                fills?: Base.Point3[][] | undefined;
+                /**
+                 * The name readers show for it; left out, the item's own `name`.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A dimension for `assembly.manager.createPmiDimension` and `addDocumentPmi`: what it states, the
+             * shapes it measures, and where its picture is drawn, in the part's own axes and units.
+             * @beta
+             */
+            class PmiDimensionDto {
+                constructor(type?: pmiDimensionTypeEnum, value?: number, shapeRefs?: PmiShapeDto[], otherShapeRefs?: PmiShapeDto[], upperTolerance?: number, lowerTolerance?: number, name?: string, start?: Base.Point3, end?: Base.Point3, normal?: Base.Vector3, direction?: Base.Vector3, offset?: number, textHeight?: number, decimalPlaces?: number, presentation?: PmiPresentationDto);
+                /**
+                 * What the dimension states; `linearDistance` and `angle` need `otherShapeRefs`, the sizes take
+                 * none.
+                 * @default linearDistance
+                 */
+                type?: pmiDimensionTypeEnum | undefined;
+                /**
+                 * The nominal value, in the document's length unit, or in degrees for an `angle`.
+                 * @default undefined
+                 * @minimum 0
+                 */
+                value: number;
+                /**
+                 * The shapes it measures, or measures from, each a part and one face, edge or vertex of it.
+                 * @default undefined
+                 */
+                shapeRefs: PmiShapeDto[];
+                /**
+                 * The shapes a `linearDistance` or an `angle` measures to; an empty list counts as none.
+                 * @default undefined
+                 * @optional true
+                 */
+                otherShapeRefs?: PmiShapeDto[] | undefined;
+                /**
+                 * How far above the value the measure may lie, in degrees for an `angle`. Left out with
+                 * `lowerTolerance`, there is no tolerance; left out alone, it is 0.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                upperTolerance?: number | undefined;
+                /**
+                 * How far below the value the measure may lie, as an amount. Left out with `upperTolerance`, the
+                 * dimension has no tolerance; left out alone, it is 0.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                lowerTolerance?: number | undefined;
+                /**
+                 * The name of the picture `start` and `end` draw, which readers show and `getDocumentAnnotations`
+                 * reads back; a `presentation` without a name of its own takes it.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+                /**
+                 * For `linearDistance` and `curveLength` the first point measured, for the others the center of
+                 * the circle or angle; without it and `end`, nothing is drawn.
+                 * @default undefined
+                 * @optional true
+                 */
+                start?: Base.Point3 | undefined;
+                /**
+                 * For `linearDistance` and `curveLength` the second point measured; for `diameter` and `radius` a
+                 * point of the circle; for an `angle` a point on its first arm, where the arc passes.
+                 * @default undefined
+                 * @optional true
+                 */
+                end?: Base.Point3 | undefined;
+                /**
+                 * The picture's plane normal, facing the reader; an angle turns counterclockwise about it. Left
+                 * out, +Z, or -Y when `start` to `end` runs along Z.
+                 * @default undefined
+                 * @optional true
+                 */
+                normal?: Base.Vector3 | undefined;
+                /**
+                 * For `linearDistance`, the direction the distance is measured along; left out, from `start` to
+                 * `end`. Other types ignore it.
+                 * @default undefined
+                 * @optional true
+                 */
+                direction?: Base.Vector3 | undefined;
+                /**
+                 * For `linearDistance` and `curveLength`, how far the dimension line stands from `start`, to the
+                 * left of the measured direction seen from `normal`; negative puts it right.
+                 * @default 10
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 */
+                offset?: number | undefined;
+                /**
+                 * The height of the picture's digits, in the document's length unit; its arrows are as long.
+                 * @default 3.5
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                textHeight?: number | undefined;
+                /**
+                 * How many decimals the picture writes the value with; trailing zeros are dropped.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum 15
+                 * @step 1
+                 */
+                decimalPlaces?: number | undefined;
+                /**
+                 * A presentation drawn by the caller, or an annotation read back, used instead of the picture
+                 * `start` and `end` draw; one with no lines and no fills counts as none.
+                 * @default undefined
+                 * @optional true
+                 */
+                presentation?: PmiPresentationDto | undefined;
+            }
+            /**
+             * A datum for `assembly.manager.createPmiDatum` and `addDocumentPmi`: its letter and the shapes it
+             * is taken from. A tolerance added in the same call must refer to it.
+             * @beta
+             */
+            class PmiDatumDto {
+                constructor(letter?: string, shapeRefs?: PmiShapeDto[], name?: string, presentation?: PmiPresentationDto);
+                /**
+                 * One to three capital letters, A to Z, naming one datum in the document; a letter it already
+                 * has is given again only on that datum's shapes.
+                 * @default A
+                 */
+                letter?: string | undefined;
+                /**
+                 * The shapes the datum is taken from.
+                 * @default undefined
+                 */
+                shapeRefs: PmiShapeDto[];
+                /**
+                 * The name of its `presentation`, when that has none of its own.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+                /**
+                 * A presentation drawn by the caller, or an annotation read back; left out, or with no lines and
+                 * no fills, the datum is written without one.
+                 * @default undefined
+                 * @optional true
+                 */
+                presentation?: PmiPresentationDto | undefined;
+            }
+            /**
+             * A geometric tolerance for `assembly.manager.createPmiTolerance` and `addDocumentPmi`: what it
+             * controls, its value, the shapes it applies to and the datums it refers to.
+             * @beta
+             */
+            class PmiToleranceDto {
+                constructor(type?: pmiToleranceTypeEnum, value?: number, shapeRefs?: PmiShapeDto[], datumLetters?: string[], diameterZone?: boolean, material?: pmiMaterialConditionEnum, name?: string, presentation?: PmiPresentationDto);
+                /**
+                 * What the tolerance controls.
+                 * @default flatness
+                 */
+                type?: pmiToleranceTypeEnum | undefined;
+                /**
+                 * The width of its tolerance zone, in the document's length unit.
+                 * @default undefined
+                 * @minimum 0
+                 */
+                value: number;
+                /**
+                 * The shapes it applies to.
+                 * @default undefined
+                 */
+                shapeRefs: PmiShapeDto[];
+                /**
+                 * The letters of the datums it refers to, primary first, at most three, each given in the same
+                 * call, a datum the document has again on its own shapes.
+                 * @default undefined
+                 * @optional true
+                 */
+                datumLetters?: string[] | undefined;
+                /**
+                 * When true, the zone is a cylinder, written with the diameter sign before the value; only
+                 * `position`, `perpendicularity` and `parallelism` take it.
+                 * @default false
+                 */
+                diameterZone?: boolean | undefined;
+                /**
+                 * The material condition it applies at; only `position`, `perpendicularity` and `parallelism`
+                 * take one other than `none`.
+                 * @default none
+                 */
+                material?: pmiMaterialConditionEnum | undefined;
+                /**
+                 * The name of its `presentation`, when that has none of its own.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+                /**
+                 * A presentation drawn by the caller, or an annotation read back; left out, or with no lines and
+                 * no fills, the tolerance is written without one.
+                 * @default undefined
+                 * @optional true
+                 */
+                presentation?: PmiPresentationDto | undefined;
+            }
+            /**
+             * A document and the dimensions, datums and tolerances `assembly.manager.addDocumentPmi` adds to it,
+             * all at once or none of them; what `assembly.query.getDocumentPmi` reads fits each list.
+             * @beta
+             */
+            class AddDocumentPmiDto<T> {
+                constructor(document?: T, dimensions?: PmiDimensionDto[], datums?: PmiDatumDto[], tolerances?: PmiToleranceDto[]);
+                /**
+                 * The document from `buildAssemblyDocument` or `loadStepToDoc`.
+                 * @default undefined
+                 */
+                document: T;
+                /**
+                 * Dimensions to write, each from `createPmiDimension` or given as an object.
+                 * @default undefined
+                 * @optional true
+                 */
+                dimensions?: PmiDimensionDto[] | undefined;
+                /**
+                 * The datums to add; each must be referred to by one of `tolerances`.
+                 * @default undefined
+                 * @optional true
+                 */
+                datums?: PmiDatumDto[] | undefined;
+                /**
+                 * The geometric tolerances to add.
+                 * @default undefined
+                 * @optional true
+                 */
+                tolerances?: PmiToleranceDto[] | undefined;
+            }
+            /**
+             * A document whose dimensions, datums and tolerances `assembly.manager.removeDocumentPmi` removes.
+             * @beta
+             */
+            class RemoveDocumentPmiDto<T> {
+                constructor(document?: T);
+                /**
+                 * The document from `buildAssemblyDocument` or `loadStepToDoc`.
+                 * @default undefined
+                 */
+                document: T;
             }
             /**
              * Shapes for `shapes.compound.makeCompound`, which packs them into one compound without joining
@@ -18573,16 +19657,16 @@ declare namespace Bit {
              * keep, whether to build faces, and how to scale and place the drawing.
              */
             class LoadSVGDto {
-                constructor(svg?: string, faceStrategy?: svgFaceStrategyEnum, makeRibbons?: boolean, includeInvisible?: boolean, joinSegments?: boolean, tolerance?: number, scale?: number, flipY?: boolean, alignment?: Base.basicAlignmentEnum, direction?: Base.Vector3, center?: Base.Point3);
+                constructor(svg?: string, faceStrategy?: svgFaceStrategyEnum, makeRibbons?: boolean, includeInvisible?: boolean, joinSegments?: boolean, tolerance?: number, scale?: number, flipY?: boolean, alignment?: Base.basicAlignmentEnum, direction?: Base.Vector3, center?: Base.Point3, unit?: Base.unitOfLengthEnum, keepOrigin?: boolean);
                 /**
                  * The text of the SVG document.
                  * @default <svg width="19.125pt" height="19.125pt" viewBox="0 0 19.125 19.125" overflow="visible" version="1.1" xmlns="http://www.w3.org/2000/svg"><path d="M11.122705,15.698935 L15.272235,15.698935 C15.57419,15.729545 15.91649,15.387245 15.88588,15.08529 L15.88588,4.039708 C15.91649,3.737754 15.57419,3.395453 15.272235,3.426065 L9.572815,3.426065 C9.27086,3.395453 8.92856,3.737754 8.95917,4.039708 L8.95917,6.945415 C8.95604,7.118435 9.042725,7.30507 9.17695,7.414295 C9.30713,7.528305 9.50566,7.58247 9.675705,7.55037 C10.575375,7.32287 11.76631,8.055895 11.96849,8.96159 C12.311025,9.824045 11.739055,11.10017 10.86733,11.418385 C10.660165,11.503245 10.50001,11.752675 10.509065,11.976365 L10.509065,15.08529 C10.47845,15.387245 10.82075,15.729545 11.122705,15.698935 z" stroke="#f0cebb" stroke-width="0.5" fill-opacity="0" /><path d="M8.913155,15.698935 L4.226653,15.698935 C3.924699,15.729545 3.582398,15.387245 3.613009,15.08529 L3.613009,4.039708 C3.582398,3.737754 3.924699,3.395453 4.226653,3.426065 L7.36326,3.426065 C7.665215,3.395453 8.00752,3.737754 7.976905,4.039708 L7.976905,9.5625 C7.9468,10.306505 8.479485,11.13613 9.16853,11.418385 C9.375695,11.503245 9.53585,11.752675 9.5268,11.976365 L9.5268,15.08529 C9.55741,15.387245 9.21511,15.729545 8.913155,15.698935 z" stroke="#f0cebb" stroke-width="0.5" fill-opacity="0" /></svg>
                  */
                 svg?: string | undefined;
                 /**
-                 * How filled shapes become faces: `none` keeps only wires, `auto` follows each element's fill
-                 * rule, `nonzero` and `evenOdd` force a rule, `perSubpath` makes one face per closed subpath
-                 * without holes.
+                 * How filled shapes become faces: `none` keeps wires, `auto` follows each element's fill rule,
+                 * `nonzero` and `evenOdd` force one, `perSubpath` faces each closed subpath alone. Open subpaths
+                 * stay wires.
                  * @default none
                  */
                 faceStrategy?: svgFaceStrategyEnum | undefined;
@@ -18603,12 +19687,14 @@ declare namespace Bit {
                  */
                 joinSegments?: boolean | undefined;
                 /**
-                 * How far apart segment ends may be and still join, in model units.
+                 * How far apart segment ends may be and still join, in model units; a subpath that ends this
+                 * close to its start counts as closed.
                  * @default 1e-7
                  */
                 tolerance?: number | undefined;
                 /**
-                 * A factor applied to the SVG coordinates; 1 keeps the size.
+                 * A factor applied to the SVG coordinates, or to the true size when `unit` is set; 1 keeps the
+                 * size.
                  * @default 1
                  */
                 scale?: number | undefined;
@@ -18618,7 +19704,8 @@ declare namespace Bit {
                  */
                 flipY?: boolean | undefined;
                 /**
-                 * Which point of the drawing's bounding box sits on `center`; `midMid` centers it.
+                 * Which point of the drawing's bounding box sits on `center`; `midMid` centers it. Not used
+                 * when `keepOrigin` is true.
                  * @default midMid
                  */
                 alignment?: Base.basicAlignmentEnum | undefined;
@@ -18632,6 +19719,19 @@ declare namespace Bit {
                  * @default [0, 0, 0]
                  */
                 center?: Base.Point3 | undefined;
+                /**
+                 * Imports at true size in this unit, read from the page's `width`, `height` and view box at 96
+                 * pixels an inch. Left out, SVG user units become model units.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * When true, the origin of the imported coordinates lands on `center`, ignoring `alignment`: the
+                 * SVG's own origin, or the page's top left corner when `unit` is set.
+                 * @default false
+                 */
+                keepOrigin?: boolean | undefined;
             }
             /**
              * One imported SVG element as `svg.loadSVGStructured` returns it: the built shape and the style
@@ -18643,7 +19743,8 @@ declare namespace Bit {
                  */
                 shape: T;
                 /**
-                 * True when `shape` is a face, false when it is a wire.
+                 * True when `shape` holds faces: one face, or a compound of faces that also carries any
+                 * subpaths that stayed wires. False when it holds only wires.
                  */
                 isFace: boolean;
                 /**
@@ -18651,7 +19752,8 @@ declare namespace Bit {
                  */
                 elementType: string;
                 /**
-                 * Whether the element's outline was closed.
+                 * Whether every subpath of the element's outline was closed, by a close command or by ending
+                 * within `tolerance` of its start.
                  */
                 closed: boolean;
                 /**
@@ -18665,12 +19767,14 @@ declare namespace Bit {
                  */
                 stroke?: string | undefined;
                 /**
-                 * The stroke width that applied to the element, if any.
+                 * The stroke width that applied to the element, scaled by its transforms, in SVG user units or
+                 * in `unit` when one is set; `scale` is not applied to it.
                  * @optional true
                  */
                 strokeWidth?: number | undefined;
                 /**
-                 * The combined opacity of the element from 0 to 1, if any was set.
+                 * The opacity of the element from 0 to 1, multiplied by the opacity of every group around it,
+                 * if any was set.
                  * @optional true
                  */
                 opacity?: number | undefined;
@@ -18704,6 +19808,24 @@ declare namespace Bit {
                     number,
                     number
                 ] | undefined;
+                /**
+                 * The page's width in millimetres, present when the page's width and height are both known, from
+                 * `width` and `height` or from the view box.
+                 * @optional true
+                 */
+                documentWidth?: number | undefined;
+                /**
+                 * The page's height in millimetres, present when the page's width and height are both known, from
+                 * `width` and `height` or from the view box.
+                 * @optional true
+                 */
+                documentHeight?: number | undefined;
+                /**
+                 * How many millimetres one SVG user unit stands for, across the page; 25.4 / 96 when the
+                 * document gives no size.
+                 * @optional true
+                 */
+                millimetresPerUserUnit?: number | undefined;
                 /**
                  * Problems met while parsing or building that did not stop the import.
                  */
@@ -20773,6 +21895,69 @@ declare namespace Bit {
                 keep?: sectionKeepEnum | undefined;
             }
             /**
+             * Shapes, the frame whose plane cuts them and how the cut faces are hatched, for
+             * `operations.hatchedSectionByFrame`, which gives each shape's cut faces with their hatch as edges
+             * and as drawing data.
+             * @beta
+             */
+            class HatchedSectionByFrameDto<T> {
+                constructor(shapes?: T[], frame?: Base.Frame, pattern?: IO.hatchPatternEnum, angle?: number, spacing?: number, neighbourAngles?: boolean, curveTolerance?: number, tolerance?: number);
+                /**
+                 * The shapes to cut, such as the parts of an assembly; each gives its own cut faces.
+                 * @default undefined
+                 */
+                shapes: T[];
+                /**
+                 * The plane to cut along, through the frame's origin square to its normal, which points at the
+                 * side taken away; the hatch data takes its direction as X.
+                 * @default undefined
+                 */
+                frame: Base.Frame;
+                /**
+                 * What the cut faces are filled with: single lines, pairs, crossed lines or solid ink.
+                 * @default ansi31
+                 */
+                pattern?: IO.hatchPatternEnum | undefined;
+                /**
+                 * The angle of the hatch lines in degrees, counterclockwise from the frame's direction.
+                 * @default 45
+                 */
+                angle?: number | undefined;
+                /**
+                 * The distance between the hatch lines, in model units.
+                 * @default 3
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                spacing?: number | undefined;
+                /**
+                 * When true, a shape whose cut faces come within `spacing` of an earlier shape's is hatched at
+                 * another angle, `angle` plus 90, 30, 120, 60 or 150.
+                 * @default true
+                 */
+                neighbourAngles?: boolean | undefined;
+                /**
+                 * How far, in model units, a curved cut edge may stray from the straight pieces the hatch lines
+                 * are clipped against.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.001
+                 */
+                curveTolerance?: number | undefined;
+                /**
+                 * How close the ends of two section edges must lie to be joined into one wire, in model units.
+                 * @default 1e-7
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.00001
+                 */
+                tolerance?: number | undefined;
+            }
+            /**
              * A face and the edges or wires that cut it for `operations.splitFaceByWires`, which returns the
              * pieces of the face.
              */
@@ -20791,11 +21976,12 @@ declare namespace Bit {
                 wires: U[];
             }
             /**
-             * A shape, a view frame and drawing options for `operations.hiddenLines`, which draws the edges seen
-             * from the frame and the edges hidden behind faces, flat on the XZ plane.
+             * A shape, a view frame and drawing options for `operations.hiddenLines` and
+             * `operations.hiddenLinesByKind`, which draw the edges seen from the frame and the edges hidden
+             * behind faces, flat on the XZ plane.
              */
             class HiddenLinesDto<T> {
-                constructor(shape?: T, frame?: Base.Frame, exact?: boolean, smoothEdges?: boolean, hiddenEdges?: boolean, focus?: number, precision?: number);
+                constructor(shape?: T, frame?: Base.Frame, exact?: boolean, smoothEdges?: boolean, hiddenEdges?: boolean, focus?: number, precision?: number, tidy?: boolean);
                 /**
                  * The shape to draw.
                  * @default undefined
@@ -20820,8 +22006,8 @@ declare namespace Bit {
                  */
                 smoothEdges?: boolean | undefined;
                 /**
-                 * When true, the edges that faces cover are collected in `hidden`; when false, `hidden` stays
-                 * empty.
+                 * When true, the edges that faces cover are drawn too; when false, the hidden part of the
+                 * result stays empty.
                  * @default true
                  */
                 hiddenEdges?: boolean | undefined;
@@ -20844,6 +22030,12 @@ declare namespace Bit {
                  * @step 0.001
                  */
                 precision?: number | undefined;
+                /**
+                 * When true, the drawing is tidied: a curve seen edge-on becomes a line, and a hidden edge
+                 * lying wholly under other edges is left out.
+                 * @default false
+                 */
+                tidy?: boolean | undefined;
             }
             /**
              * A shape, the frames to drill at and the size of the holes for `features.holes`;
@@ -21289,7 +22481,7 @@ declare namespace Bit {
              * or one face that carries the whole mesh.
              */
             class LoadStlDto {
-                constructor(stlData?: string | ArrayBuffer | Uint8Array | File | Blob, asFaces?: boolean, adjustZtoY?: boolean);
+                constructor(stlData?: string | ArrayBuffer | Uint8Array | File | Blob, asFaces?: boolean, adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The STL file, ASCII or binary: the text of an ASCII file, or the file as ArrayBuffer,
                  * Uint8Array, File or Blob.
@@ -21303,8 +22495,17 @@ declare namespace Bit {
                  */
                 asFaces?: boolean | undefined;
                 /**
-                 * When true, the file's Z-up is turned into this library's Y-up.
-                 * @default true
+                 * Whether the shape turns: `zUpToYUp` turns the file's Z-up into this library's Y-up, and `keep`
+                 * leaves the file's axes. `yUpToZUp` is refused.
+                 * @default zUpToYUp
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When false, the shape keeps its axes as `keep` does; true, its old default, decides nothing.
+                 * False wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
             }
@@ -21390,11 +22591,99 @@ declare namespace Bit {
                 brepData: ArrayBuffer | Uint8Array | File | Blob;
             }
             /**
+             * A DXF file for `io.loadDxf` and `io.loadDxfStructured`, which build its lines, arcs, circles,
+             * ellipses, polylines and splines as exact edges joined into wires, and faces where asked.
+             */
+            class LoadDxfDto {
+                constructor(dxf?: string | File | Blob, makeFaces?: boolean, joinTolerance?: number, includeHiddenLayers?: boolean, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The DXF file's text, or a File or Blob holding it (ASCII DXF, R12 or later). Older bytes not
+                 * in UTF-8 are read in the header's code page, or Windows-1252.
+                 * @default undefined
+                 */
+                dxf: string | File | Blob;
+                /**
+                 * When true, closed outlines that lie flat in the drawing become faces, an outline inside
+                 * another cutting a hole in it as an even-odd fill does; open outlines stay wires.
+                 * @default false
+                 */
+                makeFaces?: boolean | undefined;
+                /**
+                 * How far apart, in file units, two entities' ends may lie and still join into one wire: at most
+                 * 0.001 or a hundredth of the drawing's span, whichever is larger.
+                 * @default 0.001
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.001
+                 */
+                joinTolerance?: number | undefined;
+                /**
+                 * When true, entities on frozen and switched-off layers are read too.
+                 * @default false
+                 */
+                includeHiddenLayers?: boolean | undefined;
+                /**
+                 * The unit to give the shapes in, scaled from the unit the file states; a file stating none is
+                 * read as drawn. Left out, the numbers stay as drawn.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            /**
+             * One layer, color and line type of a DXF file that `io.loadDxfStructured` read, with its shape.
+             * An output, not an input.
+             */
+            class DxfShapePart<T> {
+                /**
+                 * The layer the entities lie on.
+                 */
+                layer: string;
+                /**
+                 * Their color as hex, such as `#ff0000`.
+                 */
+                color: string;
+                /**
+                 * Their line type.
+                 */
+                lineType: IO.lineTypeEnum;
+                /**
+                 * A compound of their wires, and of faces when `makeFaces` asked for them.
+                 */
+                shape: T;
+            }
+            /**
+             * What `io.loadDxfStructured` returns: one shape per layer, color and line type, the file's unit
+             * and version, and any warnings. An output, not an input.
+             */
+            class DxfShapesResult<T> {
+                /**
+                 * One entry per layer, color and line type, in the order the file first uses each; one with
+                 * nothing that could be drawn has no entry.
+                 */
+                parts: DxfShapePart<T>[];
+                /**
+                 * The unit the shapes are in: the one asked for, or the file's when none was asked; left out
+                 * when the file states none it knows.
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * The file's DXF version, such as `AC1015` for AutoCAD 2000; empty when it states none.
+                 */
+                version: string;
+                /**
+                 * What the file held that was left out or changed, such as text, hatches or entities on hidden
+                 * layers.
+                 */
+                warnings: string[];
+            }
+            /**
              * A shape, a file name and meshing options for `io.saveShapeObj`, which triangulates the shape and
              * writes it as an OBJ file with the material library its `mtllib` line names.
              */
             class SaveObjDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape written to the file.
                  * @default undefined
@@ -21416,9 +22705,17 @@ declare namespace Bit {
                  */
                 precision?: number | undefined;
                 /**
-                 * When true, Y and Z swap so Y-up becomes Z-up, which mirrors the shape. To keep it as built,
-                 * turn it 90 degrees about X with `transforms.rotate` instead.
-                 * @default false
+                 * `yUpToZUp` writes the file Z-up for CAD programs, Y and Z swapped when no conventions are set;
+                 * `keep` writes the model's axes. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the file is turned as `upAxis` `yUpToZUp` does; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -21433,7 +22730,7 @@ declare namespace Bit {
              * writes it as an ASCII PLY file with normals.
              */
             class SavePlyDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The shape written to the file.
                  * @default undefined
@@ -21454,9 +22751,17 @@ declare namespace Bit {
                  */
                 precision?: number | undefined;
                 /**
-                 * When true, Y and Z swap so Y-up becomes Z-up, which mirrors the shape. To keep it as built,
-                 * turn it 90 degrees about X with `transforms.rotate` instead.
-                 * @default false
+                 * `yUpToZUp` writes the file Z-up for CAD programs, Y and Z swapped when no conventions are set;
+                 * `keep` writes the model's axes. `zUpToYUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the file is turned as `upAxis` `yUpToZUp` does; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustYtoZ?: boolean | undefined;
                 /**
@@ -21489,8 +22794,8 @@ declare namespace Bit {
                  */
                 drawHidden?: boolean | undefined;
                 /**
-                 * How far the straight segments that trace a curved edge may stray from it, in model units;
-                 * a smaller value follows curves more closely and makes a bigger file.
+                 * How far the view may stray from the shape, in model units: the tolerance of hidden-line
+                 * removal and of the cubics that stand in for curves SVG cannot draw.
                  * @default 0.01
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -21508,6 +22813,64 @@ declare namespace Bit {
                 /**
                  * The name the downloaded file gets.
                  * @default shape.svg
+                 */
+                fileName?: string | undefined;
+                /**
+                 * When true, a browser download of the file is started where that is possible; the kernel
+                 * itself only returns the text.
+                 * @default true
+                 */
+                tryDownload?: boolean | undefined;
+            }
+            /**
+             * A shape, a view and file options for `io.saveShapeDxf`, which draws the edges the view sees as a
+             * DXF drawing, and the edges other faces cover on a hidden layer when asked.
+             */
+            class SaveDxfDto<T> {
+                constructor(shape?: T, frame?: Base.Frame, drawHidden?: boolean, precision?: number, fileName?: string, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, acadVersion?: dxfAcadVersionEnum);
+                /**
+                 * The shape to draw.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The view, as in `operations.hiddenLines`: the eye sits on the side the normal points to and
+                 * looks back along it, and the drawing's x runs along the direction.
+                 * @default undefined
+                 */
+                frame: Base.Frame;
+                /**
+                 * When true, the edges other faces cover are drawn too, on the layer `hidden` with the
+                 * `HIDDEN` line type.
+                 * @default false
+                 */
+                drawHidden?: boolean | undefined;
+                /**
+                 * How far the view may stray from the shape, in model units: the tolerance of the hidden-line
+                 * removal, and of the polylines that stand in for curves in `AC1009`.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.001
+                 */
+                precision?: number | undefined;
+                /**
+                 * The unit the shape is modelled in, written into the file so CAD programs open it at true
+                 * size; `AC1015` only.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * The DXF version: `AC1015` (AutoCAD 2000) keeps every curve exact; `AC1009` (R12) writes
+                 * splines and ellipses as polylines.
+                 * @default AC1015
+                 */
+                acadVersion?: dxfAcadVersionEnum | undefined;
+                /**
+                 * The name the downloaded file gets.
+                 * @default shape.dxf
                  */
                 fileName?: string | undefined;
                 /**
@@ -21796,12 +23159,15 @@ declare namespace Bit {
                 nudge?: boolean | undefined;
             }
             /**
-             * A design document with the configuration, parameter values, asset contents and the documents an
-             * assembly places, and the clearance to keep, for `design.clashes`, which finds the placed parts that
-             * overlap or come too close.
+             * A design document with its values, the documents it places, the clearance, the least volume and
+             * the pairs allowed to meet, for `design.clashes`, which finds the placed parts that overlap or come
+             * too close.
              */
             class DesignClashesDto {
-                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number);
+                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number, minimumVolume?: number, allowed?: [
+                    string,
+                    string
+                ][]);
                 /**
                  * The document: an assembly document with its `components`, or a part document whose parts are
                  * checked where they were built.
@@ -21844,6 +23210,25 @@ declare namespace Bit {
                  * @step 0.1
                  */
                 clearance?: number | undefined;
+                /**
+                 * The least volume two parts must share to be listed; above 0, touches and near misses are left
+                 * out, and pairs whose boxes share less go unmeasured.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minimumVolume?: number | undefined;
+                /**
+                 * Pairs of components that may meet, such as `["bracket", "panel"]`, neither measured nor listed;
+                 * a name covers its pattern's copies, such as `"rack.1"`, and the components under it.
+                 * @default undefined
+                 * @optional true
+                 */
+                allowed?: [
+                    string,
+                    string
+                ][] | undefined;
             }
             /**
              * A STEP file, its name, the seed of the ids and the folder of the shapes file, for
@@ -21921,7 +23306,7 @@ declare namespace Bit {
              * @beta
              */
             class BuildRecipeDto {
-                constructor(recipe?: Base.Recipe, adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number);
+                constructor(recipe?: Base.Recipe, adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The recipe: steps such as polygons, extrusions and cuts, and the roots to build from them, as
                  * a package that describes geometry as data writes it.
@@ -21929,9 +23314,17 @@ declare namespace Bit {
                  */
                 recipe: Base.Recipe;
                 /**
-                 * When true, each shape turns a quarter turn about X so the recipe's Z points along Y, which is
-                 * up when drawn: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default false
+                 * `zUpToYUp` turns each shape a quarter turn about X so the recipe's Z points along Y, and
+                 * `(x, y, z)` becomes `(x, z, -y)`; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the shapes turn as `upAxis` `zUpToYUp` does; false, its old default, decides nothing.
+                 * True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
                 /**
@@ -22751,7 +24144,7 @@ declare namespace Bit {
                  */
                 unit?: Base.unitOfLengthEnum | undefined;
                 /**
-                 * Where it sits: the origin where it bears, as under a head, the normal along its axis away from
+                 * Where it sits: the origin at its seat or a flat head's top, the normal along its axis away from
                  * the part. Left out, the ground, facing +Y.
                  * @default undefined
                  * @optional true
@@ -22788,6 +24181,30 @@ declare namespace Bit {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
+             * An ISO 10642 countersunk head screw with a hexagon recess, M3 to M20, for
+             * `parts.mechanical.fasteners.iso.flatHeadScrew` and its twin with face roles: its size, its overall
+             * length, the unit and where its head lies flush.
+             */
+            class IsoFlatHeadScrewDto extends IsoFastenerSharedDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * The length of the screw from the top of its head to its tip, in `unit`, as a countersunk screw
+                 * is measured.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.iso.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+            }
+            /**
              * An ISO hexagon head bolt for `parts.mechanical.fasteners.iso.hexBolt` and its twin with face roles:
              * threaded to the head after ISO 4017, or only part of its length after ISO 4014.
              */
@@ -22801,11 +24218,81 @@ declare namespace Bit {
                 fullyThreaded?: boolean | undefined;
             }
             /**
+             * An ISO 4162 hexagon flange bolt for `parts.mechanical.fasteners.iso.flangeBolt` and its twin with face
+             * roles: threaded for the length the standard gives, or to the flange.
+             */
+            class IsoFlangeBoltDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * When true the bolt is threaded to its flange; when false only for the length ISO 4162 gives,
+                 * leaving a plain shank a modelled thread shows.
+                 * @default false
+                 */
+                fullyThreaded?: boolean | undefined;
+                /**
+                 * The length of the bolt from under its flange to its tip, in `unit`.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.iso.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+                /**
+                 * The thread size, from M5 to M16.
+                 * @default m8
+                 */
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                /**
+                 * The unit the bolt is made in and its lengths are read in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * Where it sits: the origin at its flange's face, the normal along its axis out of the part. Left
+                 * out, the ground, facing +Y.
+                 * @default undefined
+                 * @optional true
+                 */
+                frame?: Base.Frame | undefined;
+            }
+            /**
              * An ISO 4032 hexagon nut for `parts.mechanical.fasteners.iso.hexNut` and its twin with face roles: its size,
              * the unit and where it bears.
              */
             class IsoHexNutDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            /**
+             * An ISO 4161 hexagon nut with flange for `parts.mechanical.fasteners.iso.flangeNut` and its twin with
+             * face roles: its size, the unit and where it bears.
+             */
+            class IsoFlangeNutDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * The thread size, from M5 to M20.
+                 * @default m8
+                 */
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                /**
+                 * The unit the nut is made in; the size names a metric thread whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * Where it sits: the origin at its flange's face, the normal along its axis out of the part. Left
+                 * out, the ground, facing +Y.
+                 * @default undefined
+                 * @optional true
+                 */
+                frame?: Base.Frame | undefined;
             }
             /**
              * An ISO plain washer for `parts.mechanical.fasteners.iso.washer` and its twin with face roles: its size,
@@ -23045,7 +24532,7 @@ declare namespace Bit {
                  */
                 unit?: Base.unitOfLengthEnum | undefined;
                 /**
-                 * Where it sits: the origin where it bears, as under a head, the normal along its axis away from
+                 * Where it sits: the origin at its seat or a flat head's top, the normal along its axis away from
                  * the part. Left out, the ground, facing +Y.
                  * @default undefined
                  * @optional true
@@ -23054,7 +24541,8 @@ declare namespace Bit {
             }
             /**
              * An ASME screw's thread size and series, its length under the head, the unit and where its head
-             * sits, for `parts.mechanical.fasteners.ansi.socketHeadCapScrew` and `parts.mechanical.fasteners.ansi.hexBolt`.
+             * sits, for `parts.mechanical.fasteners.ansi.socketHeadCapScrew`, `parts.mechanical.fasteners.ansi.hexBolt`
+             * and `parts.mechanical.fasteners.ansi.flangeBolt`.
              */
             abstract class AnsiScrewSharedDto extends AnsiFastenerSharedDto {
                 /**
@@ -23087,6 +24575,36 @@ declare namespace Bit {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
+             * An ASME B18.3 flat countersunk head cap screw, #4 to 3/4 but #12 and 9/16, for
+             * `parts.mechanical.fasteners.ansi.flatHeadScrew` and its twin with face roles: its size and series,
+             * its overall length, the unit and where its head lies flush.
+             */
+            class AnsiFlatHeadScrewDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * Whether the thread is coarse (UNC) or fine (UNF), setting a modelled thread's pitch and the
+                 * tip's chamfer.
+                 * @default unc
+                 */
+                series?: Engineering.ansiThreadSeriesEnum | undefined;
+                /**
+                 * The length of the screw from the top of its head to its tip, in `unit`, as a flat head screw
+                 * is measured.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.125
+                 */
+                length?: number | undefined;
+                /**
+                 * When true the threaded length is modelled, as `parts.mechanical.machining.ansi.thread` cuts it, its
+                 * faces all named `thread`; when false the thread is a light cosmetic face.
+                 * @default false
+                 */
+                modelledThread?: boolean | undefined;
+            }
+            /**
              * An ASME B18.2.1 hex cap screw for `parts.mechanical.fasteners.ansi.hexBolt` and its twin with face roles:
              * threaded to the head, or only for the length the standard gives.
              */
@@ -23100,10 +24618,30 @@ declare namespace Bit {
                 fullyThreaded?: boolean | undefined;
             }
             /**
+             * An ASME B18.2.1 hex flange screw, 1/4 to 3/4, for `parts.mechanical.fasteners.ansi.flangeBolt` and
+             * its twin with face roles: threaded to the flange, or only for the length a hex cap screw is.
+             */
+            class AnsiFlangeBoltDto extends AnsiScrewSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                /**
+                 * When true the screw is threaded to its flange; when false only for the length ASME B18.2.1
+                 * gives a hex cap screw, leaving a plain shank a modelled thread shows.
+                 * @default false
+                 */
+                fullyThreaded?: boolean | undefined;
+            }
+            /**
              * An ASME hex nut for `parts.mechanical.fasteners.ansi.hexNut` and its twin with face roles: a machine
              * screw nut to #12, a hex nut from 1/4, the unit and where it bears.
              */
             class AnsiHexNutDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            /**
+             * An ASME B18.2.2 hex flange nut, #6 to 3/4, for `parts.mechanical.fasteners.ansi.flangeNut` and its
+             * twin with face roles: its size, the unit and where it bears.
+             */
+            class AnsiFlangeNutDto extends AnsiFastenerSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             /**
@@ -23790,6 +25328,2641 @@ declare namespace Bit {
                  */
                 shape: T;
             }
+            /**
+             * One row of a shop's bend table for the sheet metal start operations: a thickness, an inner radius
+             * and an angle, and the K-factor, bend allowance or bend deduction a bend of them takes.
+             */
+            class SheetMetalBendTableRowDto {
+                constructor(thickness?: number, radius?: number, angle?: number, gives?: sheetMetalBendTableValueEnum, value?: number);
+                /**
+                 * The sheet thickness the row is for, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The inner bend radius the row is for, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The bend angle the row is for, in degrees from flat: 180 minus the opening angle a DIN 6935
+                 * table gives.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * What `value` is: the bend's K-factor, its bend allowance or its bend deduction.
+                 * @default kFactor
+                 */
+                gives?: sheetMetalBendTableValueEnum | undefined;
+                /**
+                 * The K-factor (0 to 1), or the allowance or deduction in model units, that a bend of this row
+                 * takes. `engineering.sheetMetal.bends.din.kFactorOfCompensation` turns a DIN 6935 compensation
+                 * value into a K-factor.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                value?: number | undefined;
+            }
+            /**
+             * One more bend and straight run after a flange's first, for `fabrication.sheetMetal.flange`: Z shapes, clips,
+             * returns and stepped flanges are a flange with a profile.
+             */
+            class SheetMetalFlangeSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                /**
+                 * The bend's angle in degrees from flat: positive turns the same way as the flange's first bend,
+                 * negative the other way.
+                 * @default 90
+                 * @minimum -180
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of the straight run after the bend, measured as the flange's `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the flange's own.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+            }
+            /**
+             * The sheet's own settings, which the four start operations of `sheetMetal` record and every later
+             * operation on the part inherits unless it gives its own.
+             */
+            abstract class SheetMetalStartSharedDto {
+                constructor(bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The inner radius of every bend of the part, in model units. Left out or 0, the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * Where the neutral layer of a bend lies, as a share of the thickness from its inner face: half of
+                 * DIN 6935's k. Not used when `bendTable` has rows.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * A shop's bend table: each bend reads its K-factor from the rows at its thickness, radius and
+                 * angle, without extrapolating. Left out or empty, `kFactor` holds.
+                 * @default undefined
+                 * @optional true
+                 */
+                bendTable?: SheetMetalBendTableRowDto[] | undefined;
+                /**
+                 * The relief a flange or a join notches beside a bend that stops short of an end of its edge.
+                 * @default rectangular
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the thickness, or a tenth of
+                 * it for a tear.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend into the sheet, in model units. Left out or 0, the
+                 * thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The relief cut where two mitered flanges' bends meet at a corner, and where a flange's or a
+                 * hem's end meets a bend unless the feature gives its own.
+                 * @default bendRegion
+                 */
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular corner relief or the side of a square one, in model units. Left out
+                 * or 0, twice the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                cornerReliefSize?: number | undefined;
+                /**
+                 * The shortest flange length the shop allows: a flange whose `length` is below it is refused.
+                 * Left out or 0, no limit.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                minimumFlange?: number | undefined;
+                /**
+                 * The smallest inner radius the material takes; `fabrication.sheetMetal.check` warns of a bend below it. Left
+                 * out or 0, no limit.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minimumRadius?: number | undefined;
+                /**
+                 * The name the part's first regions and bends are recorded under. Left out or empty, the
+                 * operation's word and the lowest free number, such as `plate1`.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A face and a thickness for `fabrication.sheetMetal.plate`, which starts a sheet metal part from a flat face,
+             * with the sheet's settings every later operation inherits.
+             */
+            class SheetMetalPlateDto<F> extends SheetMetalStartSharedDto {
+                constructor(face?: F, thickness?: number, side?: sheetMetalPlateSideEnum, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The flat face to give a thickness: the plate's outline, holes included.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Which way the thickness grows from the face. With `back` the face stays the inside face, so
+                 * flanges that bend up rise the way it faces.
+                 * @default back
+                 */
+                side?: sheetMetalPlateSideEnum | undefined;
+            }
+            /**
+             * An open profile of straight lines and a direction for `fabrication.sheetMetal.contour`, which gives the
+             * profile a thickness and runs it along the direction, every corner a bend.
+             */
+            class SheetMetalContourDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, direction?: Base.Vector3, length?: number, thickness?: number, side?: sheetMetalContourSideEnum, symmetric?: boolean, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The open profile of straight lines, drawn in a plane square to `direction`; each segment's
+                 * length runs between the sharps of its corners, as a drawing dimensions it.
+                 * @default undefined
+                 */
+                profile: W;
+                /**
+                 * The direction the profile runs along.
+                 * @default [0, 1, 0]
+                 */
+                direction?: Base.Vector3 | undefined;
+                /**
+                 * How far the profile runs along `direction`, in model units.
+                 * @default 50
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness lies against the drawn line.
+                 * @default left
+                 */
+                side?: sheetMetalContourSideEnum | undefined;
+                /**
+                 * When true, the part runs half its length each way from the profile's plane instead of all of
+                 * it along `direction`.
+                 * @default false
+                 */
+                symmetric?: boolean | undefined;
+            }
+            /**
+             * Two profiles and a thickness for `fabrication.sheetMetal.loft`, which makes a lofted flange between them, such
+             * as a square-to-round transition.
+             */
+            class SheetMetalLoftDto<W> extends SheetMetalStartSharedDto {
+                constructor(first?: W, second?: W, thickness?: number, side?: sheetMetalLoftSideEnum, method?: sheetMetalLoftMethodEnum, facetsPerBend?: number, gap?: number, filletRadius?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The first profile: closed and convex for the `bent` method, open lines and arcs for `formed`.
+                 * @default undefined
+                 */
+                first: W;
+                /**
+                 * The second profile, of the same kind as the first; for `bent` in a plane parallel to the first's.
+                 * @default undefined
+                 */
+                second: W;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness goes from the surface between the profiles.
+                 * @default inside
+                 */
+                side?: sheetMetalLoftSideEnum | undefined;
+                /**
+                 * Whether the loft is faceted and bent, or one smooth formed region.
+                 * @default bent
+                 */
+                method?: sheetMetalLoftMethodEnum | undefined;
+                /**
+                 * For `bent`: how many flat facets each curved edge of a profile is split into. A bent loft needs
+                 * it; `formed` takes none.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1000
+                 * @step 1
+                 */
+                facetsPerBend?: number | undefined;
+                /**
+                 * For `bent`: the gap of the seam that opens a closed loft, in model units. Left out or 0, a tenth
+                 * of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * For `formed`: the radius that rounds the corners of the profiles, in model units. Left out or 0,
+                 * a profile must have no corners.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                filletRadius?: number | undefined;
+            }
+            /**
+             * An open profile and a path of straight segments for `fabrication.sheetMetal.sweep`, which carries the
+             * profile along the path, its runs meeting mitered at the corners.
+             */
+            class SheetMetalSweepDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, path?: W, thickness?: number, side?: sheetMetalContourSideEnum, gap?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                /**
+                 * The open profile of straight lines, drawn square to the path's first segment at its start; one
+                 * of its segments must run parallel to the path's plane.
+                 * @default undefined
+                 */
+                profile: W;
+                /**
+                 * The path of straight segments in one plane, open or closed.
+                 * @default undefined
+                 */
+                path: W;
+                /**
+                 * The sheet's thickness in model units, which every later operation keeps.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * Where the thickness lies against the profile's drawn line.
+                 * @default left
+                 */
+                side?: sheetMetalContourSideEnum | undefined;
+                /**
+                 * The gap left at each mitered corner between the runs that meet there, in model units. Left out
+                 * or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+            }
+            /**
+             * A part, the inside face and edge to bend from and the flange's shape for `fabrication.sheetMetal.flange`,
+             * which bends one flange off a straight edge.
+             */
+            class SheetMetalFlangeDto<T, F, E, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to bend from, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The straight edge of `insideFace` the flange is bent off.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The bend's angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The flange's length in model units, measured as `lengthReference` says, from the edge to its
+                 * free end.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the flange bends: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * What `length` is measured to along the flange. `engineering.sheetMetal.bends.din.flangeLength`
+                 * turns a leg on a DIN 6935 drawing into a length measured this way.
+                 * @default outerSharp
+                 */
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                /**
+                 * Where the bend sits against the edge.
+                 * @default materialInside
+                 */
+                position?: sheetMetalFlangePositionEnum | undefined;
+                /**
+                 * How far the flange stops short of the edge's start, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentStart?: number | undefined;
+                /**
+                 * How far the flange stops short of the edge's end, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentEnd?: number | undefined;
+                /**
+                 * Slants the side at the edge's start by this angle in degrees: positive widens the flange toward
+                 * its free end, negative narrows it. 0 is square.
+                 * @default 0
+                 * @minimum -90
+                 * @exclusiveMinimum true
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                startSideAngle?: number | undefined;
+                /**
+                 * Slants the side at the edge's start by how much wider the free end is there, in model units,
+                 * instead of by an angle. 0 is square.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                startSideOffset?: number | undefined;
+                /**
+                 * Slants the side at the edge's end by this angle in degrees: positive widens the flange toward
+                 * its free end, negative narrows it. 0 is square.
+                 * @default 0
+                 * @minimum -90
+                 * @exclusiveMinimum true
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                endSideAngle?: number | undefined;
+                /**
+                 * Slants the side at the edge's end by how much wider the free end is there, in model units,
+                 * instead of by an angle. 0 is square.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                endSideOffset?: number | undefined;
+                /**
+                 * Where slanted sides start: after the bend, or at the edge, running through it.
+                 * @default tangent
+                 */
+                taperFrom?: sheetMetalTaperFromEnum | undefined;
+                /**
+                 * Further bends and runs after the first, in order from the edge. Left out or empty, the flange
+                 * has one bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                profile?: SheetMetalFlangeSegmentDto[] | undefined;
+                /**
+                 * A closed outline of the flange's last run, drawn in the plane z 0 with x along the edge and y
+                 * from the bend; it replaces `length` and the extents.
+                 * @default undefined
+                 * @optional true
+                 */
+                outline?: W | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the flange's bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief beside a flange that stops short of an end of its edge. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The relief where the flange's start meets a bend already in the part, at the edge's first point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular start corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                startCornerReliefSize?: number | undefined;
+                /**
+                 * The relief where the flange's end meets a bend already in the part, at the edge's last point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular end corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endCornerReliefSize?: number | undefined;
+                /**
+                 * The name the flange's regions and bends are recorded under. Left out or empty, `flange` and the
+                 * lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and several of its edges for `fabrication.sheetMetal.flanges`, which bends a flange off
+             * each edge, neighbors meeting mitered at their shared corners.
+             */
+            class SheetMetalFlangesDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edges?: E[], angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, gap?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to bend from, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * Straight edges of `insideFace`, each bent over its whole length; edges that share a corner meet
+                 * mitered there.
+                 * @default undefined
+                 */
+                edges: E[];
+                /**
+                 * The bends' angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Each flange's length in model units, measured as `lengthReference` says.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the flanges bend: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * What `length` is measured to along each flange. `engineering.sheetMetal.bends.din.flangeLength`
+                 * turns a leg on a DIN 6935 drawing into a length measured this way.
+                 * @default outerSharp
+                 */
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                /**
+                 * Where each bend sits against its edge.
+                 * @default materialInside
+                 */
+                position?: sheetMetalFlangePositionEnum | undefined;
+                /**
+                 * The gap left between two flanges where they meet mitered, in model units. Left out or 0, a tenth
+                 * of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The relief cut where two flanges' bends meet. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular corner relief or the side of a square one, in model units. Left out
+                 * or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                cornerReliefSize?: number | undefined;
+                /**
+                 * The bends' inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the flanges' bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the flanges' regions, bends and corner seams are recorded under. Left out or empty,
+                 * `flange` and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, one of its edges and the hem's shape for `fabrication.sheetMetal.hem`, which folds the
+             * edge back over the sheet.
+             */
+            class SheetMetalHemDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to hem, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The straight edge of `insideFace` that is folded back.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The hem's shape.
+                 * @default closed
+                 */
+                style?: sheetMetalHemStyleEnum | undefined;
+                /**
+                 * From the fold's outside to the free edge, or a `teardrop`'s run. Left out or 0: five
+                 * thicknesses or the folds' reach if longer, or the longest teardrop run.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * Which way the hem folds: `up` over the inside face, `down` over the outside face.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Whether the fold lies within the sheet's outline or beyond its edge.
+                 * @default inside
+                 */
+                position?: sheetMetalHemPositionEnum | undefined;
+                /**
+                 * The gap between the hem's layers, in model units; an `open` hem needs one. Left out or 0, the
+                 * layers lie as close as the hem allows.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The inner radius of a `teardrop` or `rolled` hem's fold, in model units. Left out or 0, the
+                 * sheet's bend radius.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * How far a `teardrop` or `rolled` hem's fold turns, in degrees. Left out or 0, 225.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 360
+                 * @step 5
+                 */
+                angle?: number | undefined;
+                /**
+                 * How far the hem stops short of the edge's start, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentStart?: number | undefined;
+                /**
+                 * How far the hem stops short of the edge's end, in model units; below 0 it runs past it.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                extentEnd?: number | undefined;
+                /**
+                 * The K-factor recorded on the hem's bends. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief beside a hem that stops short of an end of its edge. Left out, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the fold, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The relief where the hem's start meets a bend already in the part, at the edge's first point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular start corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                startCornerReliefSize?: number | undefined;
+                /**
+                 * The relief where the hem's end meets a bend already in the part, at the edge's last point.
+                 * Left out, the sheet's corner relief.
+                 * @default undefined
+                 * @optional true
+                 */
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                /**
+                 * The diameter of a circular end corner relief or the side of a square one, in model units. Left
+                 * out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endCornerReliefSize?: number | undefined;
+                /**
+                 * The name the hem's regions and bends are recorded under. Left out or empty, `hem` and the lowest
+                 * number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, a line across it and the bend's shape for `fabrication.sheetMetal.bend`, which folds a
+             * flat region along the line, or jogs it with an offset.
+             */
+            class SheetMetalBendDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, offset?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to fold, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * A point of the bend line, taken onto the face's plane; the line runs on past both points.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * A second point of the bend line, taken onto the face's plane.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The bend's angle in degrees from flat: 180 minus the opening angle a DIN 6935 drawing gives.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the moving side turns: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Where the bend lies against the line.
+                 * @default centerline
+                 */
+                position?: sheetMetalFoldPositionEnum | undefined;
+                /**
+                 * Which side of the line stays where it is.
+                 * @default left
+                 */
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                /**
+                 * For a jog, the distance between the region and the far side, which lands parallel to it after
+                 * two opposite bends, in model units; 0 folds once.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                offset?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor the fold is laid out with, which decides where the far side lands. Left out or 0,
+                 * the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the side that moves and the bend are recorded under. Left out or empty, `fold`, or
+                 * `jog` with an offset, and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face, a hinge line and the tab's depth for `fabrication.sheetMetal.lance`, which cuts a
+             * tongue free on three sides and bends it up along the hinge.
+             */
+            class SheetMetalLanceDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, depth?: number, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to lance, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * One end of the hinge, taken onto the face's plane.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * The other end of the hinge; the tongue lies on the side of the line that moves.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The tongue's length from the hinge, in model units, as it lies flat.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                depth?: number | undefined;
+                /**
+                 * The tongue's bend angle in degrees from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the tongue bends: `up` rises toward the side the inside face looks at.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * Where the bend lies against the hinge line.
+                 * @default centerline
+                 */
+                position?: sheetMetalFoldPositionEnum | undefined;
+                /**
+                 * Which side of the hinge line stays; the tongue is cut on the other.
+                 * @default left
+                 */
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                /**
+                 * The width of the slot that frees the tongue, in model units. Left out or 0, a tenth of the
+                 * thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                kerf?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor the tongue is laid out with. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the tongue and its bend are recorded under. Left out or empty, `lance` and the lowest
+                 * number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * Two parts, each with the inside face and edge where they meet, for `fabrication.sheetMetal.join`, which joins
+             * two plates drawn where they lie with one bend between them.
+             */
+            class SheetMetalJoinDto<T, F, E> {
+                constructor(first?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEdge?: E, second?: Models.OCCT.SheetPart<T>, secondInsideFace?: F, secondEdge?: E, bendRadius?: number, endRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                /**
+                 * The first sheet metal part; the joined part keeps its settings.
+                 * @default undefined
+                 */
+                first: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the first part's plate that is joined.
+                 * @default undefined
+                 */
+                firstInsideFace: F;
+                /**
+                 * The straight edge of `firstInsideFace` toward the bend.
+                 * @default undefined
+                 */
+                firstEdge: E;
+                /**
+                 * The second sheet metal part, of the same thickness.
+                 * @default undefined
+                 */
+                second: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the second part's plate that is joined.
+                 * @default undefined
+                 */
+                secondInsideFace: F;
+                /**
+                 * The straight edge of `secondInsideFace` toward the bend, parallel to the first edge.
+                 * @default undefined
+                 */
+                secondEdge: E;
+                /**
+                 * The bend's inner radius at the first edge's start, in model units. Left out or 0, the first
+                 * part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The inner radius at the first edge's end; one that differs from `bendRadius` makes a conical
+                 * bend. Left out or 0, `bendRadius`.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                endRadius?: number | undefined;
+                /**
+                 * The K-factor recorded on the join's bend. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The relief cut where the bend stops inside a plate whose edge runs on past it. Left out, the
+                 * first part's.
+                 * @default undefined
+                 * @optional true
+                 */
+                relief?: sheetMetalReliefEnum | undefined;
+                /**
+                 * The relief's width along the edge, in model units. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefWidth?: number | undefined;
+                /**
+                 * How far the relief reaches past the bend, in model units. Left out or 0, the first part's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                reliefDepth?: number | undefined;
+                /**
+                 * The name the join's bend is recorded under. Left out or empty, `join` and the lowest number
+                 * neither part uses.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part and the inside and end faces of two flanges meeting at a corner, for
+             * `fabrication.sheetMetal.closeCorner`, which extends their ends to close the corner.
+             */
+            class SheetMetalCloseCornerDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEndFace?: F, secondInsideFace?: F, secondEndFace?: F, kind?: sheetMetalClosureEnum, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The inside face of the first flange's run near the corner.
+                 * @default undefined
+                 */
+                firstInsideFace: F;
+                /**
+                 * The planar end face of the first flange's run, square to it, which is extended.
+                 * @default undefined
+                 */
+                firstEndFace: F;
+                /**
+                 * The inside face of the second flange's run near the corner.
+                 * @default undefined
+                 */
+                secondInsideFace: F;
+                /**
+                 * The planar end face of the second flange's run, which is extended.
+                 * @default undefined
+                 */
+                secondEndFace: F;
+                /**
+                 * How the two flanges close the corner.
+                 * @default overlap
+                 */
+                kind?: sheetMetalClosureEnum | undefined;
+                /**
+                 * The gap left between the flanges, in model units; 0 welds an overlap or an underlap shut, and a
+                 * `butt` joint needs more. Left out, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name the corner's seam is recorded under. Left out or empty, `closure` and the lowest number
+                 * the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and a line across it for `fabrication.sheetMetal.rip`, which opens a narrow slot along
+             * the line through the thickness.
+             */
+            class SheetMetalRipDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region to rip, a face of the part.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * One end of the rip, taken onto the face's plane; at least one end lies off the material.
+                 * @default undefined
+                 */
+                from: Base.Point3;
+                /**
+                 * The other end of the rip; an end inside the material is where the slit stops.
+                 * @default undefined
+                 */
+                to: Base.Point3;
+                /**
+                 * The slot's width in model units. Left out or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name a region the rip parts off and its seam are recorded under. Left out or empty, `rip`
+                 * and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part and the edge where two of its regions meet for `fabrication.sheetMetal.ripEdge`, which parts the two
+             * regions along their miter.
+             */
+            class SheetMetalRipEdgeDto<T, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, edge?: E, gap?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A straight edge of the part where the faces of two regions meet.
+                 * @default undefined
+                 */
+                edge: E;
+                /**
+                 * The slot's width in model units. Left out or 0, a tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The name the rip's seam is recorded under. Left out or empty, `rip` and the lowest number the
+                 * part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and a flat face drawn on its plane for `fabrication.sheetMetal.tab`, which adds the
+             * face to the region as a tab of the sheet's thickness.
+             */
+            class SheetMetalTabDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, tab?: F);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The planar inside face of the region the tab joins.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * A flat face on the plane of `insideFace` that touches or overlaps it. One within a hundredth of
+                 * the thickness of that plane is put onto it; one farther, refused.
+                 * @default undefined
+                 */
+                tab: F;
+            }
+            /**
+             * A part, a region's face and closed profiles drawn on it for `fabrication.sheetMetal.cut`, which cuts the
+             * profiles through the region or pockets them to a depth.
+             */
+            class SheetMetalCutDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, profiles?: W[], depth?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A region's inside or outside face that the profiles are drawn on.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * Closed wires on the face's plane, each cut square through the sheet. One within a hundredth of
+                 * the thickness of that plane is put onto it; one farther, refused.
+                 * @default undefined
+                 */
+                profiles: W[];
+                /**
+                 * How deep to pocket the profiles from `face`, in model units, less than the thickness. Left out
+                 * or 0, they are cut through.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                depth?: number | undefined;
+                /**
+                 * The name a pocket is recorded under; a cut through records nothing. Left out or empty, `pocket`
+                 * and the lowest number the part does not use.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, an inside face and the corners' finish for `fabrication.sheetMetal.roundCorners`, which rounds or
+             * bevels the blank corners of a region's outline, those of a `kind` or those `at` names.
+             */
+            class SheetMetalRoundCornersDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum, at?: Base.Point3[]);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The inside face of the region whose corners are finished.
+                 * @default undefined
+                 */
+                insideFace: F;
+                /**
+                 * The round's radius, or how far a bevel cuts along both sides, in model units.
+                 * @default 2
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                size?: number | undefined;
+                /**
+                 * Which corners are finished when `at` names none; with `at` given, it is not read.
+                 * @default all
+                 */
+                kind?: sheetMetalCornerKindEnum | undefined;
+                /**
+                 * Whether the corners are rounded or beveled.
+                 * @default round
+                 */
+                style?: sheetMetalCornerStyleEnum | undefined;
+                /**
+                 * Points naming the corners to finish, each the corner nearest it within a tenth of the thickness;
+                 * a point as near two is refused. Left out, `kind` chooses them.
+                 * @default undefined
+                 * @optional true
+                 */
+                at?: Base.Point3[] | undefined;
+            }
+            /**
+             * A part and a matrix that moves or mirrors it for `fabrication.sheetMetal.transform`, which carries the part's
+             * record along with its shape.
+             */
+            class SheetMetalTransformDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, transformation?: Base.TransformMatrix | Base.TransformMatrixes);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A 4x4 column-major matrix of 16 numbers, or a list of them applied first to last as one move;
+                 * it may turn, move or mirror the part, never scale it.
+                 * @default undefined
+                 */
+                transformation: Base.TransformMatrix | Base.TransformMatrixes;
+            }
+            /**
+             * A part, a region's face and where to press them for `fabrication.sheetMetal.form`, which stamps dimples,
+             * louvers, bridges, extruded holes, embosses or beads into the region.
+             */
+            class SheetMetalFormDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, kind?: sheetMetalFormEnum, points?: Base.Point3[], curves?: W[], along?: Base.Vector3, direction?: sheetMetalBendDirectionEnum, length?: number, width?: number, height?: number, depth?: number, diameter?: number, draft?: number, angle?: number, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A region's planar inside or outside face the forms are pressed into.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * Which form to press; each takes its own sizes and leaves the others out.
+                 * @default dimple
+                 */
+                kind?: sheetMetalFormEnum | undefined;
+                /**
+                 * For a dimple, louver, bridge or extruded hole: the center of each form, taken onto the face's
+                 * plane.
+                 * @default undefined
+                 * @optional true
+                 */
+                points?: Base.Point3[] | undefined;
+                /**
+                 * For an emboss, closed profiles; for a bead, open or closed paths of lines and arcs. All lie on
+                 * the face's plane.
+                 * @default undefined
+                 * @optional true
+                 */
+                curves?: W[] | undefined;
+                /**
+                 * The direction a louver's or bridge's length runs. Left out, the face's own X direction.
+                 * @default undefined
+                 * @optional true
+                 */
+                along?: Base.Vector3 | undefined;
+                /**
+                 * Which way the forms stand out: `up` toward the side `face` looks at, `down` out of the other face.
+                 * @default up
+                 */
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                /**
+                 * For a louver or bridge: its length along `along`, in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * For a louver or bridge, its width across; for a bead, the channel's width; in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                width?: number | undefined;
+                /**
+                 * For a louver or bridge, how far it rises; for an extruded hole, its collar's height; in model
+                 * units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                height?: number | undefined;
+                /**
+                 * For a dimple, emboss or bead: how deep it is pressed, in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                depth?: number | undefined;
+                /**
+                 * For a dimple, its outline's diameter; for an extruded hole, the hole's diameter; in model units.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                diameter?: number | undefined;
+                /**
+                 * For a dimple, emboss or bead: the walls' slope from square, in degrees. Left out or 0, square
+                 * walls.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 90
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                draft?: number | undefined;
+                /**
+                 * For a louver or bridge: its ramp's angle from the face, in degrees. Left out or 0, 45.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 90
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * For a louver or bridge: the width of the slits that free it, in model units. Left out or 0, a
+                 * tenth of the thickness.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                kerf?: number | undefined;
+                /**
+                 * The inner radius of the forms' bends, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The K-factor a louver's or bridge's bends are laid out with. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * The name the forms are recorded under, each as the name, a dot and its number. Left out or
+                 * empty, the form's kind and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A part, one of its bends by name and where to press gussets across it, for `fabrication.sheetMetal.gusset`,
+             * which stiffens the bend.
+             */
+            class SheetMetalGussetDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, across?: string, positions?: number[], width?: number, depth?: number, bendRadius?: number, name?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The name of the cylindrical bend the gussets sit across, as `fabrication.sheetMetal.bendNames` lists it.
+                 * @default undefined
+                 */
+                across: string;
+                /**
+                 * Each gusset's center along the bend, in model units from the start of the bend's span.
+                 * @default undefined
+                 */
+                positions: number[];
+                /**
+                 * Each gusset's width along the bend, in model units; more than twice the thickness.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                width?: number | undefined;
+                /**
+                 * How far each gusset stands in from the bend's inner face at its middle, in model units.
+                 * @default 3
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.5
+                 */
+                depth?: number | undefined;
+                /**
+                 * The inner radius of the gussets' bends, in model units. Left out or 0, the sheet's.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+                /**
+                 * The name the gussets are recorded under, each as the name, a dot and its number. Left out or
+                 * empty, `gusset` and the lowest free number.
+                 * @default undefined
+                 * @optional true
+                 */
+                name?: string | undefined;
+            }
+            /**
+             * A sheet metal part for `fabrication.sheetMetal.check`, `fabrication.sheetMetal.regionNames` and `fabrication.sheetMetal.bendNames`,
+             * which read its record.
+             */
+            class SheetMetalPartDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+            }
+            /**
+             * A sheet metal part and the name of one of its regions, for `fabrication.sheetMetal.insideFace` and
+             * `fabrication.sheetMetal.outsideFace`.
+             */
+            class SheetMetalRegionDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+            }
+            /**
+             * A sheet metal part and the name of a role its last operation returned, for
+             * `fabrication.sheetMetal.facesOfRole`.
+             */
+            class SheetMetalRoleDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, role?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * A key of the part's `roles`, such as `end` or `reliefs`.
+                 * @default undefined
+                 */
+                role: string;
+            }
+            /**
+             * A sheet metal part, a region and a point, for `fabrication.sheetMetal.insideEdgeNearest`, which picks the edge
+             * of the region's inside face nearest the point.
+             */
+            class SheetMetalEdgeNearestDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, point?: Base.Point3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * A point near the edge's middle.
+                 * @default undefined
+                 */
+                point: Base.Point3;
+            }
+            /**
+             * A sheet metal part, a region and a direction, for `fabrication.sheetMetal.insideEdgeToward`, which picks the
+             * edge of the region's inside face lying furthest that way.
+             */
+            class SheetMetalEdgeTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `plate1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * The direction the edge lies furthest along, such as `[1, 0, 0]` for the edge at the largest x.
+                 * @default undefined
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * A sheet metal part, a region and a direction, for `fabrication.sheetMetal.endFaceToward`, which picks the face
+             * through the thickness at the region's outline lying furthest that way.
+             */
+            class SheetMetalEndFaceTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The region's name, as `fabrication.sheetMetal.regionNames` lists it, such as `flange1`.
+                 * @default undefined
+                 */
+                region: string;
+                /**
+                 * The direction the face lies furthest along, such as `[0, 0, 1]` for a flange's end at the
+                 * largest z.
+                 * @default undefined
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * A sheet metal part and two of its regions, for `fabrication.sheetMetal.edgeBetween`, which picks the edge
+             * where their faces meet, as `fabrication.sheetMetal.ripEdge` takes it.
+             */
+            class SheetMetalEdgeBetweenDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, first?: string, second?: string);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The name of one region, as `fabrication.sheetMetal.regionNames` lists it.
+                 * @default undefined
+                 */
+                first: string;
+                /**
+                 * The name of the other region.
+                 * @default undefined
+                 */
+                second: string;
+            }
+            /**
+             * A sheet metal part and a color for each kind of face, for `fabrication.sheetMetal.colorByKind`, which returns
+             * the part with an appearance read from its record.
+             */
+            class SheetMetalColorByKindDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, regionColor?: Base.Color, bendColor?: Base.Color, formedColor?: Base.Color, formColor?: Base.Color, wallColor?: Base.Color, insideColor?: Base.Color, outsideColor?: Base.Color, edgeColor?: Base.Color, tangentEdgeColor?: Base.Color);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * The color of the flat regions' faces, and of every face no other color here names.
+                 * @default #ffffff
+                 */
+                regionColor?: Base.Color | undefined;
+                /**
+                 * The color of the bends' faces, their ends through the thickness included.
+                 * @default #9fb8d6
+                 */
+                bendColor?: Base.Color | undefined;
+                /**
+                 * The color of the faces of formed regions, the smooth regions a formed loft makes.
+                 * @default #c6d2e0
+                 */
+                formedColor?: Base.Color | undefined;
+                /**
+                 * The color of the forms' faces: dimples, louvers, bridges, extruded holes, embosses, beads,
+                 * gussets and pockets.
+                 * @default #ff4400
+                 */
+                formColor?: Base.Color | undefined;
+                /**
+                 * The color of the faces through the thickness round the regions' outlines. Left out or empty,
+                 * the region color.
+                 * @default undefined
+                 * @optional true
+                 */
+                wallColor?: Base.Color | undefined;
+                /**
+                 * The color of the material's inside, which bends turn toward when they bend up, through every
+                 * bend; bend ends, walls and forms keep theirs. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                insideColor?: Base.Color | undefined;
+                /**
+                 * The color of the material's outside, the side opposite `insideColor`'s, painted the same way.
+                 * Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                outsideColor?: Base.Color | undefined;
+                /**
+                 * The color of the part's edges.
+                 * @default #5f6773
+                 */
+                edgeColor?: Base.Color | undefined;
+                /**
+                 * The color of the edges where the bends meet their flat regions, on both layers; the edge color
+                 * by default, so give it another to mark them.
+                 * @default #5f6773
+                 */
+                tangentEdgeColor?: Base.Color | undefined;
+            }
+            /**
+             * A sheet metal part, which lines of its bends to draw and, optionally, one bend by name, for
+             * `fabrication.sheetMetal.bendLines`.
+             */
+            class SheetMetalBendLinesDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, kind?: sheetMetalBendLineEnum, bend?: string, lift?: number);
+                /**
+                 * The sheet metal part a previous operation returned.
+                 * @default undefined
+                 */
+                part: Models.OCCT.SheetPart<T>;
+                /**
+                 * Which lines: where the bends meet the flat regions on the inside or the outside layer, or the
+                 * line halfway round each bend on that layer.
+                 * @default insideTangents
+                 */
+                kind?: sheetMetalBendLineEnum | undefined;
+                /**
+                 * The name of one bend, as `fabrication.sheetMetal.bendNames` lists it. Left out or empty, every bend's lines,
+                 * bend after bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                bend?: string | undefined;
+                /**
+                 * How far each line stands off the part, square to the bend's axis and away from the material, at
+                 * most halfway to the axis. Drawings lift lines clear of facets.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                lift?: number | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.cells2d` and `patterns.voronoi.cells2dWithReport`, which split the face
+             * into the seeds' Voronoi cells, as faces or as edges.
+             */
+            class VoronoiCells2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells2dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the cells fill. Its edges may be curved and it may have holes; a face that is
+                 * not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points the cells grow from, one cell a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build one face a cell, or the cells' edges with each edge two cells share made once.
+                 * @default faces
+                 */
+                output?: voronoiCells2dOutputEnum | undefined;
+                /**
+                 * With `edges`, whether to also build the pieces of the face's boundary that close the cells. Faces
+                 * come out the same either way.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or for `edges` lie closer than a millionth of the face's
+                 * diagonal: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A solid and seeds for `patterns.voronoi.cells3d` and `patterns.voronoi.cells3dWithReport`, which split the solid into
+             * the seeds' Voronoi cells, as solids, faces or edges.
+             */
+            class VoronoiCells3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells3dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The solid the cells fill, or a shape holding solids. Solids take any; faces and edges need one
+                 * convex solid of planar faces, such as a box.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build one solid a cell, the cells' faces with each face two cells share made once, or
+                 * the cells' edges with each edge made once.
+                 * @default solids
+                 */
+                output?: voronoiCells3dOutputEnum | undefined;
+                /**
+                 * With `faces` or `edges`, whether to also build those lying on the solid's boundary. Solids come
+                 * out the same either way.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or for `faces` and `edges` lie closer than a
+                 * hundred-thousandth of the solid's box diagonal: refuse them, or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.delaunay2d` and `patterns.voronoi.delaunay2dWithReport`, which join the
+             * seeds whose Voronoi cells meet in the face, by edges or by triangles.
+             */
+            class VoronoiDelaunay2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiDelaunayOutputEnum, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the seeds' cells are cut to: two seeds are joined only where their cells meet
+                 * inside it. A face that is not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points to join, one cell a seed. Seeds off the face's plane are projected onto it along its
+                 * normal, and the edges and triangles join the projections.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Whether to build an edge between every two seeds whose cells share an edge, or a triangle between
+                 * every three whose cells meet at a point.
+                 * @default edges
+                 */
+                output?: voronoiDelaunayOutputEnum | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a millionth of the face's diagonal: refuse them, or merge each
+                 * into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.perforate` and `patterns.voronoi.perforateWithReport`, which make a hole of
+             * each seed's cell, shrunk by a scale or an inset and rounded at its corners.
+             */
+            class VoronoiPerforateDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], factors?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, margin?: number, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face to perforate, holes of its own included. A face that is not planar is refused.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points whose cells become holes, one hole a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for `scale` or `inset`: scales from 0 to 1, closed up to 0.001 and opened at most
+                 * to 0.999, or insets of at least the face's tolerance.
+                 * @default []
+                 */
+                factors?: number[] | undefined;
+                /**
+                 * Whether each hole is its cell scaled about the cell's centroid, or its cell with every edge moved
+                 * inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each cell is scaled by, from 0.001 to 0.999; a hole's area is
+                 * its cell's times the factor squared.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each edge of a cell moves inward, in model units, at least the
+                 * face's tolerance; bars between neighbouring holes are twice as wide.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * The radius each hole's corners are rounded to, in model units; a corner too tight for it takes
+                 * the largest radius that fits. 0 leaves corners sharp.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The least distance a hole keeps from the face's outline and its own holes, in model units. A hole
+                 * that would come closer is left out.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                margin?: number | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.frames3d` and `patterns.voronoi.frames3dWithReport`, which build every
+             * face between the seeds' Voronoi cells once with a window, or with a `wall` each cell as a hollow solid.
+             */
+            class VoronoiFrames3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, wall?: voronoiWallEnum, thickness?: number, wallInset?: number, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for `scale` or `inset`, a face taking its cells' mean: scales from 0 to 1, whole up
+                 * to 0.001, or insets of at least the solid's tolerance.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * Whether each window is its face scaled about the face's centroid, or its face with every edge
+                 * moved inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each face is scaled by for its window, from 0.001 to 0.999.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each edge of a face moves inward for its window, in model units,
+                 * so each frame's border is that wide.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * The radius each window's corners are rounded to, in model units; a tight corner takes the
+                 * largest that fits. 0 leaves corners sharp, as a `wall` needs.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * Whether to frame each face flat, or make each cell a hollow wall, its inside scaled by
+                 * `thickness` or inset by `wallInset` and each window a tunnel through it.
+                 * @default none
+                 */
+                wall?: voronoiWallEnum | undefined;
+                /**
+                 * With `wall` `scale`, the wall's share of its cell: the inside is the cell scaled toward its
+                 * centroid by 1 less the share.
+                 * @default 0.1
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                thickness?: number | undefined;
+                /**
+                 * With `wall` `inset`, how far every face of a cell moves inward for its inside, in model units,
+                 * so each wall is that thick.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                wallInset?: number | undefined;
+                /**
+                 * Whether to also frame the cells' faces on the solid's boundary; with a `wall`, whether those
+                 * faces get windows or stay closed.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A planar face and seeds for `patterns.voronoi.beams2d` and `patterns.voronoi.beams2dWithReport`, which put a beam on
+             * every edge of the seeds' Voronoi cells, with a sphere at each node.
+             */
+            class VoronoiBeams2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The planar face the cells fill. Its edges may be curved and it may have holes; curved pieces of
+                 * its boundary get no beam.
+                 * @default undefined
+                 */
+                face: F;
+                /**
+                 * The points the cells grow from, one cell a seed. Seeds off the face's plane are projected onto
+                 * it along its normal.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * One radius a seed for `radius`, at least a ten-millionth; a beam takes the mean of the cells it
+                 * lies between, so a field can grade the beams.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * The radius of every beam, in model units, at least a ten-millionth.
+                 * @default 0.05
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                radius?: number | undefined;
+                /**
+                 * 0 for round beams, or from 3 to 12 for beams with that many flat sides.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 12
+                 * @step 1
+                 */
+                sides?: number | undefined;
+                /**
+                 * The radius of the sphere at each node, in model units, 0 for none. Left out, each node takes the
+                 * radius of its widest beam.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                nodeRadius?: number | undefined;
+                /**
+                 * Whether to build the beams and spheres as solids, or only the edges the beams follow.
+                 * @default solids
+                 */
+                build?: voronoiBeamBuildEnum | undefined;
+                /**
+                 * Whether to also put beams on the cells' edges that lie on the face's boundary.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the face: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a millionth of the face's diagonal: refuse them, or merge each
+                 * into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.beams3d` and `patterns.voronoi.beams3dWithReport`, which put a beam on
+             * every edge of the seeds' Voronoi cells, with a sphere at each node.
+             */
+            class VoronoiBeams3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * One radius a seed for `radius`, at least a ten-millionth; a beam takes the mean of the cells
+                 * around its edge, so a field can grade the beams.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * The radius of every beam, in model units, at least a ten-millionth.
+                 * @default 0.05
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                radius?: number | undefined;
+                /**
+                 * 0 for round beams, or from 3 to 12 for beams with that many flat sides.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 12
+                 * @step 1
+                 */
+                sides?: number | undefined;
+                /**
+                 * The radius of the sphere at each node, in model units, 0 for none. Left out, each node takes the
+                 * radius of its widest beam.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                nodeRadius?: number | undefined;
+                /**
+                 * Whether to build the beams and spheres as solids, or only the edges the beams follow.
+                 * @default solids
+                 */
+                build?: voronoiBeamBuildEnum | undefined;
+                /**
+                 * Whether to also put beams on the cells' edges that lie on the solid's boundary.
+                 * @default true
+                 */
+                walls?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A solid and seeds for `patterns.voronoi.foam` and `patterns.voronoi.foamWithReport`, which make the solid into
+             * foam: one solid holding a void in each seed's Voronoi cell, sealed or joined through windows.
+             */
+            class VoronoiFoamDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, skin?: number, windows?: voronoiWindowsEnum, windowScale?: number, windowInset?: number, wallWindows?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The one solid the foam fills. In a solid that is not convex of planar faces, only cells wholly
+                 * inside it get a void.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell and its void a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * Per-seed values for the voids' `scale` or `inset`: scales from 0 to 1, solid up to 0.001, or insets
+                 * of at least the solid's tolerance.
+                 * @default []
+                 */
+                sizes?: number[] | undefined;
+                /**
+                 * Whether each void is its cell scaled about the cell's centroid, or its cell with every face moved
+                 * inward by `inset`.
+                 * @default scale
+                 */
+                shrink?: voronoiShrinkEnum | undefined;
+                /**
+                 * With `shrink` `scale`, the factor each cell is scaled by for its void, from 0.001 to 0.999.
+                 * @default 0.8
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                scale?: number | undefined;
+                /**
+                 * With `shrink` `inset`, how far each face of a cell moves inward for its void, in model units, so
+                 * two neighbouring voids are their two insets apart.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                inset?: number | undefined;
+                /**
+                 * How far every void keeps from the solid's outside, in model units. Left out, 0 for scaled voids
+                 * and the inset for inset ones.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                skin?: number | undefined;
+                /**
+                 * Whether the voids stay sealed, or open into each other through a window in each face two voids
+                 * share, scaled by `windowScale` or inset by `windowInset`.
+                 * @default none
+                 */
+                windows?: voronoiWindowsEnum | undefined;
+                /**
+                 * With `windows` `scale`, the factor each shared face is scaled by about its centroid for its
+                 * window.
+                 * @default 0.5
+                 * @minimum 0.001
+                 * @maximum 0.999
+                 * @step 0.05
+                 */
+                windowScale?: number | undefined;
+                /**
+                 * With `windows` `inset`, how far each edge of a shared face moves inward for its window, in model
+                 * units.
+                 * @default 0.1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                windowInset?: number | undefined;
+                /**
+                 * With `windows`, whether the voids also open through the solid's own faces, in a box or a convex
+                 * solid of planar faces.
+                 * @default false
+                 */
+                wallWindows?: boolean | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds that coincide, or with windows seeds closer than a hundred-thousandth of
+                 * the solid's box diagonal: refuse them, or merge each into the first of them.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A convex solid and seeds for `patterns.voronoi.compSolid`, which builds the seeds' Voronoi cells as one compsolid
+             * whose cells share every face they meet along.
+             */
+            class VoronoiCompSolidDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                /**
+                 * The convex solid the cells fill, such as a box; a solid that is not convex of planar faces is
+                 * refused.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * The points the cells grow from, one cell a seed, each inside the solid.
+                 * @default undefined
+                 */
+                seeds: Base.Point3[];
+                /**
+                 * One weight a seed, in squared model units, making power cells: a heavier seed's cell grows, and
+                 * one far outweighed may have none. Left empty, all weigh the same.
+                 * @default []
+                 */
+                weights?: number[] | undefined;
+                /**
+                 * What to do with a seed outside the solid: refuse it, or drop it and report its cell as `dropped`.
+                 * @default refuse
+                 */
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                /**
+                 * What to do with seeds closer than a hundred-thousandth of the solid's box diagonal: refuse them,
+                 * or merge each into the first.
+                 * @default refuse
+                 */
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            /**
+             * A shape and how far and how strongly it reaches, for `patterns.voronoi.affector`, which makes it an affector that
+             * grades seeds, sizes, weights or factors.
+             */
+            class VoronoiAffectorDto<T> {
+                constructor(shape?: T, radius?: number, strength?: number, falloff?: voronoiFalloffEnum, mode?: voronoiAffectorModeEnum);
+                /**
+                 * The shape whose nearness grades the cells: points as vertices, curves, faces, shells or solids.
+                 * @default undefined
+                 */
+                shape: T;
+                /**
+                 * How far the influence reaches from the shape, in model units; from this distance on it is 0.
+                 * @default 1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * The influence at the shape itself, from 0 to 1, which the falloff carries down to 0 at `radius`.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.05
+                 */
+                strength?: number | undefined;
+                /**
+                 * How the influence falls from `strength` at the shape to 0 at `radius`.
+                 * @default linear
+                 */
+                falloff?: voronoiFalloffEnum | undefined;
+                /**
+                 * Whether a solid or closed shell gives full influence inside it, or falls off with the distance to
+                 * its boundary on both sides.
+                 * @default auto
+                 */
+                mode?: voronoiAffectorModeEnum | undefined;
+            }
+            /**
+             * Points and affectors for `patterns.voronoi.field`, which gives the affectors' combined influence at each point,
+             * mapped onto a range.
+             */
+            class VoronoiFieldDto<T> {
+                constructor(points?: Base.Point3[], affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum, from?: number, to?: number);
+                /**
+                 * The points to read the field at, such as the seeds of the cells it should grade.
+                 * @default undefined
+                 */
+                points: Base.Point3[];
+                /**
+                 * The affectors, each made by `patterns.voronoi.affector`. Left empty, the field is `from` at every point.
+                 * @default []
+                 */
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                /**
+                 * How the influences of several affectors combine at a point.
+                 * @default max
+                 */
+                combine?: voronoiCombineEnum | undefined;
+                /**
+                 * The value a point out of every affector's reach gets, an influence of 0.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                from?: number | undefined;
+                /**
+                 * The value a point at full influence gets, an influence of 1; the values between follow linearly.
+                 * @default 1
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                to?: number | undefined;
+            }
+            /**
+             * How to place seeds and grade their spacing, shared by `patterns.voronoi.seeds2d` and
+             * `patterns.voronoi.seeds3d`.
+             */
+            abstract class VoronoiSeedsSharedDto<T> {
+                /**
+                 * How the seeds are placed: uniformly at random, on a jittered grid, or evenly spaced by Poisson
+                 * sampling.
+                 * @default random
+                 */
+                method?: voronoiSeedMethodEnum | undefined;
+                /**
+                 * With `random`, how many seeds to place.
+                 * @default 100
+                 * @minimum 0
+                 * @maximum 1000000
+                 * @step 1
+                 */
+                count?: number | undefined;
+                /**
+                 * With `grid`, the distance between neighbouring grid points, in model units.
+                 * @default 0.1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                spacing?: number | undefined;
+                /**
+                 * With `grid`, how far each seed moves from its grid point at random, as a share of `spacing` from
+                 * 0 to 1.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.05
+                 */
+                jitter?: number | undefined;
+                /**
+                 * With `poisson`, the spacing between seeds where the affectors' field is 0, in model units.
+                 * @default 0.1
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                maxSpacing?: number | undefined;
+                /**
+                 * With `poisson`, the spacing where the field is 1, in model units. Left out, it is `maxSpacing`,
+                 * so the spacing is even.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0.0000001
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                minSpacing?: number | undefined;
+                /**
+                 * How many rounds of Lloyd relaxation move each seed to its cell's centre, evening the cells out;
+                 * at most 100.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 100
+                 * @step 1
+                 */
+                relax?: number | undefined;
+                /**
+                 * The number the random draws start from; the same number gives the same seeds.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum 9007199254740991
+                 * @step 1
+                 */
+                seed?: number | undefined;
+                /**
+                 * With `poisson` and affectors, how many points along the longest side the field is sampled at,
+                 * from 2 to 256; 0 reads it exactly, which is slower.
+                 * @default 32
+                 * @minimum 0
+                 * @maximum 256
+                 * @step 1
+                 */
+                fieldResolution?: number | undefined;
+                /**
+                 * The affectors that grade the `poisson` spacing, each made by `patterns.voronoi.affector`.
+                 * @default []
+                 */
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                /**
+                 * How the influences of several affectors combine at a point.
+                 * @default max
+                 */
+                combine?: voronoiCombineEnum | undefined;
+            }
+            /**
+             * A planar face and how to place seeds in it, for `patterns.voronoi.seeds2d`.
+             */
+            class VoronoiSeeds2dDto<F, T> extends VoronoiSeedsSharedDto<T> {
+                constructor(face?: F, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                /**
+                 * The planar face to place the seeds in. Its edges may be curved and it may have holes.
+                 * @default undefined
+                 */
+                face: F;
+            }
+            /**
+             * A solid and how to place seeds in it, for `patterns.voronoi.seeds3d`.
+             */
+            class VoronoiSeeds3dDto<T> extends VoronoiSeedsSharedDto<T> {
+                constructor(shape?: T, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                /**
+                 * The solid to place the seeds in; one that is not convex of planar faces tests each point.
+                 * @default undefined
+                 */
+                shape: T;
+            }
         }
         /**
      * The PlayCanvas build's re-export of the shared primitive types, so engine-specific code sees Point3,
@@ -23801,12 +27974,13 @@ declare namespace Bit {
          * renderer entities. Passing an existing drawn entity back in updates it in place.
          */
         declare namespace Draw {
-            type DrawOptions = DrawOcctShapeOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions;
+            type DrawOptions = DrawOcctShapeOptions | DrawOcctSheetOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions | DrawOcctDocumentOptions | DrawHatchedSectionOptions;
             /**
              * A kernel shape with the looks to draw it in: a base look for the whole shape and groups of
              * faces that override it, by the face indexes `shapes.face.getFaces` gives, with the colors of
-             * its edges. A part that `occt.design.build` returns is one already; drawn, the shape becomes
-             * one mesh.
+             * its edges. A part that `occt.design.build` returns is one already, and so is a shape with
+             * roles, such as a sheet metal part, drawn in the colors of the options, or a sheet metal part
+             * in its looks given `draw.optionsOcctSheet`; drawn, the shape becomes one mesh.
              */
             interface ShapeWithAppearance {
                 /** The shape to draw, as the Bitbybit OCCT Kernel returns it. */
@@ -23821,9 +27995,12 @@ declare namespace Bit {
             /**
              * Everything a draw call will accept: points, lines, segments and polylines; Verb curves and
              * surfaces; the handles the OCCT, Manifold and JSCAD kernels return; kernel shapes with their
-             * appearance and what `occt.design.build` returns; tags; whatever a layer above these packages
-             * has taught the call to draw; and a list of any one of them. This union is what makes one draw
-             * call able to render anything these packages produce without you having to say which kind it is.
+             * appearance and what `occt.design.build` returns; an assembly document and the annotations
+             * `occt.assembly.query.getDocumentAnnotations` reads from one; a hatched section from
+             * `occt.operations.hatchedSectionByFrame`; tags; whatever a layer above
+             * these packages has taught the call to draw; and a list of any one of them. This union is
+             * what makes one draw call able to render anything these packages produce without you having
+             * to say which kind it is.
              *
              * A design build draws every placement as a hardware instance. Drawn again into the entity it
              * returned, passed as `group`, with the same parts at the same component paths, it only moves
@@ -23842,7 +28019,7 @@ declare namespace Bit {
              * `number[]`, and drawing one is ordinary. Dropping these arms would narrow the union at the cost
              * of making the library's own output undrawable without a cast.
              */
-            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
+            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.TDocStdDocumentPointer | Models.OCCT.DocumentAnnotations | Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | (Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance)[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
             /**
              * Metadata stored on drawn entities to track their type and options for updates
              */
@@ -24325,6 +28502,331 @@ declare namespace Bit {
                  * @optional true
                  */
                 analysisMax?: number | undefined;
+            }
+            /**
+             * Feeds `draw.optionsOcctSheet`: sheet metal parts, alone or in a list, drawn in their looks, a
+             * color per kind of face, edges and bend lines. Other shape options take the scene's defaults; a
+             * list's other shapes take the region color.
+             */
+            class DrawOcctSheetOptions {
+                constructor(regionColour?: Base.Color, bendColour?: Base.Color, formedColour?: Base.Color, formColour?: Base.Color, wallColour?: Base.Color, insideColour?: Base.Color, outsideColour?: Base.Color, edgeColour?: Base.Color, edgeWidth?: number, tangentEdgeColour?: Base.Color, drawBendLines?: boolean, bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum, bendLineColour?: Base.Color, bendLineWidth?: number);
+                /**
+                 * The color of the flat regions' faces, and of every face no other color here names.
+                 * @default #ffffff
+                 */
+                regionColour?: Base.Color | undefined;
+                /**
+                 * The color of the bends' faces, their ends through the thickness included.
+                 * @default #9fb8d6
+                 */
+                bendColour?: Base.Color | undefined;
+                /**
+                 * The color of the faces of formed regions, the smooth regions a formed loft makes.
+                 * @default #c6d2e0
+                 */
+                formedColour?: Base.Color | undefined;
+                /**
+                 * The color of the forms' faces: dimples, louvers, bridges, extruded holes, embosses, beads,
+                 * gussets and pockets.
+                 * @default #ff4400
+                 */
+                formColour?: Base.Color | undefined;
+                /**
+                 * The color of the faces through the thickness round the regions' outlines. Left out or empty,
+                 * the region color.
+                 * @default undefined
+                 * @optional true
+                 */
+                wallColour?: Base.Color | undefined;
+                /**
+                 * The color of the material's inside, which bends turn toward when they bend up, through
+                 * every bend; bend ends, walls and forms keep theirs. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                insideColour?: Base.Color | undefined;
+                /**
+                 * The color of the material's outside, the side opposite `insideColour`'s, painted the same
+                 * way. Left out or empty, none.
+                 * @default undefined
+                 * @optional true
+                 */
+                outsideColour?: Base.Color | undefined;
+                /**
+                 * The color of the part's edges.
+                 * @default #5f6773
+                 */
+                edgeColour?: Base.Color | undefined;
+                /**
+                 * The width of the part's edge lines, read as a shape's `edgeWidth`; half a shape's by default,
+                 * as a sheet has many short edges through its thickness.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                edgeWidth?: number | undefined;
+                /**
+                 * The color of the edges where the bends meet their flat regions, on both layers; the edge color
+                 * by default, so give it another to mark them.
+                 * @default #5f6773
+                 */
+                tangentEdgeColour?: Base.Color | undefined;
+                /**
+                 * When true, the bends' lines are drawn over the part, as `occt.fabrication.sheetMetal.bendLines` gives
+                 * them.
+                 * @default false
+                 */
+                drawBendLines?: boolean | undefined;
+                /**
+                 * Which lines of each bend are drawn: where it meets its regions on the inside or the outside
+                 * layer, or halfway round it.
+                 * @default insideTangents
+                 */
+                bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum | undefined;
+                /**
+                 * The color of the bend lines, the wire accent, as faces and wires are white in light looks.
+                 * @default #ff6a00
+                 */
+                bendLineColour?: Base.Color | undefined;
+                /**
+                 * The width of the bend lines, read as a shape's `edgeWidth`.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendLineWidth?: number | undefined;
+            }
+            /**
+             * Built by `draw.optionsMeshing` for the `meshing` of `DrawOcctDocumentOptions`: how closely the
+             * triangles of an assembly document follow its curved faces. Left out, these defaults apply.
+             * @beta
+             */
+            class DrawMeshingOptions {
+                constructor(precision?: number, angularDeflection?: number, relativeDeflection?: boolean, forceFaceDeflection?: boolean, allowQualityDecrease?: boolean);
+                /**
+                 * The largest distance, in model units, the triangles and edge lines may stray from the curved
+                 * faces; smaller is finer and heavier.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.01
+                 * @beta
+                 */
+                precision?: number | undefined;
+                /**
+                 * The largest angle, in radians, a curved face may turn between neighboring triangles; smaller
+                 * follows curvature more closely with more triangles.
+                 * @default 0.5
+                 * @minimum 0.001
+                 * @maximum 3.14159
+                 * @step 0.05
+                 * @beta
+                 */
+                angularDeflection?: number | undefined;
+                /**
+                 * When true, `precision` is a fraction of each edge's and face's size instead of model units, so
+                 * small and large parts get triangles in proportion to their size.
+                 * @default false
+                 * @beta
+                 */
+                relativeDeflection?: boolean | undefined;
+                /**
+                 * When true, every face is meshed at exactly `precision`; when false, a face's precision is
+                 * raised to the average of its edges' and to twice its tolerance.
+                 * @default false
+                 * @beta
+                 */
+                forceFaceDeflection?: boolean | undefined;
+                /**
+                 * When true, a part already meshed more finely may be meshed again at the coarser `precision`.
+                 * @default true
+                 * @beta
+                 */
+                allowQualityDecrease?: boolean | undefined;
+            }
+            /**
+             * Built by `draw.optionsEdges` for the `edges` of `DrawOcctDocumentOptions` and
+             * `DrawHatchedSectionOptions`: the color, width and opacity of the edge lines. Left out, these
+             * defaults apply.
+             * @beta
+             */
+            class DrawEdgesOptions {
+                constructor(edgeColour?: Base.Color, edgeWidth?: number, edgeOpacity?: number);
+                /**
+                 * The color of the edge lines, as a hex string.
+                 * @default #000000
+                 * @beta
+                 */
+                edgeColour?: Base.Color | undefined;
+                /**
+                 * Not honored by this renderer, which draws the edge lines one pixel wide.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 * @beta
+                 */
+                edgeWidth?: number | undefined;
+                /**
+                 * How opaque the edge lines are; this renderer draws them opaque whatever the value.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.1
+                 * @beta
+                 */
+                edgeOpacity?: number | undefined;
+            }
+            /**
+             * Built by `draw.optionsAnnotations` for the `annotations` of `DrawOcctDocumentOptions`: which
+             * saved view's dimensions, tolerances and datums are drawn, and in what color and width. Left
+             * out, these defaults apply.
+             * @beta
+             */
+            class DrawAnnotationsOptions {
+                constructor(annotationsView?: string, annotationColour?: Base.Color, annotationWidth?: number, annotationsFilled?: boolean);
+                /**
+                 * The name of a view the file saved, such as `FRONT`, whose annotations alone are drawn; left
+                 * out, all are. A name no saved view bears is refused.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                annotationsView?: string | undefined;
+                /**
+                 * The color of the annotations' lines and letters, as a hex string.
+                 * @default #0047ab
+                 * @beta
+                 */
+                annotationColour?: Base.Color | undefined;
+                /**
+                 * Not honored by this renderer, which draws the annotations' lines one pixel wide, as it draws
+                 * edges.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 * @beta
+                 */
+                annotationWidth?: number | undefined;
+                /**
+                 * When true, the annotations' letters are filled, as a PMI viewer shows them; when false only
+                 * their outlines are drawn, the lighter choice for a document with many annotations.
+                 * @default true
+                 * @beta
+                 */
+                annotationsFilled?: boolean | undefined;
+            }
+            /**
+             * Built by `draw.optionsOcctDocument` for an assembly document and for the annotations
+             * `occt.assembly.query.getDocumentAnnotations` reads: how the document turns, how it is meshed,
+             * and whether its edges and annotations are drawn. Its faces, front and back, always show the
+             * document's colors.
+             * @beta
+             */
+            class DrawOcctDocumentOptions {
+                constructor(upAxis?: Base.upAxisConversionEnum, meshing?: DrawMeshingOptions, drawEdges?: boolean, edges?: DrawEdgesOptions, drawAnnotations?: boolean, annotations?: DrawAnnotationsOptions);
+                /**
+                 * How the document and its annotations turn: `zUpToYUp` from the file's Z-up into Y-up, as
+                 * `occt.io.loadSTEPorIGES` turns a shape, `yUpToZUp` into Z-up, and `keep` leaves its own axes.
+                 * @default zUpToYUp
+                 * @beta
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * How finely the document is meshed, as `draw.optionsMeshing` builds it; left out, its defaults.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                meshing?: DrawMeshingOptions | undefined;
+                /**
+                 * When false, the edges of the parts are not drawn.
+                 * @default true
+                 * @beta
+                 */
+                drawEdges?: boolean | undefined;
+                /**
+                 * The color, width and opacity of the edges, as `draw.optionsEdges` builds them; left out, its
+                 * defaults.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                edges?: DrawEdgesOptions | undefined;
+                /**
+                 * When true, the document's dimensions, tolerances and datums are drawn with it, as a STEP
+                 * AP242 file shows them.
+                 * @default false
+                 * @beta
+                 */
+                drawAnnotations?: boolean | undefined;
+                /**
+                 * Which annotations are drawn and how, as `draw.optionsAnnotations` builds them; left out, its
+                 * defaults.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                annotations?: DrawAnnotationsOptions | undefined;
+            }
+            /**
+             * Built by `draw.optionsHatchedSection` for what `occt.operations.hatchedSectionByFrame` returns:
+             * the cut faces in `faceColour`, their outlines as `edges` sets them, and the hatch lines in their
+             * own color and width, curves followed within `precision`.
+             * @beta
+             */
+            class DrawHatchedSectionOptions {
+                constructor(precision?: number, faceColour?: Base.Color, drawEdges?: boolean, edges?: DrawEdgesOptions, hatchColour?: Base.Color, hatchWidth?: number);
+                /**
+                 * The largest distance, in model units, the outlines of the cut faces may stray from their
+                 * curves; smaller is finer and heavier.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.01
+                 * @beta
+                 */
+                precision?: number | undefined;
+                /**
+                 * The color of the cut faces, as a hex string.
+                 * @default #ffffff
+                 * @beta
+                 */
+                faceColour?: Base.Color | undefined;
+                /**
+                 * When false, the outlines of the cut faces are not drawn.
+                 * @default true
+                 * @beta
+                 */
+                drawEdges?: boolean | undefined;
+                /**
+                 * The color, width and opacity of the outlines, as `draw.optionsEdges` builds them; left out,
+                 * its defaults.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                edges?: DrawEdgesOptions | undefined;
+                /**
+                 * The color of the hatch lines, and of the regions a solid hatch fills, as a hex string.
+                 * @default #000000
+                 * @beta
+                 */
+                hatchColour?: Base.Color | undefined;
+                /**
+                 * Not honored by this renderer, which draws the hatch lines one pixel wide, as it draws edges.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 * @beta
+                 */
+                hatchWidth?: number | undefined;
             }
             /**
              * Built by `draw.optionsSimple` for points, lines, polylines, JSCAD paths and meshes, and Verb
@@ -24877,7 +29379,10 @@ declare namespace Bit {
                 manifold = "manifold",
                 recipeMeshes = "recipeMeshes",
                 tag = "tag",
-                tags = "tags"
+                tags = "tags",
+                occtDocument = "occtDocument",
+                occtAnnotations = "occtAnnotations",
+                occtHatchedSection = "occtHatchedSection"
             }
         }
         /**
@@ -25920,9 +30425,10 @@ declare namespace Bit {
             }
         }
         /**
-         * Parameters for `engineering`: the teeth of gears, and the sizes of fasteners, threads, ball
-         * bearings, keys, retaining rings, splines, knurls and compression springs by the standard that
-         * sets them. Each standard's sizes come in the `unit` asked for; gears and springs in model units.
+         * Parameters for `engineering`: the teeth of gears, the sizes of fasteners, threads, ball bearings,
+         * keys, retaining rings, splines, knurls and compression springs by the standard that sets them, and
+         * the bends of formed sheet. Each standard's sizes come in the `unit` asked for; gears, springs and
+         * bends in model units.
          */
         declare namespace Engineering {
             /**
@@ -26129,6 +30635,62 @@ declare namespace Bit {
                 b6208 = "6208",
                 b6209 = "6209",
                 b6210 = "6210"
+            }
+            /**
+             * Which way a bend in formed sheet turns: `up`, toward the side the sheet's inside face looks at,
+             * which makes that face the bend's concave side, or `down`, the other way.
+             */
+            enum bendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            /**
+             * What a flange's lengths are measured to along each straight run: `outerSharp`, the point where the
+             * outer faces would meet without the bend, `innerSharp`, the same for the inner faces, or `tangent`,
+             * where the bend ends.
+             */
+            enum flangeLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            /**
+             * Where a flange's first bend sits against the edge it is bent from: `materialInside` keeps the
+             * flange's outer face flush with the edge, `materialOutside` puts its inner face there, and
+             * `bendOutside` starts the bend at the edge.
+             */
+            enum flangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            /**
+             * The shape of a hem: `closed` and `open` fold the edge back a half turn and run back over the
+             * sheet, flat on it or with a gap; `teardrop` folds past a half turn and runs back toward the sheet;
+             * `rolled` is the fold alone; `double` rolls the edge over twice, hiding it.
+             */
+            enum hemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            /**
+             * Where a hem lies against the edge it is folded from: `inside` the sheet's outline, its outer face
+             * flush with the edge, or `outside` it, starting at the edge.
+             */
+            enum hemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            /**
+             * Where the flat material a fold takes lies against its line: `centerline` centers it on the line,
+             * `bendOutside` starts it at the line, on the side that moves.
+             */
+            enum foldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
             }
             /**
              * The teeth of an involute spur gear, shared by `engineering.mechanical.gears.spurGearSizes` and
@@ -26975,6 +31537,52 @@ declare namespace Bit {
                 length?: number | undefined;
             }
             /**
+             * An ISO 4162 hexagon flange bolt's thread size and length and a unit, for
+             * `engineering.mechanical.fasteners.iso.flangeBoltSizes`.
+             */
+            class IsoFlangeBoltSizesDto {
+                constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The length of the bolt from under its flange to its tip, in `unit`, which sets how much of it
+                 * ISO 4162 threads.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The thread size, from M5 to M16.
+                 * @default m8
+                 */
+                size?: isoThreadSizeEnum | undefined;
+                /**
+                 * The unit every length the method takes or gives is in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            /**
+             * An ISO 4161 hexagon nut with flange's thread size and a unit, for
+             * `engineering.mechanical.fasteners.iso.flangeNutSizes`.
+             */
+            class IsoFlangeNutSizesDto {
+                constructor(size?: isoThreadSizeEnum, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The thread size, from M5 to M20.
+                 * @default m8
+                 */
+                size?: isoThreadSizeEnum | undefined;
+                /**
+                 * The unit every length the method takes or gives is in; the size names a metric thread
+                 * whatever it is.
+                 * @default millimetre
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            /**
              * An ISO set screw's thread size, point and length and a unit, for
              * `engineering.mechanical.fasteners.iso.setScrewSizes`.
              */
@@ -27065,6 +31673,23 @@ declare namespace Bit {
                 /**
                  * The length of the screw from under its head to its tip, in `unit`, which sets how much of
                  * it ASME B18.2.1 threads.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.125
+                 */
+                length?: number | undefined;
+            }
+            /**
+             * An ASME B18.2.1 hex flange screw's thread size and length and a unit, for
+             * `engineering.mechanical.fasteners.ansi.flangeBoltSizes`.
+             */
+            class AnsiFlangeBoltSizesDto extends AnsiSizeSharedDto {
+                constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                /**
+                 * The length of the screw from under its flange to its tip, in `unit`, which sets how much of it
+                 * is threaded.
                  * @default 1
                  * @minimum 0
                  * @exclusiveMinimum true
@@ -27455,6 +32080,553 @@ declare namespace Bit {
                  * @step 0.1
                  */
                 length?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet for `engineering.sheetMetal.bends.bendSizes`: the sheet's thickness, the
+             * bend's inner radius and angle, and where its neutral layer lies.
+             */
+            class BendSizesDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees: 90 is square, 180 folds the sheet back on itself.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Where the neutral layer, which keeps its length in a bend, lies: a share of the thickness from
+                 * the concave face, 0.5 midway. DIN 6935's k is twice this share.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet and the bend allowance a shop gives for it, for
+             * `engineering.sheetMetal.bends.kFactorOfAllowance`.
+             */
+            class KFactorOfAllowanceDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, allowance?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of flat material the bend takes, in model units, as a bend table gives it.
+                 * @default 2.356
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                allowance?: number | undefined;
+            }
+            /**
+             * One bend of formed sheet and the bend deduction a shop gives for it, for
+             * `engineering.sheetMetal.bends.kFactorOfDeduction`.
+             */
+            class KFactorOfDeductionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, deduction?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees; below 180, where the outer faces still meet.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * How much shorter the flat is than the two legs measured to the outer virtual sharp, in model
+                 * units, as a bend table gives it.
+                 * @default 1.644
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                deduction?: number | undefined;
+            }
+            /**
+             * A jog for `engineering.sheetMetal.bends.jogRise`: two equal bends that turn back to the first
+             * direction, and the sheet they are made in.
+             */
+            class JogRiseDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of each bend's concave face, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far each of the two bends turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @step 1
+                 */
+                angle?: number | undefined;
+            }
+            /**
+             * One more bend and straight run after a flange's first, for `engineering.sheetMetal.bends.flangeSection`:
+             * Z shapes, clips, returns and stepped flanges are a flange with a profile.
+             */
+            class FlangeSectionSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                /**
+                 * The bend's angle in degrees from flat: positive turns the same way as the flange's first bend,
+                 * negative the other way.
+                 * @default 90
+                 * @minimum -180
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * The length of the straight run after the bend, in model units, measured as the flange's
+                 * `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The bend's inner radius in model units. Left out or 0, the flange's own `innerRadius`.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                bendRadius?: number | undefined;
+            }
+            /**
+             * A flange bent off an edge of formed sheet, for `engineering.sheetMetal.bends.flangeSection`: its
+             * first bend and length, what the length is measured to, where the bend sits against the edge, and
+             * any further bends.
+             */
+            class FlangeSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, direction?: bendDirectionEnum, length?: number, lengthReference?: flangeLengthReferenceEnum, position?: flangePositionEnum, profile?: FlangeSectionSegmentDto[], bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the first bend's concave face, and of every later bend that gives none, in
+                 * model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the first bend turns from flat, in degrees, short of 180; a sheet folded right back is a hem.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Which way the first bend turns: `up`, toward the side the sheet's inside face looks at, or
+                 * `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * The length of the straight run after the first bend, in model units, measured as
+                 * `lengthReference` says.
+                 * @default 10
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * What every run's length is measured to, at the bends at both its ends.
+                 * @default outerSharp
+                 */
+                lengthReference?: flangeLengthReferenceEnum | undefined;
+                /**
+                 * Where the first bend sits against the edge, which decides how far the sheet is cut back.
+                 * @default materialInside
+                 */
+                position?: flangePositionEnum | undefined;
+                /**
+                 * Further bends and runs after the first run, in order. Left out, the flange has one bend.
+                 * @default undefined
+                 * @optional true
+                 */
+                profile?: FlangeSectionSegmentDto[] | undefined;
+                /**
+                 * How many straight pieces each bend's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A hem folded off an edge of formed sheet, for `engineering.sheetMetal.bends.hemSection`: its
+             * style, which way it folds, where it lies against the edge, and the sizes its style takes.
+             */
+            class HemSectionDto {
+                constructor(thickness?: number, style?: hemStyleEnum, direction?: bendDirectionEnum, position?: hemPositionEnum, length?: number, gap?: number, radius?: number, angle?: number, bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The shape of the hem.
+                 * @default closed
+                 */
+                style?: hemStyleEnum | undefined;
+                /**
+                 * Which way the hem folds: `up`, toward the side the sheet's inside face looks at, or `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * Where the hem lies against the edge: `inside` keeps its outer face flush with the edge,
+                 * `outside` starts its fold there.
+                 * @default inside
+                 */
+                position?: hemPositionEnum | undefined;
+                /**
+                 * From the hem's outer face back over the sheet, in model units. Left out or 0: five thicknesses
+                 * or the folds' reach if longer, or the longest teardrop run.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * The space between an `open` or `double` hem's layers, in model units. An open hem needs one; a
+                 * double hem keeps at least a tenth of the thickness.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                gap?: number | undefined;
+                /**
+                 * The radius of a `teardrop` or `rolled` hem's fold, in model units; the other styles size their
+                 * folds from `gap`.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                radius?: number | undefined;
+                /**
+                 * How far a `teardrop` or `rolled` hem's fold turns, in degrees; a teardrop's turns past 180.
+                 * The other styles fold back 180.
+                 * @default 225
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 360
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * How many straight pieces each fold's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A fold along a line across formed sheet, for `engineering.sheetMetal.bends.foldSection`: its bend,
+             * where the material the bend takes lies against the line, and for a jog the height between the
+             * two sides.
+             */
+            class FoldSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number, direction?: bendDirectionEnum, position?: foldPositionEnum, offset?: number, bendSegments?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                angle?: number | undefined;
+                /**
+                 * Where the neutral layer lies, a share of the thickness from the concave face; it decides how
+                 * much flat material the bend takes.
+                 * @default 0.5
+                 * @minimum 0
+                 * @maximum 1
+                 * @step 0.01
+                 */
+                kFactor?: number | undefined;
+                /**
+                 * Which way the side that moves turns: `up`, toward the side the sheet's inside face looks at, or
+                 * `down`.
+                 * @default up
+                 */
+                direction?: bendDirectionEnum | undefined;
+                /**
+                 * Where the flat material the fold takes lies against its line.
+                 * @default centerline
+                 */
+                position?: foldPositionEnum | undefined;
+                /**
+                 * For a jog, the height between the two sides' inside faces, in model units: a second bend turns
+                 * back so they run parallel. 0 folds once.
+                 * @default 0
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                offset?: number | undefined;
+                /**
+                 * How many straight pieces each bend's arcs are drawn with.
+                 * @default 8
+                 * @minimum 1
+                 * @maximum 360
+                 * @step 1
+                 */
+                bendSegments?: number | undefined;
+            }
+            /**
+             * A bend's inner radius and the sheet's thickness, for `engineering.sheetMetal.bends.din.kFactor`,
+             * which gives the K-factor DIN 6935's formula sets for them.
+             */
+            class DinKFactorDto {
+                constructor(thickness?: number, innerRadius?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; it has to be more than about a twentieth
+                 * of the thickness.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+            }
+            /**
+             * One bend as a DIN 6935 drawing gives it, with the compensation value a shop's table gives for it,
+             * for `engineering.sheetMetal.bends.din.kFactorOfCompensation`.
+             */
+            class DinKFactorOfCompensationDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, compensation?: number);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * The angle between the bend's two legs, in degrees, as a DIN 6935 drawing gives it: 90 is square,
+                 * and the bend turns 180 minus it from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                openingAngle?: number | undefined;
+                /**
+                 * The value DIN 6935 adds to the two legs' lengths to give the flat length, in model units;
+                 * usually negative, though it can be positive at an acute opening.
+                 * @default -1.919
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 * @step 0.01
+                 */
+                compensation?: number | undefined;
+            }
+            /**
+             * One leg of a bend as a DIN 6935 drawing gives it, and what the flange length that comes back is
+             * measured to, for `engineering.sheetMetal.bends.din.flangeLength`.
+             */
+            class DinFlangeLengthDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, length?: number, lengthReference?: flangeLengthReferenceEnum);
+                /**
+                 * The sheet's thickness, in model units.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                thickness?: number | undefined;
+                /**
+                 * The radius of the bend's concave face, in model units; 0 is a sharp bend.
+                 * @default 1
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 0.1
+                 */
+                innerRadius?: number | undefined;
+                /**
+                 * The angle between the bend's two legs, in degrees, as a DIN 6935 drawing gives it: 90 is square,
+                 * and the bend turns 180 minus it from flat.
+                 * @default 90
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum 180
+                 * @exclusiveMaximum true
+                 * @step 1
+                 */
+                openingAngle?: number | undefined;
+                /**
+                 * The leg's length as drawn, in model units: to the outer virtual sharp at an opening of 90
+                 * degrees or more, and to the outside of the bend below.
+                 * @default 20
+                 * @minimum 0
+                 * @maximum Infinity
+                 * @step 1
+                 */
+                length?: number | undefined;
+                /**
+                 * What the flange length that comes back is measured to: the outer virtual sharp, the inner one or
+                 * the tangent line, as a flange's `lengthReference` says.
+                 * @default outerSharp
+                 */
+                lengthReference?: flangeLengthReferenceEnum | undefined;
             }
         }
         /**
@@ -27978,164 +33150,709 @@ declare namespace Bit {
          */
         declare namespace IO {
             /**
-             * Line segment defined by start and end points
+             * How the lines of a drawing part are drawn: whole, or broken into dashes, the dashes scaled to
+             * the drawing's size. DXF writes the matching line type, SVG a dash pattern.
              */
-            class DxfLineSegmentDto {
-                constructor(start?: Base.Point2, end?: Base.Point2);
-                /**
-                 * Start point of the line
-                 * @default undefined
-                 */
-                start: Base.Point2;
-                /**
-                 * End point of the line
-                 * @default undefined
-                 */
-                end: Base.Point2;
+            enum lineTypeEnum {
+                continuous = "continuous",
+                dashed = "dashed",
+                hidden = "hidden",
+                center = "center",
+                dotted = "dotted"
             }
             /**
-             * Arc segment defined by center, radius, and start/end angles in degrees
+             * What a hatch fills its region with: `solid` ink, or lines `spacing` apart - `ansi31` one run
+             * of lines, `ansi32` lines in pairs a third of the spacing apart, `ansi37` two runs crossing at
+             * right angles.
+             *
+             * The second line of each `ansi32` pair is drawn whole, where the ANSI32 of CAD programs dashes
+             * it; a DXF file names the pattern ANSI32 at its standard scale.
+             * @beta
              */
-            class DxfArcSegmentDto {
-                constructor(center?: Base.Point2, radius?: number, startAngle?: number, endAngle?: number);
+            enum hatchPatternEnum {
+                solid = "solid",
+                ansi31 = "ansi31",
+                ansi32 = "ansi32",
+                ansi37 = "ansi37"
+            }
+            /**
+             * What a dimension measures: a `linear` distance between two points, the `diameter` or the
+             * `radius` of a circle, or the `angle` between two arms that meet at a point.
+             * @beta
+             */
+            enum dimensionKindEnum {
+                linear = "linear",
+                diameter = "diameter",
+                radius = "radius",
+                angular = "angular"
+            }
+            /**
+             * A straight line in a drawing path, from `start` to `end`. Points may carry a Z coordinate; one
+             * without it lies at Z 0.
+             */
+            class DrawingLineSegmentDto {
+                constructor(start?: Base.Point2 | Base.Point3, end?: Base.Point2 | Base.Point3);
                 /**
-                 * Center point of the arc
+                 * Where the line starts.
                  * @default undefined
                  */
-                center: Base.Point2;
+                start: Base.Point2 | Base.Point3;
+                /**
+                 * Where the line ends.
+                 * @default undefined
+                 */
+                end: Base.Point2 | Base.Point3;
+            }
+            /**
+             * A circular arc in a drawing path, running counterclockwise from `startAngle` to `endAngle`
+             * about its `center`, in the XY plane unless a `normal` tilts it.
+             */
+            class DrawingArcSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, radius?: number, startAngle?: number, endAngle?: number, normal?: Base.Vector3);
+                /**
+                 * The center of the arc's circle.
+                 * @default undefined
+                 */
+                center: Base.Point2 | Base.Point3;
                 /**
                  * Distance from the center to the arc, in drawing units.
                  * @default undefined
+                 * @minimum 0
+                 * @exclusiveMinimum true
                  */
                 radius: number;
                 /**
-                 * Start angle in degrees
+                 * Where the arc starts, in degrees counterclockwise from the X axis (the X axis CAD programs
+                 * derive from the `normal` when one is given).
                  * @default undefined
                  */
                 startAngle: number;
                 /**
-                 * End angle in degrees (counter-clockwise from start angle)
+                 * Where the arc ends, in degrees; the arc runs counterclockwise from the start, through 0
+                 * when the end is below the start.
                  * @default undefined
                  */
                 endAngle: number;
+                /**
+                 * The direction the arc's plane faces, counterclockwise seen from its tip. Leave it out for an
+                 * arc in the XY plane facing +Z.
+                 * @default undefined
+                 * @optional true
+                 */
+                normal?: Base.Vector3 | undefined;
             }
             /**
-             * A full circle in a DXF path, given by its center and radius.
+             * A full circle in a drawing path, given by its center and radius, in the XY plane unless a
+             * `normal` tilts it.
              */
-            class DxfCircleSegmentDto {
-                constructor(center?: Base.Point2, radius?: number);
+            class DrawingCircleSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, radius?: number, normal?: Base.Vector3);
                 /**
-                 * Center point of the circle
+                 * Where the circle's center lies; without a Z it lies at Z 0.
                  * @default undefined
                  */
-                center: Base.Point2;
+                center: Base.Point2 | Base.Point3;
                 /**
                  * Distance from the center to the circle, in drawing units.
                  * @default undefined
+                 * @minimum 0
+                 * @exclusiveMinimum true
                  */
                 radius: number;
+                /**
+                 * The direction the circle's plane faces. Leave it out for a circle in the XY plane.
+                 * @default undefined
+                 * @optional true
+                 */
+                normal?: Base.Vector3 | undefined;
             }
             /**
-             * Polyline segment defined by multiple points
-             * Can include bulge values to create arc segments between vertices
+             * Connected straight segments through `points`, each of which a bulge can bend into an arc. A
+             * polyline whose points do not all share one Z is written as a 3D polyline, which takes no bulges.
              */
-            class DxfPolylineSegmentDto {
-                constructor(points?: Base.Point2[], closed?: boolean, bulges?: number[]);
+            class DrawingPolylineSegmentDto {
+                constructor(points?: (Base.Point2 | Base.Point3)[], closed?: boolean, bulges?: number[]);
                 /**
-                 * Points defining the polyline vertices
+                 * The vertices, in order. A last point equal to the first closes the polyline as `closed`
+                 * does.
                  * @default undefined
                  */
-                points: Base.Point2[];
+                points: (Base.Point2 | Base.Point3)[];
                 /**
-                 * Whether the polyline is closed
+                 * Whether a segment joins the last vertex back to the first.
                  * @default false
                  */
                 closed?: boolean | undefined;
                 /**
-                 * One bulge per vertex to bend the segment after it into an arc: 0 keeps it straight,
-                 * positive bends counter-clockwise, negative clockwise. Leave it out for straight segments
-                 * only.
+                 * One per vertex, bending the segment after it into an arc: the tangent of a quarter of its
+                 * turn, 0 for straight, positive counterclockwise. Left out, every segment is straight.
                  * @default undefined
                  * @optional true
                  */
                 bulges?: number[] | undefined;
             }
             /**
-             * Spline/B-spline segment defined by control points and degree
+             * A B-spline or NURBS curve in a drawing path, given by its control points, degree and
+             * optionally its knots and weights. Without knots the curve starts and ends at its end points.
              */
-            class DxfSplineSegmentDto {
-                constructor(controlPoints?: Base.Point2[], degree?: number, closed?: boolean);
+            class DrawingSplineSegmentDto {
+                constructor(controlPoints?: (Base.Point2 | Base.Point3)[], degree?: number, closed?: boolean, knots?: number[], weights?: number[]);
                 /**
-                 * Control points defining the spline
+                 * The control points the curve is pulled towards; there must be more of them than the
+                 * degree.
                  * @default undefined
                  */
-                controlPoints: Base.Point2[];
+                controlPoints: (Base.Point2 | Base.Point3)[];
                 /**
-                 * Degree of the spline (typically 2 or 3)
+                 * The degree of the curve: 1 draws the control polygon, 2 and 3 smooth curves.
                  * @default 3
+                 * @minimum 1
+                 * @maximum Infinity
+                 * @step 1
                  */
                 degree?: number | undefined;
                 /**
-                 * Whether the spline is closed
+                 * Without `knots`, whether the curve wraps around its control points into a smooth closed
+                 * loop. With `knots`, the knots decide, and this is ignored.
                  * @default false
                  */
                 closed?: boolean | undefined;
+                /**
+                 * The full knot vector: never decreasing, one more value than the control points and the
+                 * degree together. Left out, the curve starts and ends at its end points.
+                 * @default undefined
+                 * @optional true
+                 */
+                knots?: number[] | undefined;
+                /**
+                 * One positive weight per control point, which makes the curve rational (a NURBS curve). Leave
+                 * it out for a weight of 1 everywhere.
+                 * @default undefined
+                 * @optional true
+                 */
+                weights?: number[] | undefined;
             }
             /**
-             * A path can contain multiple segments of different types (lines, arcs, polylines, circles, splines)
-             * Similar to OCCT wires that can combine different edge types
+             * An ellipse or an arc of one in a drawing path: its center, the vector to the end of its major
+             * axis and the minor to major ratio, in the XY plane unless `normal` tilts it.
              */
-            class DxfPathDto {
-                constructor(segments?: (DxfLineSegmentDto | DxfArcSegmentDto | DxfCircleSegmentDto | DxfPolylineSegmentDto | DxfSplineSegmentDto)[]);
+            class DrawingEllipseSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, majorAxis?: Base.Vector2 | Base.Vector3, ratio?: number, startParameter?: number, endParameter?: number, normal?: Base.Vector3);
                 /**
-                 * Array of segments that make up this path
-                 * Can include lines, arcs, circles, polylines, and splines
+                 * Where the ellipse's center lies; without a Z it lies at Z 0.
                  * @default undefined
                  */
-                segments: (DxfLineSegmentDto | DxfArcSegmentDto | DxfCircleSegmentDto | DxfPolylineSegmentDto | DxfSplineSegmentDto)[];
+                center: Base.Point2 | Base.Point3;
+                /**
+                 * The vector from the center to one end of the major axis; its length is the major radius,
+                 * in drawing units.
+                 * @default undefined
+                 */
+                majorAxis: Base.Vector2 | Base.Vector3;
+                /**
+                 * The minor radius divided by the major radius.
+                 * @default undefined
+                 * @minimum 0
+                 * @maximum 1
+                 * @exclusiveMinimum true
+                 */
+                ratio: number;
+                /**
+                 * Where the arc starts, as the ellipse's parameter t in radians (the point center +
+                 * cos(t) `majorAxis` + sin(t) minor axis), the angle only when `ratio` is 1.
+                 * @default 0
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 */
+                startParameter?: number | undefined;
+                /**
+                 * Where the arc ends, as the same parameter in radians; the arc runs counterclockwise from the
+                 * start, through 0 when the end is below the start.
+                 * @default 6.283185307179586
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 */
+                endParameter?: number | undefined;
+                /**
+                 * The direction the ellipse's plane faces, perpendicular to `majorAxis`. Leave it out for an
+                 * ellipse in the XY plane facing +Z.
+                 * @default undefined
+                 * @optional true
+                 */
+                normal?: Base.Vector3 | undefined;
             }
             /**
-             * A part containing multiple paths on the same layer with the same color
+             * A path of a drawing: segments of any kind (lines, arcs, circles, polylines, splines and
+             * ellipses), in the order they are drawn, like the edges of a wire.
              */
-            class DxfPathsPartDto {
-                constructor(layer?: string, color?: Base.Color, paths?: DxfPathDto[]);
+            class DrawingPathDto {
+                constructor(segments?: (DrawingLineSegmentDto | DrawingArcSegmentDto | DrawingCircleSegmentDto | DrawingPolylineSegmentDto | DrawingSplineSegmentDto | DrawingEllipseSegmentDto)[]);
                 /**
-                 * Layer name for all paths in this part
+                 * The segments of the path, in order; where one ends at the next one's start, SVG draws them
+                 * as one stroke.
+                 * @default undefined
+                 */
+                segments: (DrawingLineSegmentDto | DrawingArcSegmentDto | DrawingCircleSegmentDto | DrawingPolylineSegmentDto | DrawingSplineSegmentDto | DrawingEllipseSegmentDto)[];
+            }
+            /**
+             * A line of text, in the stroke font `text.vectorText` draws.
+             *
+             * SVG draws its strokes; DXF writes a text fitted to their width. Accented Latin letters are
+             * drawn; a character the font lacks is a question mark, an emoji two.
+             * @beta
+             */
+            class DrawingTextDto {
+                constructor(text?: string, position?: Base.Point2 | Base.Point3, height?: number, anchor?: "start" | "middle" | "end", rotation?: number, widthFactor?: number);
+                /**
+                 * The text, one line of it: a control character, such as a line break, a tab or U+0085, is
+                 * refused; a line separator is drawn as a question mark.
+                 * @default undefined
+                 */
+                text: string;
+                /**
+                 * The point on the baseline the text is placed by; `anchor` says which point of the line it is.
+                 * @default undefined
+                 */
+                position: Base.Point2 | Base.Point3;
+                /**
+                 * The height of a capital letter, in drawing units.
+                 * @default 3.5
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                height?: number | undefined;
+                /**
+                 * Which point of the baseline `position` is: where the text starts, its middle or its end.
+                 * @default start
+                 */
+                anchor?: "start" | "middle" | "end" | undefined;
+                /**
+                 * The angle of the baseline in degrees, counterclockwise from the X axis.
+                 * @default 0
+                 */
+                rotation?: number | undefined;
+                /**
+                 * How wide the letters are drawn against their natural width: below 1 narrows a text to fit a
+                 * cell, above 1 widens it.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                widthFactor?: number | undefined;
+            }
+            /**
+             * The room a drawing text takes, as `io.drawing.textSize` measures it.
+             * @beta
+             */
+            class DrawingTextSizeDto {
+                /**
+                 * The length of the text along its baseline, in drawing units.
+                 * @default undefined
+                 */
+                width: number;
+                /**
+                 * How far the font's highest ink rises above the baseline: a little more than `height`, which
+                 * marks over capitals and tall signs use.
+                 * @default undefined
+                 */
+                above: number;
+                /**
+                 * How far the font's lowest ink drops below the baseline, where the tail of a `g` or a `y` ends.
+                 * @default undefined
+                 */
+                below: number;
+            }
+            /**
+             * A hatched region of a drawing part: what its boundaries enclose, filled with a pattern.
+             *
+             * A boundary inside another cuts a hole, and one whose ends do not meet is closed by a
+             * straight line.
+             * @beta
+             */
+            class DrawingHatchDto {
+                constructor(boundaries?: DrawingPathDto[], pattern?: hatchPatternEnum, angle?: number, spacing?: number);
+                /**
+                 * The closed paths that bound the region, in the drawing's XY plane.
+                 * @default undefined
+                 */
+                boundaries: DrawingPathDto[];
+                /**
+                 * What the region is filled with.
+                 * @default ansi31
+                 */
+                pattern?: hatchPatternEnum | undefined;
+                /**
+                 * The angle of the pattern's lines in degrees, counterclockwise from the X axis; `solid`
+                 * ignores it.
+                 * @default 45
+                 */
+                angle?: number | undefined;
+                /**
+                 * The distance between the pattern's lines, in drawing units; `solid` ignores it. DXF writes
+                 * it as a scale of the pattern in `acad.pat` for an inch drawing, in `acadiso.pat` otherwise.
+                 * @default 3
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                spacing?: number | undefined;
+            }
+            /**
+             * A hatch and how closely its curved boundaries are followed, for `io.drawing.clippedHatchLines`,
+             * which clips the pattern's lines to the region, and `io.drawing.hatchOutlines`, which gives the
+             * region's outlines as points.
+             * @beta
+             */
+            class DrawingHatchRegionDto {
+                constructor(boundaries?: DrawingPathDto[], pattern?: hatchPatternEnum, angle?: number, spacing?: number, tolerance?: number);
+                /**
+                 * The closed paths that bound the region, in the drawing's XY plane; a boundary inside another
+                 * cuts a hole, and one inside that hole is filled again.
+                 * @default undefined
+                 */
+                boundaries: DrawingPathDto[];
+                /**
+                 * What the region is filled with; `solid` has no lines.
+                 * @default ansi31
+                 */
+                pattern?: hatchPatternEnum | undefined;
+                /**
+                 * The angle of the pattern's lines in degrees, counterclockwise from the X axis.
+                 * @default 45
+                 */
+                angle?: number | undefined;
+                /**
+                 * The distance between the pattern's lines, in drawing units.
+                 * @default 3
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                spacing?: number | undefined;
+                /**
+                 * How far, in drawing units, the outline may stray from a curved boundary: arcs, circles,
+                 * ellipses and splines become straight pieces this close to the curve.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @maximum Infinity
+                 * @step 0.001
+                 */
+                tolerance?: number | undefined;
+            }
+            /**
+             * A part of a drawing: paths, texts and hatches on one layer, in one color, line type and line
+             * weight, which `io.dxf.dxfCreate` writes as DXF and `io.svg.svgCreate` as SVG.
+             */
+            class DrawingPartDto {
+                constructor(layer?: string, color?: Base.Color, paths?: DrawingPathDto[], lineType?: lineTypeEnum, lineWeight?: number, texts?: DrawingTextDto[], hatches?: DrawingHatchDto[]);
+                /**
+                 * The layer the paths go on. Parts may share a layer, which takes the first part's color and
+                 * line type; every part's paths keep their own.
                  * @default Default
                  */
                 layer?: string | undefined;
                 /**
-                 * Color for all paths in this part, as a hex string such as `#000000`
+                 * The color of every path in the part, as a hex string such as `#000000`.
                  * @default #000000
                  */
                 color?: Base.Color | undefined;
                 /**
-                 * Array of paths, each containing multiple segments
+                 * The paths of the part, each a run of segments.
                  * @default undefined
                  */
-                paths: DxfPathDto[];
+                paths: DrawingPathDto[];
+                /**
+                 * Whether the lines are whole or dashed, such as `hidden` for edges a view cannot see.
+                 * @default continuous
+                 */
+                lineType?: lineTypeEnum | undefined;
+                /**
+                 * How wide the part's lines and text strokes are, in drawing units. Left out, the writer's own
+                 * width is used: the drawing's `strokeWidth` in SVG, the layer's in DXF.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @beta
+                 */
+                lineWeight?: number | undefined;
+                /**
+                 * Lines of text on the part's layer, in its color.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                texts?: DrawingTextDto[] | undefined;
+                /**
+                 * Hatched regions on the part's layer, in its color.
+                 * @default undefined
+                 * @optional true
+                 * @beta
+                 */
+                hatches?: DrawingHatchDto[] | undefined;
             }
             /**
-             * A whole DXF drawing: its path parts by layer and color, and the color and version format to
-             * write.
+             * Drawing parts and the one factor `io.drawing.scaleParts` scales them by about the origin, such
+             * as 1/25.4 to turn a drawing in millimetres into inches before writing it.
+             * @beta
+             */
+            class DrawingScalePartsDto {
+                constructor(parts?: DrawingPartDto[], factor?: number);
+                /**
+                 * The parts to scale; they stay as they are and scaled copies come back.
+                 * @default undefined
+                 */
+                parts: DrawingPartDto[];
+                /**
+                 * What every length is multiplied by: 2 doubles the drawing, 25.4 turns inches into
+                 * millimetres.
+                 * @default 1
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                factor?: number | undefined;
+            }
+            /**
+             * A dimension in the drawing's plane for `io.drawing.dimensionPicture`, which draws it, and
+             * `io.drawing.dimensionExtent`, which measures the box it fills: what it measures, between which
+             * points, and the size of its text and arrows.
+             * @beta
+             */
+            class DrawingDimensionDto {
+                constructor(kind?: dimensionKindEnum, start?: Base.Point2, end?: Base.Point2, direction?: Base.Vector2, offset?: number, angle?: number, value?: number, decimalPlaces?: number, upperTolerance?: number, lowerTolerance?: number, textHeight?: number, arrowLength?: number);
+                /**
+                 * What the dimension measures; it decides what `start`, `end`, `offset` and `angle` mean.
+                 * @default linear
+                 */
+                kind?: dimensionKindEnum | undefined;
+                /**
+                 * For `linear`, the first point measured; for `diameter`, `radius` and `angular`, the center of
+                 * the circle or the point where the two arms of the angle meet.
+                 * @default undefined
+                 */
+                start: Base.Point2;
+                /**
+                 * For `linear`, the second point measured; for `diameter` and `radius`, a point on the circle; for
+                 * `angular`, a point on the first arm, where the arc passes.
+                 * @default undefined
+                 */
+                end: Base.Point2;
+                /**
+                 * For `linear`, the direction measured along, such as [1, 0] for a horizontal dimension; left
+                 * out, from `start` to `end`. Other kinds ignore it.
+                 * @default undefined
+                 * @optional true
+                 */
+                direction?: Base.Vector2 | undefined;
+                /**
+                 * For `linear`, how far the dimension line stands from `start`, in drawing units, to the left of
+                 * `direction`; negative puts it right. Other kinds ignore it.
+                 * @default 10
+                 * @minimum -Infinity
+                 * @maximum Infinity
+                 */
+                offset?: number | undefined;
+                /**
+                 * For `angular`, the angle in degrees from the first arm, the one through `end`,
+                 * counterclockwise to the second arm. Other kinds ignore it.
+                 * @default 90
+                 * @minimum 0
+                 * @maximum 360
+                 * @exclusiveMinimum true
+                 * @exclusiveMaximum true
+                 */
+                angle?: number | undefined;
+                /**
+                 * The number written; left out, the one measured. A diameter is written after the diameter
+                 * sign, a radius after R, an angle before the degree sign.
+                 * @default undefined
+                 * @optional true
+                 */
+                value?: number | undefined;
+                /**
+                 * How many decimals the value keeps; trailing zeros are dropped, so 15.50 shows as 15.5.
+                 * @default 2
+                 * @minimum 0
+                 * @maximum 15
+                 * @step 1
+                 */
+                decimalPlaces?: number | undefined;
+                /**
+                 * How far above the value the measure may lie, written `+0.1`, or `±0.1` when equal to
+                 * `lowerTolerance`; 0 when only `lowerTolerance` is given.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                upperTolerance?: number | undefined;
+                /**
+                 * How far below the value the measure may lie, as an amount, written `-0.05`; 0 when only
+                 * `upperTolerance` is given. Without either, no tolerance is written.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                lowerTolerance?: number | undefined;
+                /**
+                 * The height of the text's digits, in drawing units; the gaps around the lines are sized from it.
+                 * @default 3.5
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                textHeight?: number | undefined;
+                /**
+                 * The length of each arrowhead, in drawing units; each is a third as wide as it is long. Left
+                 * out, it is `textHeight`.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                arrowLength?: number | undefined;
+            }
+            /**
+             * The box a dimension's picture fills, as `io.drawing.dimensionExtent` and
+             * `io.drawing.dimensionPicture` measure it, by its lowest and highest corner.
+             * @beta
+             */
+            class DrawingExtentDto {
+                /**
+                 * The corner with the least X and the least Y.
+                 * @default undefined
+                 */
+                min: Base.Point2;
+                /**
+                 * The corner with the greatest X and the greatest Y.
+                 * @default undefined
+                 */
+                max: Base.Point2;
+            }
+            /**
+             * A dimension drawn by `io.drawing.dimensionPicture`: its lines, its arrowheads as loops to
+             * fill, its text as strokes and as a drawing text, and the box all of it fills.
+             * @beta
+             */
+            class DrawingDimensionPictureDto {
+                /**
+                 * The dimension line, or its arc, and the extension lines, each a polyline of two or more
+                 * points without two neighbours in one place.
+                 * @default undefined
+                 */
+                lines: Base.Point2[][];
+                /**
+                 * The arrowheads, each a closed triangle running counterclockwise, its first point not repeated;
+                 * the first point of each is its tip.
+                 * @default undefined
+                 */
+                fills: Base.Point2[][];
+                /**
+                 * The text's letters as strokes, each a polyline of two or more points, as
+                 * `io.drawing.textStrokes` draws `text`.
+                 * @default undefined
+                 */
+                textStrokes: Base.Point2[][];
+                /**
+                 * The text as a drawing text, placed and turned so it reads from left to right or from bottom
+                 * to top, for a drawing part's `texts`.
+                 * @default undefined
+                 */
+                text: DrawingTextDto;
+                /**
+                 * The middle of the box the text fills.
+                 * @default undefined
+                 */
+                textPoint: Base.Point2;
+                /**
+                 * The box the lines, the arrowheads and the text fill together.
+                 * @default undefined
+                 */
+                extent: DrawingExtentDto;
+            }
+            /**
+             * A straight line in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingLineSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfLineSegmentDto extends DrawingLineSegmentDto {
+            }
+            /**
+             * A circular arc in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingArcSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfArcSegmentDto extends DrawingArcSegmentDto {
+            }
+            /**
+             * A full circle in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingCircleSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfCircleSegmentDto extends DrawingCircleSegmentDto {
+            }
+            /**
+             * Connected straight segments in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingPolylineSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfPolylineSegmentDto extends DrawingPolylineSegmentDto {
+            }
+            /**
+             * A B-spline or NURBS curve in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingSplineSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfSplineSegmentDto extends DrawingSplineSegmentDto {
+            }
+            /**
+             * An ellipse or an arc of one in a drawing path, under its former DXF name.
+             *
+             * @deprecated Use `DrawingEllipseSegmentDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfEllipseSegmentDto extends DrawingEllipseSegmentDto {
+            }
+            /**
+             * A path of a drawing, under its former DXF name.
+             *
+             * @deprecated Use `DrawingPathDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfPathDto extends DrawingPathDto {
+            }
+            /**
+             * A part of a drawing: paths on one layer with one color and one line type, under its former DXF name.
+             *
+             * @deprecated Use `DrawingPartDto`, the same DTO under the drawing's own name; this one is removed
+             * in the next major version.
+             */
+            class DxfPathsPartDto extends DrawingPartDto {
+            }
+            /**
+             * A whole DXF drawing for `io.dxf.dxfCreate`: its path parts by layer and color, and the color
+             * format, the version and the unit to write. In inches it is marked imperial, so hatch scales
+             * count from inch patterns.
              */
             class DxfModelDto {
-                constructor(dxfPathsParts?: DxfPathsPartDto[], colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", unit?: Base.unitOfLengthEnum);
+                constructor(dxfPathsParts?: DrawingPartDto[], colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", unit?: Base.unitOfLengthEnum, curveTolerance?: number, lineTypeScale?: number);
                 /**
                  * Array of path parts, each containing paths with segments
                  * @default undefined
                  */
-                dxfPathsParts: DxfPathsPartDto[];
+                dxfPathsParts: DrawingPartDto[];
                 /**
-                 * How colors are written: `aci`, the AutoCAD color index from 1 to 255 that older
-                 * software reads, or `truecolor`, full 24-bit RGB for newer software.
+                 * How colors are written: `aci`, the nearest of AutoCAD's 255 index colors, or `truecolor`,
+                 * the exact color beside that index (`AC1015` only; `AC1009` writes the index).
                  * @default aci
                  */
                 colorFormat?: "aci" | "truecolor" | undefined;
                 /**
-                 * The DXF version to write: `AC1009` (AutoCAD R12) for the widest compatibility, or
-                 * `AC1015` (AutoCAD 2000) for the newer features.
-                 * @default AC1009
+                 * The DXF version: `AC1015` (AutoCAD 2000), which keeps splines and ellipses exact, or `AC1009`
+                 * (AutoCAD R12) for old software, where they become polylines within `curveTolerance`.
+                 * @default AC1015
                  */
                 acadVersion?: "AC1009" | "AC1015" | undefined;
                 /**
@@ -28145,6 +33862,329 @@ declare namespace Bit {
                  * @optional true
                  */
                 unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * The largest distance, in drawing units, between a curve and the polyline that stands in for
+                 * it where the version cannot hold the curve exactly.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                curveTolerance?: number | undefined;
+                /**
+                 * The length of one unit of a dash pattern, in drawing units: `hidden` is 2 units of dash
+                 * and 1 of gap. Left out, a two-hundredth of the drawing's size.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @beta
+                 */
+                lineTypeScale?: number | undefined;
+            }
+            /**
+             * The text of a DXF file for `io.dxf.dxfRead`, which reads its drawing into path parts, and
+             * whether layers that are switched off or frozen are read too.
+             */
+            class DxfReadDto {
+                constructor(dxf?: string | Uint8Array, includeHiddenLayers?: boolean);
+                /**
+                 * An ASCII DXF file from R12 on, as text or bytes; older bytes not in UTF-8 are read in the
+                 * header's code page, or as Windows-1252.
+                 * @default undefined
+                 */
+                dxf: string | Uint8Array;
+                /**
+                 * When true, layers the file has switched off or frozen are read as well.
+                 * @default false
+                 */
+                includeHiddenLayers?: boolean | undefined;
+            }
+            /**
+             * A drawing read from a DXF file by `io.dxf.dxfRead`: its parts by layer, color and line type, in
+             * the shape `io.dxf.dxfCreate` and `io.svg.svgCreate` write, with the unit and what was left out.
+             */
+            class DxfDrawingDto {
+                /**
+                 * The parts, one for each layer, color and line type that holds anything: each entity one path,
+                 * each text and hatch in its part's `texts` and `hatches`.
+                 * @default undefined
+                 */
+                parts: DrawingPartDto[];
+                /**
+                 * The unit the file states, when it is one of millimetres, centimetres, metres or inches.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * The DXF version the file states, such as `AC1015`, or an empty text when it states none.
+                 * @default undefined
+                 */
+                version: string;
+                /**
+                 * What was left out and why, each kind once with its count.
+                 * @default undefined
+                 */
+                warnings: string[];
+            }
+            /**
+             * A whole SVG drawing for `io.svg.svgCreate`: its path parts by layer, color and line type, the
+             * unit that gives it its true size, and how wide the lines and the border are.
+             */
+            class SvgModelDto {
+                constructor(parts?: DrawingPartDto[], unit?: Base.unitOfLengthEnum, strokeWidth?: number, margin?: number, tolerance?: number, lineTypeScale?: number);
+                /**
+                 * The parts of the drawing; each layer becomes a group that Inkscape reads as a layer.
+                 * @default undefined
+                 */
+                parts: DrawingPartDto[];
+                /**
+                 * The unit the drawing is in, which gives the file its true width and height. Left out, the
+                 * file states no size and viewers fit it to the window.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * How wide the lines are, in drawing units. Left out, a five-hundredth of the drawing's larger
+                 * side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                strokeWidth?: number | undefined;
+                /**
+                 * The empty border around the drawing, in drawing units. Left out, a fortieth of the
+                 * drawing's larger side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                margin?: number | undefined;
+                /**
+                 * The largest distance, in drawing units, between a curve SVG cannot draw exactly (a rational
+                 * or higher degree spline) and the cubic curves that stand in for it.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                tolerance?: number | undefined;
+                /**
+                 * The length of one unit of a dash pattern, in drawing units: `hidden` is 2 units of dash
+                 * and 1 of gap. Left out, a two-hundredth of the drawing's size.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 * @beta
+                 */
+                lineTypeScale?: number | undefined;
+            }
+            /**
+             * One drawing path for `io.svg.pathData`, and how its coordinates are written.
+             */
+            class SvgPathDataDto {
+                constructor(path?: DrawingPathDto, flipY?: boolean, tolerance?: number, cubicsOnly?: boolean);
+                /**
+                 * The path to write as SVG path data.
+                 * @default undefined
+                 */
+                path: DrawingPathDto;
+                /**
+                 * Whether Y is negated, as an SVG file needs (its Y runs down); leave it off for data drawn
+                 * inside a group that flips Y itself.
+                 * @default true
+                 */
+                flipY?: boolean | undefined;
+                /**
+                 * The largest distance, in drawing units, between a curve SVG cannot draw exactly and the
+                 * cubic curves that stand in for it.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                tolerance?: number | undefined;
+                /**
+                 * When true, every curve is written as cubic Beziers (`C`), arcs within `tolerance`, for
+                 * renderers that draw only lines and cubics.
+                 * @default false
+                 * @beta
+                 */
+                cubicsOnly?: boolean | undefined;
+            }
+            /**
+             * The text of an SVG file for `io.svg.svgRead`, which reads its drawing into path parts, with the
+             * unit that brings it in at true size and whether hidden elements are read too.
+             */
+            class SvgReadDto {
+                constructor(svg?: string, unit?: Base.unitOfLengthEnum, includeInvisible?: boolean);
+                /**
+                 * The whole text of an SVG file.
+                 * @default undefined
+                 */
+                svg: string;
+                /**
+                 * The unit to read the drawing in at its true size, with the page's top left corner at the
+                 * origin. Left out, coordinates stay in the file's own user units.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * When true, elements hidden by `display` or `visibility` are read as well.
+                 * @default false
+                 */
+                includeInvisible?: boolean | undefined;
+            }
+            /**
+             * A drawing read from an SVG file by `io.svg.svgRead`: its parts by layer, color and line type, in
+             * the shape `io.dxf.dxfCreate` and `io.svg.svgCreate` write, with the unit, the view box and what
+             * was left out.
+             */
+            class SvgDrawingDto {
+                /**
+                 * The parts, one for each layer, color and line type that holds anything, each subpath one path.
+                 * @default undefined
+                 */
+                parts: DrawingPartDto[];
+                /**
+                 * The unit the drawing was read in, when one was asked for.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * The view box the file gives its root, as x, y, width and height in the file's own
+                 * coordinates, where Y runs down.
+                 * @default undefined
+                 * @optional true
+                 */
+                viewBox?: number[] | undefined;
+                /**
+                 * What was left out or read differently and why, each kind once with its count.
+                 * @default undefined
+                 */
+                warnings: string[];
+            }
+            /**
+             * An SVG file for `io.drawing.svgToDxf`, which reads it as `io.svg.svgRead` does and writes it as
+             * `io.dxf.dxfCreate` does, with the options of both.
+             */
+            class SvgToDxfDto {
+                constructor(svg?: string, unit?: Base.unitOfLengthEnum, includeInvisible?: boolean, colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", curveTolerance?: number);
+                /**
+                 * The whole text of an SVG file.
+                 * @default undefined
+                 */
+                svg: string;
+                /**
+                 * The unit to read the drawing in at true size, also stated in the DXF (`AC1015` only). Left
+                 * out, user units are written and no unit is stated.
+                 * @default undefined
+                 * @optional true
+                 */
+                unit?: Base.unitOfLengthEnum | undefined;
+                /**
+                 * When true, elements hidden by `display` or `visibility` are written as well.
+                 * @default false
+                 */
+                includeInvisible?: boolean | undefined;
+                /**
+                 * How colors are written: `aci`, the nearest of AutoCAD's 255 index colors, or `truecolor`,
+                 * the exact color beside that index (`AC1015` only; `AC1009` writes the index).
+                 * @default aci
+                 */
+                colorFormat?: "aci" | "truecolor" | undefined;
+                /**
+                 * The DXF version: `AC1015` (AutoCAD 2000), which keeps splines and ellipses exact, or `AC1009`
+                 * (AutoCAD R12) for old software, where they become polylines within `curveTolerance`.
+                 * @default AC1015
+                 */
+                acadVersion?: "AC1009" | "AC1015" | undefined;
+                /**
+                 * The largest distance, in drawing units, between a curve and the polyline that stands in for
+                 * it where the version cannot hold the curve exactly.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                curveTolerance?: number | undefined;
+            }
+            /**
+             * What `io.drawing.svgToDxf` returns: the DXF file it wrote from an SVG file, and what the
+             * reading left out or read differently.
+             */
+            class SvgToDxfResultDto {
+                /**
+                 * The DXF file as text.
+                 * @default undefined
+                 */
+                dxf: string;
+                /**
+                 * What was left out or read differently and why, each kind once with its count.
+                 * @default undefined
+                 */
+                warnings: string[];
+            }
+            /**
+             * A DXF file for `io.drawing.dxfToSvg`, which reads it as `io.dxf.dxfRead` does and writes it as
+             * `io.svg.svgCreate` does, with the options of both.
+             */
+            class DxfToSvgDto {
+                constructor(dxf?: string | Uint8Array, includeHiddenLayers?: boolean, strokeWidth?: number, margin?: number, tolerance?: number);
+                /**
+                 * An ASCII DXF file from R12 on, as text or bytes; older bytes not in UTF-8 are read in the
+                 * header's code page, or as Windows-1252.
+                 * @default undefined
+                 */
+                dxf: string | Uint8Array;
+                /**
+                 * When true, layers the file has switched off or frozen are written as well.
+                 * @default false
+                 */
+                includeHiddenLayers?: boolean | undefined;
+                /**
+                 * How wide the lines are, in drawing units. Left out, a five-hundredth of the drawing's larger
+                 * side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                strokeWidth?: number | undefined;
+                /**
+                 * The empty border around the drawing, in drawing units. Left out, a fortieth of the
+                 * drawing's larger side.
+                 * @default undefined
+                 * @optional true
+                 * @minimum 0
+                 */
+                margin?: number | undefined;
+                /**
+                 * The largest distance, in drawing units, between a curve SVG cannot draw exactly (a rational
+                 * or higher degree spline) and the cubic curves that stand in for it.
+                 * @default 0.01
+                 * @minimum 0
+                 * @exclusiveMinimum true
+                 */
+                tolerance?: number | undefined;
+            }
+            /**
+             * What `io.drawing.dxfToSvg` returns: the SVG file it wrote from a DXF file, and what the reading
+             * left out.
+             */
+            class DxfToSvgResultDto {
+                /**
+                 * The SVG file as text.
+                 * @default undefined
+                 */
+                svg: string;
+                /**
+                 * What was left out and why, each kind once with its count.
+                 * @default undefined
+                 */
+                warnings: string[];
             }
         }
         /**
@@ -28375,6 +34415,23 @@ declare namespace Bit {
                  * @step 0.1
                  */
                 tolerance?: number | undefined;
+            }
+            /**
+             * A line and a point for `line.distanceToPoint`, which measures from the point to the nearest
+             * point of the line between its start and its end.
+             */
+            class LinePointDistanceDto {
+                constructor(line?: LinePointsDto, point?: Base.Point3);
+                /**
+                 * The line to measure to; nothing past its start or its end counts.
+                 * @default undefined
+                 */
+                line: LinePointsDto;
+                /**
+                 * The point to measure from.
+                 * @default undefined
+                 */
+                point: Base.Point3;
             }
             /**
              * A line and a fraction along it for `line.getPointOnLine`.
@@ -30104,6 +36161,25 @@ declare namespace Bit {
                 holes?: Base.Point3[][] | undefined;
             }
             /**
+             * Closed loops lying in one plane and the rule that decides what they enclose, for
+             * `mesh.triangulateLoops`.
+             */
+            class TriangulateLoopsDto {
+                constructor(loops?: Base.Point3[][], fillRule?: Base.loopFillRuleEnum);
+                /**
+                 * The loops, each a list of corners in one plane; the last need not repeat the first, and loops
+                 * may run either way and nest.
+                 * @default undefined
+                 */
+                loops: Base.Point3[][];
+                /**
+                 * How the loops decide what is inside: `evenOdd` leaves every loop inside another open
+                 * whichever way it runs, as letters are filled; `nonZero` lets their directions count.
+                 * @default evenOdd
+                 */
+                fillRule?: Base.loopFillRuleEnum | undefined;
+            }
+            /**
              * Two triangle meshes and how close they may come, for `mesh.meshesWithin`.
              */
             class MeshesWithinDto {
@@ -31403,6 +37479,33 @@ declare namespace Bit {
                 segments?: number | undefined;
             }
             /**
+             * A flat outline and the line `polyline.clipByLine2d` cuts it by.
+             */
+            class ClipPolygonByLine2Dto {
+                constructor(points?: Base.Point2[], point?: Base.Point2, direction?: Base.Vector2, keepLeft?: boolean);
+                /**
+                 * The outline's corners in order; the last joins back to the first.
+                 * @default undefined
+                 */
+                points: Base.Point2[];
+                /**
+                 * A point the line passes through.
+                 * @default undefined
+                 */
+                point: Base.Point2;
+                /**
+                 * The direction the line runs in; its length does not matter, but it cannot be 0.
+                 * @default undefined
+                 */
+                direction: Base.Vector2;
+                /**
+                 * When true the part on the left of the line, looking along `direction`, is kept; when false
+                 * the part on its right.
+                 * @default true
+                 */
+                keepLeft?: boolean | undefined;
+            }
+            /**
              * A path and, optionally, the directions it starts and ends in, for `polyline.tangents`.
              */
             class PolylineTangentsDto {
@@ -31497,7 +37600,7 @@ declare namespace Bit {
              * @beta
              */
             class RecipeSurfaceMeshesDto {
-                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean);
+                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 /**
                  * The recipe: steps such as polygons, extrusions and triangle meshes, and the roots to build
                  * from them.
@@ -31511,9 +37614,17 @@ declare namespace Bit {
                  */
                 roots?: number[] | undefined;
                 /**
-                 * When true, each mesh turns a quarter turn about X, as a kernel's recipe build does with
-                 * this option: `(x, y, z)` becomes `(x, z, -y)`.
-                 * @default false
+                 * Whether the meshes turn: `zUpToYUp` turns each a quarter turn about X, as a kernel's recipe
+                 * build does, so `(x, y, z)` becomes `(x, z, -y)`; `keep` leaves them. `yUpToZUp` is refused.
+                 * @default keep
+                 */
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                /**
+                 * When true, the meshes turn as `upAxis` `zUpToYUp` turns them; false, its old default, decides
+                 * nothing. True wins over `upAxis` at its default; beside another chosen turn it is refused.
+                 * @deprecated Give `upAxis` instead; this flag goes in the next major version.
+                 * @default undefined
+                 * @optional true
                  */
                 adjustZtoY?: boolean | undefined;
             }
@@ -35552,13 +41663,16 @@ declare namespace Bit {
                 message: string;
             }
             /**
-             * What became of one feature in a build: `ok`, `failed` with why, `suppressed`, `skipped` because a
-             * body, profile or face it uses failed or was suppressed first, `rebound` when a reference lost its
+             * What became of one feature in a build: `ok`, `failed` with why, `suppressed` by its own condition
+             * or, for a sketch, because only suppressed features read it, `skipped` because a body, profile or
+             * face it uses failed or was suppressed first, `rebound` when a reference lost its
              * faces and, in a build with `rebind: "report"`, took the faces most like its hint, or `pending` when
              * its outcome must come from the caller, as a script's does (see `pending` on the result); an
              * assembly reports a component whose part waits for a script `pending` the same way, and a
              * sub-assembly joined by a connector it publishes from such a part. `ms` is the time it took and
-             * `cached` says it was reused from an earlier build of the same inputs. A failed feature whose lost
+             * `cached` says it was reused from an earlier build of the same inputs. `messages` says why a feature
+             * failed or was skipped, and on an `ok` one notes what may be wrong, such as a cut that removed
+             * nothing. A failed feature whose lost
              * references have hints lists, in `repairs`, the faces most like each; a rebound one lists the faces
              * each took.
              */
@@ -35648,6 +41762,10 @@ declare namespace Bit {
              * build, whatever order the components are in. When the build is given several versions of the
              * document, the first eight digits of the version follow, so two revisions placed together stay two
              * parts. Tools may show the first eight digits of the key.
+             *
+             * A part whose body is a sheet body carries `sheet`: its record, which with the shape makes a part
+             * `occt.fabrication.sheetMetal` takes (`{ shape, record: sheet.record, roles: {}, frames: {} }`), its
+             * thickness, how many bends it has and the gauge it was started with.
              */
             interface DesignBuiltPart<T> {
                 id: string;
@@ -35666,6 +41784,17 @@ declare namespace Bit {
                 connectors: DesignBuiltConnector[];
                 document?: string;
                 parameters: Record<string, number | string>;
+                sheet?: DesignBuiltSheet;
+            }
+            /**
+             * What a built sheet part is as sheet metal: its `record` as `occt.fabrication.sheetMetal` writes it,
+             * its `thickness`, how many `bends` it has, and the material its start feature named as its `gauge`.
+             */
+            interface DesignBuiltSheet {
+                record: string;
+                thickness: number;
+                bends: number;
+                gauge?: string;
             }
             /**
              * A connector of a built part: its `id` and the frame it resolved to, in the part's own coordinates.
@@ -35729,13 +41858,16 @@ declare namespace Bit {
              * An outcome the caller made, or kept from an earlier build, for the feature whose `hash` it carries: the
              * `shape`, and either the `names` of its faces in `shapes.face.getFaces` order, as a build names them,
              * or the `roles` a script gave its faces by index. A build takes it instead of making the feature, on
-             * a copy of `shape`, which the caller keeps and deletes.
+             * a copy of `shape`, which the caller keeps and deletes. The outcome of a sheet feature also carries
+             * its `sheet` record, as a built part's `sheet.record` holds it; one without it is made again, since
+             * no sheet feature can follow a body without its record.
              */
             interface DesignSuppliedOutcome<T> {
                 hash: string;
                 shape: T;
                 names?: string[][];
                 roles?: Record<string, number[]>;
+                sheet?: string;
             }
             /**
              * A feature a build could not make itself, waiting for the caller: the script feature's `id`, its JSON
@@ -35779,7 +41911,7 @@ declare namespace Bit {
             }
             /**
              * A sketch a build drew, listed when the build is asked for its sketches: the sketch feature's `id`,
-             * its outline as a face (`face` true), or as a wire when it is open or its `face` is false, the `frame` it was
+             * its outline as a face (`face` true), a compound of faces when its loops make several, or as a wire when it is open or its `face` is false, the `frame` it was
              * drawn in, and per edge of the outline, in `shapes.edge.getEdges` order, the command that drew it as
              * `"<sketch id>.<command id>"`, or null for a command without an id.
              */
@@ -35879,6 +42011,19 @@ declare namespace Bit {
                 id: string;
                 name?: DesignLabel;
                 values: Record<string, DesignNumber | boolean | DesignExpression>;
+            }
+            /**
+             * A function the document's expressions call by its name, such as
+             * `{ "args": ["x", "y"], "expr": "sqrt(x ^ 2 + y ^ 2) / 2" }` called as `reach(width, depth)`.
+             * `expr` reads only `args`, the constants and the document's other functions, never a parameter, so
+             * a call's value follows from the values it gives alone. Functions may call one another but never
+             * themselves, directly or through others, and a call gives exactly as many values as `args` names.
+             * A function may not share its name with a parameter, a constant or a built-in function.
+             */
+            interface DesignFunction extends DesignExtensible {
+                args: string[];
+                expr: string;
+                description?: DesignLabel;
             }
             /**
              * What every feature may carry besides its own fields: a display `name`, and `suppressed`, which
@@ -35996,7 +42141,8 @@ declare namespace Bit {
             /**
              * A selector applied to the faces or edges a reference's lineage found: `select` names a
              * `select.faces` or `select.edges` method (`facing`, `extreme`, `ofType`, `nearest`, `bySize` and
-             * the others) and the other properties are its inputs, without `shape` and `indexes`.
+             * the others) and the other properties are its inputs, without `shape` and `indexes`. Its numbers and
+             * the coordinates of its points take expressions, like any other number in the document.
              */
             interface DesignFilter {
                 select: string;
@@ -36109,11 +42255,14 @@ declare namespace Bit {
                 direction?: DesignPoint;
             };
             /**
-             * A sketch: pen commands on a placement, or `loops`, several closed outlines making one face, the
-             * first its outside and each further one a hole in it, such as a washer or a plate with cut-outs. An
-             * outline is closed when it ends with `close` or back at its start; a closed outline is made a face
-             * unless `face` is false, and an open one stays a wire. Each command's `id`, distinct across the
-             * sketch's loops, names the sides a later feature sweeps from it.
+             * A sketch: pen commands on a placement, or `loops`, closed outlines nested by where they lie, in any
+             * order: a loop inside another is a hole in it, a loop inside a hole is a face again, and loops apart
+             * from each other make faces of their own. One face with its holes makes a washer or a plate with
+             * cut-outs; several faces, such as an opening and the bolt holes round it, are for a sheet cut or a
+             * form, and any other feature refuses them. An outline is closed when it ends with `close` or back at
+             * its start; a closed outline is made a face unless `face` is false, and an open one stays a wire.
+             * Each command's `id`, distinct across the sketch's loops, names the sides a later feature sweeps
+             * from it.
              */
             interface DesignSketchFeature extends DesignFeatureBase {
                 type: "sketch";
@@ -36317,15 +42466,16 @@ declare namespace Bit {
              * is `close`, `normal` (the default) or `loose` for a clearance hole after ISO 273 or ASME B18.2.8,
              * or `tapped` for a threaded hole at the thread's nominal diameter, whose walls are also named
              * `thread`; and `head` `socket` for the counterbore a socket head cap screw takes: DIN 974-1's, its
-             * head height plus half a millimetre deep, or the inch one, its head height plus 0.02 inch deep. The
-             * hole is sized in the document's unit.
+             * head height plus half a millimetre deep, or the inch one, its head height plus 0.02 inch deep; or
+             * `flat` for the countersink a flat head screw sits flush in, as wide as its head and at its angle: 90
+             * degrees for ISO 10642, 82 for ASME B18.3. The hole is sized in the document's unit.
              */
             interface DesignHoleFastener {
                 standard?: "iso" | "ansi";
                 size: DesignText;
                 series?: "UNC" | "UNF";
                 fit?: "close" | "normal" | "loose" | "tapped";
-                head?: "socket";
+                head?: "socket" | "flat";
             }
             /**
              * Drills holes into `body` through the flat face `on` names, at the points `at`, which are x and y
@@ -36531,7 +42681,7 @@ declare namespace Bit {
             /**
              * One feature of a design document.
              */
-            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature;
+            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature | DesignSheetPlateFeature | DesignSheetContourFeature | DesignSheetLoftFeature | DesignSheetSweepFeature | DesignSheetFlangeFeature | DesignSheetHemFeature | DesignSheetBendFeature | DesignSheetLanceFeature | DesignSheetJoinFeature | DesignSheetCloseCornerFeature | DesignSheetRipFeature | DesignSheetTabFeature | DesignSheetCutFeature | DesignSheetRoundCornersFeature | DesignSheetFormFeature | DesignSheetGussetFeature;
             /**
              * How a part or a material looks: `color` as `#rrggbb`, and `metallic`, `roughness` and `opacity`
              * from 0 to 1. `emissive` is the colour the surface gives off, as `#rrggbb`, and `emissiveStrength`
@@ -36586,7 +42736,8 @@ declare namespace Bit {
             type DesignProperties = Record<string, DesignPropertyValue>;
             /**
              * A material: what it is made of, as a bill of materials and the mass need it. `density` is in
-             * kilograms per cubic metre; `standard` names the grade, such as `EN AW-6061`.
+             * kilograms per cubic metre; `standard` names the grade, such as `EN AW-6061`. A `sheet` block makes
+             * it a gauge, the sheet settings a feature that starts a sheet body takes by naming it.
              */
             interface DesignMaterial extends DesignExtensible {
                 id: string;
@@ -36595,6 +42746,7 @@ declare namespace Bit {
                 standard?: string;
                 appearance?: DesignAppearance;
                 properties?: DesignProperties;
+                sheet?: DesignSheetSettings;
             }
             /**
              * A product the document makes: the body it is, under a stable `id` that renaming keeps, with its
@@ -36673,10 +42825,12 @@ declare namespace Bit {
                 occt?: 1;
             }
             /**
-             * A parametric part model as data: named `parameters` and `configurations`, an ordered list of
+             * A parametric part model as data: named `parameters` and `configurations`, `functions` its
+             * expressions call, an ordered list of
              * `features` that build bodies, and the `parts` they are (every body that is not used up, when left
              * out). `id` is a UUID that stays with the document for life; `units` default to millimetres and
-             * `up` to `y`; `apis` records the kernel API its operations were written against.
+             * `up` to `y`; `apis` records the kernel API its operations were written against; `sheet` holds the
+             * defaults of every sheet body its features start.
              */
             interface DesignPartDocument extends DesignExtensible {
                 $schema?: string;
@@ -36690,6 +42844,8 @@ declare namespace Bit {
                 apis?: DesignApis;
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
+                sheet?: DesignSheetSettings;
                 features: DesignFeature[];
                 parts?: DesignPart[];
                 materials?: DesignMaterial[];
@@ -36792,6 +42948,21 @@ declare namespace Bit {
                 start?: DesignNumber;
             }
             /**
+             * Copies of a component turned about `axis` and moved along it, as the treads of a spiral stair or
+             * the flights of a screw conveyor: `count` occurrences, each turned `angle` degrees about the axis and
+             * moved `rise` along its direction from the one before, the first turned `start` degrees (0 by
+             * default) from where the component is placed. A negative `rise` moves against the direction, and a
+             * negative `angle` turns the other way; with more than one copy they are not both 0. The axis is in
+             * the assembly's own coordinates.
+             */
+            interface DesignHelicalComponentPattern {
+                axis: DesignAxis;
+                count: DesignNumber;
+                angle: DesignNumber;
+                rise: DesignNumber;
+                start?: DesignNumber;
+            }
+            /**
              * Copies of a component moved along `direction`: `count` occurrences, each `spacing` further on than
              * the one before, the first where the component is placed.
              */
@@ -36801,11 +42972,14 @@ declare namespace Bit {
                 count: DesignNumber;
             }
             /**
-             * How a component is placed several times: copies turned about an axis (`polar`) or moved along a
-             * direction (`linear`), each counted in the bill of materials.
+             * How a component is placed several times: copies turned about an axis (`polar`), turned about an
+             * axis and moved along it (`helical`), or moved along a direction (`linear`), each counted in the
+             * bill of materials and named `<id>.<n>` from 1.
              */
             type DesignComponentPattern = {
                 polar: DesignPolarComponentPattern;
+            } | {
+                helical: DesignHelicalComponentPattern;
             } | {
                 linear: DesignLinearComponentPattern;
             };
@@ -36830,7 +43004,8 @@ declare namespace Bit {
                 properties?: DesignProperties;
             }
             /**
-             * An assembly as data: named `parameters` and `configurations`, the `components` that place parts
+             * An assembly as data: named `parameters` and `configurations`, `functions` its expressions call,
+             * the `components` that place parts
              * and other assemblies, each built from a document given to the build with values this assembly's
              * parameters can drive, the `joints` that place them against each other, and the `connectors` it
              * publishes for the assemblies that place it, and its own `properties`, such as its part number,
@@ -36848,6 +43023,7 @@ declare namespace Bit {
                 requires?: string[];
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 components: DesignComponent[];
                 joints?: DesignJoint[];
                 connectors?: DesignAssemblyConnector[];
@@ -37022,6 +43198,382 @@ declare namespace Bit {
                 components?: DesignSectionComponent[];
             }
             /**
+             * One row of a shop's bend table: a sheet `thickness`, an inner bend `radius` and a bend `angle` in
+             * degrees, and what a bend of them takes, `value`: its K-factor, its bend allowance or its bend
+             * deduction, as `gives` says (`kFactor` when left out). Each number takes the default
+             * `occt.fabrication.sheetMetal.create.bendTableRow` gives it when left out.
+             */
+            interface DesignSheetBendTableRow {
+                thickness?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                gives?: "kFactor" | "allowance" | "deduction";
+                value?: DesignNumber;
+            }
+            /**
+             * The settings of a sheet, as `occt.fabrication.sheetMetal`'s start operations take them: its
+             * `thickness`, the inner `bendRadius` of its bends (the thickness when left out), the `kFactor` or
+             * the `bendTable` a bend that folds drawn material is laid out by, the `relief` beside a bend that
+             * stops short of an end of its edge (`rectangular`, `obround`, `tear` or `none`) with its
+             * `reliefWidth` and `reliefDepth`, the `cornerRelief` where mitred flanges meet and where a
+             * flange's or a hem's end meets a bend (`bendRegion`, `circular` or `square`) with its
+             * `cornerReliefSize`, and the shop's `minimumFlange` and
+             * `minimumRadius`. Each setting left out takes the start operation's default. The document's `sheet`
+             * gives the defaults of every sheet it starts, a material's makes it a gauge a start feature names,
+             * and a start feature's own settings lie over both; the sheet records them, so every later sheet
+             * feature inherits them unless it gives its own.
+             */
+            interface DesignSheetSettings {
+                thickness?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                bendTable?: DesignSheetBendTableRow[];
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+                minimumFlange?: DesignNumber;
+                minimumRadius?: DesignNumber;
+            }
+            /**
+             * What every feature that starts a sheet body shares: the sheet's settings, over those of the
+             * `gauge` it names, a material with a `sheet` block (or `{ "expr": "..." }` that gives one), over the
+             * document's `sheet`. A part whose body it starts takes the gauge as its material when it names none.
+             * Its regions are named by its id: the first `<id>`, then `<id>.2` and on, its bends `<id>.b1` and on.
+             * Every region's faces are named `inside` and `outside`, and every bend's `bend`, `bend.inner`,
+             * `bend.outer` and `bend.ends`, each also with the region's or the bend's name as `from`.
+             */
+            interface DesignSheetStartBase extends DesignFeatureBase, DesignSheetSettings {
+                gauge?: DesignText;
+            }
+            /**
+             * Starts a sheet body from the face the sketch `profile` draws, as
+             * `occt.fabrication.sheetMetal.plate` does: the face is the sheet's `inside` face and its thickness
+             * grows to its `back` (the default), its `front` or both sides `centered`. The faces through the
+             * thickness are named `walls`, each also with the sketch command it was drawn by as `from`.
+             */
+            interface DesignSheetPlateFeature extends DesignSheetStartBase {
+                type: "sheetPlate";
+                profile: string;
+                side?: "back" | "front" | "centered";
+            }
+            /**
+             * Starts a sheet body from the open outline of straight lines the sketch `profile` draws, as
+             * `occt.fabrication.sheetMetal.contour` does: every corner a bend, the outline run `length` along
+             * `direction` (the sketch's normal when left out), or half of it each way when `symmetric`. Each
+             * segment is a region. Its faces at the outline's ends are named `start` and `end`, and those where
+             * the run starts and stops `sides`.
+             */
+            interface DesignSheetContourFeature extends DesignSheetStartBase {
+                type: "sheetContour";
+                profile: string;
+                direction?: DesignPoint;
+                length?: DesignNumber;
+                side?: "left" | "right" | "centered";
+                symmetric?: boolean;
+            }
+            /**
+             * Starts a sheet body lofted between the outlines of two sketches, as
+             * `occt.fabrication.sheetMetal.loft` does: `bent`, each curved edge split into `facetsPerBend` flat
+             * facets joined by bends and a closed loft opened by a seam `gap` wide, or `formed`, one smooth region
+             * between open outlines of lines and arcs whose corners round at `filletRadius`. Its faces are named
+             * `start`, `end`, `sides`, `seam` and `reliefs`.
+             */
+            interface DesignSheetLoftFeature extends DesignSheetStartBase {
+                type: "sheetLoft";
+                profiles: [
+                    string,
+                    string
+                ];
+                side?: "inside" | "outside" | "centered";
+                method?: "bent" | "formed";
+                facetsPerBend?: DesignNumber;
+                gap?: DesignNumber;
+                filletRadius?: DesignNumber;
+            }
+            /**
+             * Starts a sheet body by carrying the open outline the sketch `profile` draws along the outline of
+             * straight segments the sketch `path` draws, as `occt.fabrication.sheetMetal.sweep` does, its runs
+             * meeting mitred at each corner of the path a `gap` apart. The mitres' faces are named `mitres`.
+             */
+            interface DesignSheetSweepFeature extends DesignSheetStartBase {
+                type: "sheetSweep";
+                profile: string;
+                path: string;
+                side?: "left" | "right" | "centered";
+                gap?: DesignNumber;
+            }
+            /**
+             * One more bend and straight run of a flange after its first: the bend's `angle` in degrees, the
+             * same way as the first when above 0 and the other way when below, the run's `length`, and the bend's
+             * inner `bendRadius` (the flange's when left out).
+             */
+            interface DesignSheetFlangeSegment {
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                bendRadius?: DesignNumber;
+            }
+            /**
+             * Bends a flange off each straight edge `edges` names on a region's inside face of the sheet body
+             * `body`. One edge is `occt.fabrication.sheetMetal.flange`: `angle`, `length` as `lengthReference`
+             * measures it, `direction` (`up` rises the way the inside face looks), `position` against the edge,
+             * the extents, the slanted sides, a `profile` of more bends and runs, an `outline` sketch of its last
+             * run (drawn on the plane z 0, x along the edge and y from the bend), the bend's own `bendRadius`,
+             * `kFactor` and relief, and where an end meets a bend already in the body, the relief at the
+             * `startCornerRelief` and `endCornerRelief` corners with their sizes. Several edges on one inside face are `flanges`: each runs its whole edge and
+             * neighbours meet mitred, `gap` apart, with the `cornerRelief` where their bends meet. Its faces are
+             * named as the API names them, by its id: `end`, `sides`, `legEnds`, `reliefs`, `corners` and `rim.1`
+             * on for one flange; `corners`, and each flange's own from 1 in the order of the edges, as `2.end`, for several.
+             * With an `outline`, each face along one of its edges is also a `rim`, with the sketch command that
+             * drew the edge as `from`, as a plate's `walls` are, so the name stays when corners are added before it.
+             * Its regions and bends are named as a start feature's.
+             */
+            interface DesignSheetFlangeFeature extends DesignFeatureBase {
+                type: "sheetFlange";
+                body: string;
+                edges: DesignEdgeReference;
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                lengthReference?: "outerSharp" | "innerSharp" | "tangent";
+                position?: "materialInside" | "materialOutside" | "bendOutside";
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                startSideAngle?: DesignNumber;
+                startSideOffset?: DesignNumber;
+                endSideAngle?: DesignNumber;
+                endSideOffset?: DesignNumber;
+                taperFrom?: "tangent" | "edge";
+                profile?: DesignSheetFlangeSegment[];
+                outline?: string;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
+                gap?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+            }
+            /**
+             * Folds the straight edge `edge` names on a region's inside face of the sheet body `body` back over
+             * the sheet, as `occt.fabrication.sheetMetal.hem` does: `closed` flat on it (the default), `open` with
+             * a `gap`, a `teardrop`, a `rolled` edge of `radius` or a `double` hem. Its end corners and its
+             * faces' names are a single flange's.
+             */
+            interface DesignSheetHemFeature extends DesignFeatureBase {
+                type: "sheetHem";
+                body: string;
+                edge: DesignEdgeReference;
+                style?: "closed" | "open" | "teardrop" | "rolled" | "double";
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "inside" | "outside";
+                gap?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
+            }
+            /**
+             * Folds the region whose inside face `face` names along the `line` through two points on its plane,
+             * at any angle to its outline, as `occt.fabrication.sheetMetal.bend` does; with an `offset` it jogs
+             * instead, two opposite bends that land the far side parallel. The `fixed` side of the line stays.
+             * The faces that moved are named `moved`; the region that moved and its bends are named by its id.
+             */
+            interface DesignSheetBendFeature extends DesignFeatureBase {
+                type: "sheetBend";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                offset?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Cuts a tongue `depth` long free on three sides of the hinge `line` on the plane of the region whose
+             * inside face `face` names, and bends it out, as `occt.fabrication.sheetMetal.lance` does. The slot's
+             * faces are named `walls`; the tongue and its bend are named by its id.
+             */
+            interface DesignSheetLanceFeature extends DesignFeatureBase {
+                type: "sheetLance";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                depth?: DesignNumber;
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Joins the sheet body `body` to the sheet body `to.body` with one bend, from the edge `edge` names on
+             * a region's inside face of the first to the edge `to.edge` names on one of the second, as
+             * `occt.fabrication.sheetMetal.join` does: cylindrical, or conical where `endRadius` differs from
+             * `bendRadius`. The second body is used up. Relief faces are named `reliefs`; the bend is named by its
+             * id.
+             */
+            interface DesignSheetJoinFeature extends DesignFeatureBase {
+                type: "sheetJoin";
+                body: string;
+                edge: DesignEdgeReference;
+                to: DesignSheetJoinTarget;
+                bendRadius?: DesignNumber;
+                endRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+            }
+            /**
+             * The sheet body a join joins to, `body`, and the edge `edge` names on a region's inside face of it,
+             * where the bend meets it.
+             */
+            interface DesignSheetJoinTarget {
+                body: string;
+                edge: DesignEdgeReference;
+            }
+            /**
+             * Closes the corner between two flanges of the sheet body `body` by extending their ends, as
+             * `occt.fabrication.sheetMetal.closeCorner` does: `ends` names each flange's end face at the corner,
+             * such as a flange's `legEnds` narrowed by a filter, and `kind` is `overlap` (the default),
+             * `underlap` or `butt`, `gap` apart.
+             */
+            interface DesignSheetCloseCornerFeature extends DesignFeatureBase {
+                type: "sheetCloseCorner";
+                body: string;
+                ends: [
+                    DesignFaceReference,
+                    DesignFaceReference
+                ];
+                kind?: "overlap" | "underlap" | "butt";
+                gap?: DesignNumber;
+            }
+            /**
+             * Rips a slot `gap` wide through the sheet body `body`: along the `line` through two points across
+             * the region whose inside face `face` names, in from its outline or a hole, as
+             * `occt.fabrication.sheetMetal.rip` does; or apart along the `edge` where two regions meet, as
+             * `occt.fabrication.sheetMetal.ripEdge` does. The slot's faces are named `walls`.
+             */
+            interface DesignSheetRipFeature extends DesignFeatureBase {
+                type: "sheetRip";
+                body: string;
+                face?: DesignFaceReference;
+                line?: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                edge?: DesignEdgeReference;
+                gap?: DesignNumber;
+            }
+            /**
+             * Adds the face the sketch `profile` draws on the plane of the region whose inside or outside face
+             * `face` names to that region as a tab of the sheet's thickness, as `occt.fabrication.sheetMetal.tab`
+             * does. A profile drawn on the outside face's plane is moved onto the inside face's plane first. The
+             * tab's faces through the thickness are named `walls`.
+             */
+            interface DesignSheetTabFeature extends DesignFeatureBase {
+                type: "sheetTab";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+            }
+            /**
+             * Cuts every closed outline the sketch `profile` draws on the face `face` names square through the
+             * sheet body `body`, or pockets it `depth` deep, as `occt.fabrication.sheetMetal.cut` does. Its faces
+             * are named `walls` and `floors`.
+             */
+            interface DesignSheetCutFeature extends DesignFeatureBase {
+                type: "sheetCut";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+                depth?: DesignNumber;
+            }
+            /**
+             * Rounds or bevels the blank corners of the region whose inside face `face` names, as
+             * `occt.fabrication.sheetMetal.roundCorners` does: every one of `kind` (`all`, `convex` or `concave`),
+             * or only the `corners` listed, `size` across, in `style` `round` or `bevel`. A corner is a point at it,
+             * or an edge reference of count 1 naming its edge through the thickness, such as the edge between two
+             * of a plate's `walls`, which follows the corner when parameters move it. The faces the corners became are
+             * named `rounds`.
+             */
+            interface DesignSheetRoundCornersFeature extends DesignFeatureBase {
+                type: "sheetRoundCorners";
+                body: string;
+                face: DesignFaceReference;
+                size?: DesignNumber;
+                kind?: "all" | "convex" | "concave";
+                corners?: (DesignPoint | DesignEdgeReference)[];
+                style?: "round" | "bevel";
+            }
+            /**
+             * Stamps forms of one `kind` into the face `face` names, as `occt.fabrication.sheetMetal.form` does:
+             * dimples, louvers, bridges or extruded holes at `points`, embosses along the closed outlines or beads
+             * along the paths the sketch `profile` draws, each kind with its own sizes. Every new face is named
+             * `forms`, and each form's also `<id>.<number>` from 1.
+             */
+            interface DesignSheetFormFeature extends DesignFeatureBase {
+                type: "sheetForm";
+                body: string;
+                face: DesignFaceReference;
+                kind?: "dimple" | "louver" | "bridge" | "extrudedHole" | "emboss" | "bead";
+                points?: DesignPoint[];
+                profile?: string;
+                along?: DesignPoint;
+                direction?: "up" | "down";
+                length?: DesignNumber;
+                width?: DesignNumber;
+                height?: DesignNumber;
+                depth?: DesignNumber;
+                diameter?: DesignNumber;
+                draft?: DesignNumber;
+                angle?: DesignNumber;
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            /**
+             * Presses gussets across the one bend whose faces `across` names, such as `{ "of": "lip", "role":
+             * "bend" }`, at each of `positions` along it, as `occt.fabrication.sheetMetal.gusset` does. Every new
+             * face is named `forms`, and each gusset's also `<id>.<number>` from 1.
+             */
+            interface DesignSheetGussetFeature extends DesignFeatureBase {
+                type: "sheetGusset";
+                body: string;
+                across: DesignFaceReference;
+                positions: DesignNumber[];
+                width?: DesignNumber;
+                depth?: DesignNumber;
+                bendRadius?: DesignNumber;
+            }
+            /**
              * A shape's principal axes of inertia as a frame at its centre of mass: the direction is the axis
              * the shape turns about most easily, the normal the axis it resists most. The moments are about the
              * direction, the frame's y axis and the normal, in that order, for a density of 1.
@@ -37160,6 +43712,95 @@ declare namespace Bit {
                 histories: ShapeHistory[];
             }
             /**
+             * What an annotation is: a `dimension`, a geometric `tolerance` or a `datum`.
+             * @beta
+             */
+            type DocumentAnnotationKind = "dimension" | "tolerance" | "datum";
+            /**
+             * The annotations a document holds, as a STEP AP242 file shows them, and the views the file saved,
+             * as `assembly.query.getDocumentAnnotations` reads them. Everything stands in the document's own
+             * axes and units, where `assembly.query.getShapeFromLabel` and the document's meshes put its parts.
+             * Experimental: the shape of this record may still change.
+             * @beta
+             */
+            interface DocumentAnnotations {
+                /** Every annotation, dimensions first, then tolerances, then datums; one of a part placed several times comes once for each placement. */
+                annotations: DocumentAnnotation[];
+                /** The views the file saved, each with the annotations it shows. */
+                views: DocumentSavedView[];
+                /** How many annotations and views were left out because the document held more than the kernel writes in one answer. */
+                leftOut: DocumentAnnotationsLeftOut;
+            }
+            /**
+             * One annotation as it is drawn: its label and what it is, the plane it stands in, and its
+             * presentation as lines and filled letters, placed where the parts it belongs to stand. Lengths
+             * are in the document's units; a number the file holds as infinite reads NaN.
+             * @beta
+             */
+            interface DocumentAnnotation {
+                /** The annotation's label in the document, the same as `assembly.query.getDocumentPmi` gives it. */
+                label: string;
+                /** Whether it is a dimension, a tolerance or a datum. */
+                kind: DocumentAnnotationKind;
+                /** Its type, such as `Size_Diameter` or `Flatness`, or a datum's letter; empty when the file names none. */
+                type: string;
+                /** The name of its presentation, empty when it has none. */
+                name: string;
+                /** The nominal value of a dimension or the value of a tolerance; 0 for a datum. */
+                value: number;
+                /** How many shapes it refers to; 0 for a note that stands by itself. */
+                attached: number;
+                /** The number of the product it belongs to, as the document's product tree numbers it; left out when it belongs to the model as a whole. */
+                product?: number | undefined;
+                /** Which placement of its product this copy stands at, counted from 0 in the order of the product tree; left out without a product. */
+                instance?: number | undefined;
+                /** The plane it stands in, when the file gives one. */
+                plane?: DocumentAnnotationPlane | undefined;
+                /** Where its text is attached, when the file gives that point. */
+                textPoint?: Base.Point3 | undefined;
+                /** Its drawn lines, each a polyline of points; empty without a presentation. */
+                lines: Base.Point3[][];
+                /** Its filled marks, letters above all, each a closed loop of points to fill under the even-odd rule, the first point not repeated. */
+                fills: Base.Point3[][];
+                /** The unit direction its filled marks face, the side they read from; given only with fills. */
+                facing?: Base.Vector3 | undefined;
+            }
+            /**
+             * The plane an annotation stands in: its `origin`, its unit `normal` and the unit `direction` of
+             * its X axis.
+             * @beta
+             */
+            interface DocumentAnnotationPlane {
+                origin: Base.Point3;
+                normal: Base.Vector3;
+                direction: Base.Vector3;
+            }
+            /**
+             * A view a file saved: its label and name, whether it projects in parallel, the `eye` point it looks
+             * from, the unit `direction` it looks along and the unit `up` of its picture, the `width` and
+             * `height` of its window in the document's units, and the labels of the annotations it shows.
+             * @beta
+             */
+            interface DocumentSavedView {
+                label: string;
+                name: string;
+                isParallel: boolean;
+                eye: Base.Point3;
+                direction: Base.Vector3;
+                up: Base.Vector3;
+                width: number;
+                height: number;
+                annotations: string[];
+            }
+            /**
+             * How many annotations and how many views a document holds beyond what one answer carries.
+             * @beta
+             */
+            interface DocumentAnnotationsLeftOut {
+                annotations: number;
+                views: number;
+            }
+            /**
              * The two texts of an OBJ export: `obj`, the mesh, and `mtl`, the material library its `mtllib`
              * line names, empty when the shapes carry no colours or materials.
              */
@@ -37170,7 +43811,8 @@ declare namespace Bit {
             /**
              * The product manufacturing information a document holds, as a STEP AP242 file brings it along: its
              * dimensions, its geometric tolerances and the datums the tolerances refer to. Each names the shapes
-             * it applies to by their labels, which `assembly.query.getShapeFromLabel` reads.
+             * it applies to by their labels, which `assembly.query.getShapeFromLabel` reads, and as the part and
+             * index `assembly.manager.addDocumentPmi` takes, so what is read can be written again.
              */
             interface DocumentPmi {
                 dimensions: PmiDimension[];
@@ -37196,11 +43838,24 @@ declare namespace Bit {
                 upperBound?: number | undefined;
                 shapes: string[];
                 otherShapes: string[];
+                /**
+                 * `shapes` as `assembly.manager.addDocumentPmi` takes them: each a part's label and which face,
+                 * edge or vertex of it, counted as the open getters count them; empty when one of them is not a
+                 * part or a face, edge or vertex of one.
+                 * @beta
+                 */
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
+                /**
+                 * `otherShapes` in the same form as `shapeRefs`.
+                 * @beta
+                 */
+                otherShapeRefs: Inputs.OCCT.PmiShapeDto[];
             }
             /**
              * A geometric tolerance: its label, its kind, such as `Flatness` or `Position`, its name, its value
              * in the document's length unit (NaN when not finite), the labels of the shapes it applies to, and
-             * the labels of the datums it refers to, which `datums` of the same `DocumentPmi` describes.
+             * the labels of the datums it refers to, primary first, which `datums` of the same `DocumentPmi`
+             * describes.
              */
             interface PmiTolerance {
                 label: string;
@@ -37209,14 +43864,45 @@ declare namespace Bit {
                 value: number;
                 shapes: string[];
                 datums: string[];
+                /**
+                 * `shapes` as `assembly.manager.addDocumentPmi` takes them, as a dimension's `shapeRefs` gives them.
+                 * @beta
+                 */
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
+                /**
+                 * The letters of the datums `datums` names, in the same order.
+                 * @beta
+                 */
+                datumLetters: string[];
+                /**
+                 * True when the tolerance zone is a cylinder, written with the diameter sign before the value.
+                 * @beta
+                 */
+                diameterZone: boolean;
+                /**
+                 * The material condition the tolerance applies at; `none` when it has none.
+                 * @beta
+                 */
+                material: Inputs.OCCT.pmiMaterialConditionEnum;
             }
             /**
-             * A datum: its label, its name, such as `A`, and the labels of the shapes it is taken from.
+             * A datum: its label, its name, such as `A`, and the labels of the shapes it is taken from. A STEP
+             * file read back gives each datum once, under the label every tolerance's `datums` names.
              */
             interface PmiDatum {
                 label: string;
                 name: string;
                 shapes: string[];
+                /**
+                 * Its letter, the same as `name`, as `assembly.manager.addDocumentPmi` takes it.
+                 * @beta
+                 */
+                letter: string;
+                /**
+                 * `shapes` as `assembly.manager.addDocumentPmi` takes them, as a dimension's `shapeRefs` gives them.
+                 * @beta
+                 */
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
             }
             /**
              * A shape paired with a stable identifier. Operations that return many shapes use it so a
@@ -37255,6 +43941,73 @@ declare namespace Bit {
                  * its normal along the axis and its direction toward the first tooth.
                  */
                 frames: Record<string, Base.Frame>;
+            }
+            /**
+             * What `operations.thickenPlanarShell` made of one face: its thickness, how its edges joined its
+             * neighbours, and what became of its holes.
+             */
+            interface PlanarThickenedFace {
+                /**
+                 * The face's position in the order the shape's faces are listed, from 0.
+                 */
+                face: number;
+                /**
+                 * The thickness the face was given, in model units.
+                 */
+                thickness: number;
+                /**
+                 * How many of its edges were mitred to a neighbour at an angle.
+                 */
+                mitres: number;
+                /**
+                 * How many of its edges were cut square to a coplanar neighbour.
+                 */
+                squareCuts: number;
+                /**
+                 * How many of its edges were free and walled square to the face.
+                 */
+                walls: number;
+                /**
+                 * How many of its holes became tunnels through the thickness.
+                 */
+                tunnels: number;
+                /**
+                 * The holes left out because their tunnel would cut a mitre or a side, as positions among the
+                 * face's holes, from 0.
+                 */
+                closedHoles: number[];
+            }
+            /**
+             * What `operations.thickenPlanarShellWithReport` made of each face, and how the pieces met.
+             */
+            interface PlanarThickeningReport {
+                /**
+                 * One entry a face, in the order the shape's faces are listed.
+                 */
+                faces: PlanarThickenedFace[];
+                /**
+                 * How many corner faces close the solid where two pieces' corners at the end of a shared edge lie
+                 * apart, as at a free edge between faces of different thicknesses.
+                 */
+                openCorners: number;
+                /**
+                 * The distance below which two corners of the faces counted as one, in model units.
+                 */
+                tolerance: number;
+            }
+            /**
+             * The solid `operations.thickenPlanarShellWithReport` made, with its report.
+             */
+            interface ShapeWithPlanarThickeningReport<T> {
+                /**
+                 * The solid, a compound of solids for faces in groups that share no edge, or a compound of one
+                 * solid a face.
+                 */
+                shape: T;
+                /**
+                 * What each face became, and how the pieces met.
+                 */
+                report: PlanarThickeningReport;
             }
             /**
              * One sub-shape with something wrong: its kind, its index as the getter of that kind numbers it
@@ -37317,6 +44070,376 @@ declare namespace Bit {
             interface HiddenLinesResult<T> {
                 visible: T;
                 hidden: T;
+            }
+            /**
+             * The edges of a view of a shape sorted by kind, each a drawing on the XZ plane. `sharp` holds the
+             * edges where two faces meet at an angle and the free edges, `outline` the silhouettes of curved
+             * faces, which are no edge of the shape, and `smooth` the edges where faces meet without a crease.
+             * Those three are the edges the eye sees; `hiddenSharp`, `hiddenOutline` and `hiddenSmooth` are the
+             * same kinds where faces cover them.
+             */
+            interface HiddenLinesByKindResult<T> {
+                sharp: T;
+                outline: T;
+                smooth: T;
+                hiddenSharp: T;
+                hiddenOutline: T;
+                hiddenSmooth: T;
+            }
+            /**
+             * Shapes cut by the plane of a frame with their cut faces hatched, as
+             * `operations.hatchedSectionByFrame` gives them: the `frame`, squared, and for each shape in the
+             * order given, its cut faces. The hatches stand in the frame's own coordinates, its direction along
+             * X and the normal crossed with the direction along Y, so they write to DXF or SVG beside
+             * `operations.hiddenLines` drawn with the same frame. What lies on the side the frame's normal
+             * points to is the side taken away.
+             * @beta
+             */
+            interface HatchedSection<T> {
+                frame: Base.Frame;
+                shapes: HatchedSectionShape<T>[];
+            }
+            /**
+             * The cut faces of one shape of a hatched section, all hatched at its `angle`; a shape the plane
+             * misses has no `caps`.
+             * @beta
+             */
+            interface HatchedSectionShape<T> {
+                angle: number;
+                caps: HatchedSectionCap<T>[];
+            }
+            /**
+             * One cut face of a hatched section: the `face` in 3D, its hatch lines as straight edges lying in
+             * the face's plane, in one compound, and the `hatch` as drawing data - the face's outer and inner
+             * boundaries in the frame's coordinates with the pattern, angle and spacing - which a drawing
+             * part's `hatches` takes.
+             * @beta
+             */
+            interface HatchedSectionCap<T> {
+                face: T;
+                lines: T;
+                hatch: IO.DrawingHatchDto;
+            }
+            /**
+             * A sheet metal part: a solid of one thickness whose flat regions are joined by bends, with the
+             * record every later sheet metal operation reads. Each operation takes a part and returns a new
+             * one; the part it was given stays as it was.
+             */
+            interface SheetPart<T> extends ShapeWithRoles<T> {
+                /**
+                 * The solid.
+                 */
+                shape: T;
+                /**
+                 * The faces the operation that made the part added, by role, such as a flange's `end` and
+                 * `reliefs`: for each role, the indexes of its faces as `shapes.face.getFaces` numbers them, in
+                 * ascending order.
+                 */
+                roles: Record<string, number[]>;
+                /**
+                 * Each flat region's frame, by the region's name: its origin on the plane of the inside face, its
+                 * normal through the material toward the outside face.
+                 */
+                frames: Record<string, Base.Frame>;
+                /**
+                 * The sheet's record as JSON text, which the next operation reads. Parse it as a `SheetRecord` to
+                 * read its thickness, settings, regions, bends, seams and forms.
+                 */
+                record: string;
+                /**
+                 * How the part is drawn, its faces grouped by kind, when `fabrication.sheetMetal.colorByKind` gave it one. An
+                 * operation reads no appearance and returns its part without one, since it numbers the faces anew.
+                 */
+                appearance?: DesignBuiltAppearance;
+            }
+            /**
+             * What `fabrication.sheetMetal.check` found: whether a part and its record still make a sheet of one
+             * thickness, and why not.
+             */
+            interface SheetCheckReport {
+                /**
+                 * True when the part is one valid solid that its record describes, and nothing has been added to
+                 * or taken from its layers.
+                 */
+                isSheet: boolean;
+                /**
+                 * Each reason the part is not a sheet, one sentence each, naming the region, bend or face; a
+                 * record that no longer matches the shape is the one problem.
+                 */
+                problems: string[];
+                /**
+                 * Notes that leave it a sheet, such as a bend tighter than the sheet's `minimumRadius`.
+                 */
+                warnings: string[];
+            }
+            /**
+             * The faces of one layer pair of a sheet: the inside layer and the outside layer, each as face
+             * indexes in the order `shapes.face.getFaces` numbers them.
+             */
+            interface SheetRecordFaces {
+                /**
+                 * The faces on the inside layer.
+                 */
+                inside: number[];
+                /**
+                 * The faces on the outside layer, a thickness away.
+                 */
+                outside: number[];
+            }
+            /**
+             * A flat region of a sheet: one of the flat areas its bends join.
+             */
+            interface SheetRecordRegion {
+                /**
+                 * The region's name, unique among the record's regions and formed regions.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the region.
+                 */
+                feature: string;
+                /**
+                 * The region's frame: its origin on the plane of the inside face, its normal through the
+                 * material toward the outside face.
+                 */
+                frame: Base.Frame;
+                /**
+                 * The region's inside and outside faces.
+                 */
+                faces: SheetRecordFaces;
+            }
+            /**
+             * A line in space: a point on it and its direction.
+             */
+            interface SheetRecordAxis {
+                /**
+                 * A point on the line.
+                 */
+                origin: Base.Point3;
+                /**
+                 * The line's direction.
+                 */
+                direction: Base.Vector3;
+            }
+            /**
+             * The faces of one bend: its concave and convex faces and its faces at the two ends of its span.
+             */
+            interface SheetRecordBendFaces {
+                /**
+                 * The concave faces.
+                 */
+                inner: number[];
+                /**
+                 * The convex faces.
+                 */
+                outer: number[];
+                /**
+                 * The faces at the two ends of the span.
+                 */
+                ends: number[];
+            }
+            /**
+             * The bend allowance a bend was made with.
+             */
+            interface SheetRecordAllowance {
+                /**
+                 * Where the neutral layer lies: a share of the thickness from the concave face.
+                 */
+                kFactor: number;
+            }
+            /**
+             * A bend of a sheet: the band that joins two regions, turning about an axis.
+             */
+            interface SheetRecordBend {
+                /**
+                 * The bend's name, unique among the record's bends.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the bend.
+                 */
+                feature: string;
+                /**
+                 * The two regions the bend joins, in the order it was built: the one that stayed, then the one
+                 * that moved.
+                 */
+                regions: [
+                    string,
+                    string
+                ];
+                /**
+                 * The bend's axis, its direction along the span.
+                 */
+                axis: SheetRecordAxis;
+                /**
+                 * Where the bend starts and ends along its axis, measured from the axis' origin.
+                 */
+                span: [
+                    number,
+                    number
+                ];
+                /**
+                 * How far the bend turns from flat, in degrees.
+                 */
+                angle: number;
+                /**
+                 * Which way the bend turns: `up`, toward the side the first region's inside face looks at, or
+                 * `down`.
+                 */
+                direction: "up" | "down";
+                /**
+                 * The radius of the concave face; for a conical bend, at the start of its span.
+                 */
+                innerRadius: number;
+                /**
+                 * A conical bend's inner radius at the end of its span. Left out for a bend of one radius.
+                 */
+                innerRadiusEnd?: number;
+                /**
+                 * How each end of the span is cut: `square` or `helical`.
+                 */
+                ends: [
+                    "square" | "helical",
+                    "square" | "helical"
+                ];
+                /**
+                 * The bend's faces.
+                 */
+                faces: SheetRecordBendFaces;
+                /**
+                 * The K-factor the bend was made with, when its shape or its settings name one.
+                 */
+                allowance?: SheetRecordAllowance;
+            }
+            /**
+             * Two regions of a sheet that meet without a bend: a rip's gap, or a closed corner's butt, overlap
+             * or underlap.
+             */
+            interface SheetRecordSeam {
+                /**
+                 * The seam's name, unique among the record's seams.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the seam.
+                 */
+                feature: string;
+                /**
+                 * How the two regions meet.
+                 */
+                kind: "rip" | "butt" | "overlap" | "underlap";
+                /**
+                 * The two regions that meet.
+                 */
+                regions: [
+                    string,
+                    string
+                ];
+                /**
+                 * The gap left between them, in model units.
+                 */
+                gap: number;
+            }
+            /**
+             * A form stamped into a sheet, such as a louver, a dimple or a bead.
+             */
+            interface SheetRecordForm {
+                /**
+                 * The form's name, unique among the record's forms.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made the form.
+                 */
+                feature: string;
+                /**
+                 * What the form is, such as `louver`.
+                 */
+                kind: string;
+                /**
+                 * Where the form sits.
+                 */
+                at: Base.Frame;
+                /**
+                 * The form's faces.
+                 */
+                faces: number[];
+            }
+            /**
+             * One segment of a formed region's profile: a line's start and end, or an arc's start, the point
+             * halfway along it and its end.
+             */
+            type SheetRecordSegment = [
+                Base.Point3,
+                Base.Point3
+            ] | [
+                Base.Point3,
+                Base.Point3,
+                Base.Point3
+            ];
+            /**
+             * A formed region of a sheet: a smooth region ruled between two profiles, neither flat nor a bend.
+             */
+            interface SheetRecordFormed {
+                /**
+                 * The formed region's name, unique among the record's regions and formed regions.
+                 */
+                id: string;
+                /**
+                 * The name of the feature that made it.
+                 */
+                feature: string;
+                /**
+                 * Its inside and outside faces, the inside layer on the side the profiles curve toward.
+                 */
+                faces: SheetRecordFaces;
+                /**
+                 * The two profiles it is ruled between, segment by segment: segment `i` of one to segment `i`
+                 * of the other.
+                 */
+                profiles: [
+                    SheetRecordSegment[],
+                    SheetRecordSegment[]
+                ];
+            }
+            /**
+             * What a sheet metal part is made of, as the `record` of a `SheetPart` holds it once parsed: its
+             * regions, bends, seams, forms and formed regions by name, each with its faces as `shapes.face.getFaces`
+             * numbers them.
+             */
+            interface SheetRecord {
+                /**
+                 * The record's format, 1.
+                 */
+                version: number;
+                /**
+                 * The sheet's thickness, in model units.
+                 */
+                thickness: number;
+                /**
+                 * The sheet's settings, which later operations inherit unless they give their own.
+                 */
+                settings: Record<string, unknown>;
+                /**
+                 * The flat regions.
+                 */
+                regions: SheetRecordRegion[];
+                /**
+                 * The bends joining them.
+                 */
+                bends: SheetRecordBend[];
+                /**
+                 * The regions that meet without a bend.
+                 */
+                seams: SheetRecordSeam[];
+                /**
+                 * The stamped forms.
+                 */
+                forms: SheetRecordForm[];
+                /**
+                 * The formed regions. Left out when the sheet has none.
+                 */
+                formed?: SheetRecordFormed[];
             }
             /**
              * A straight segment from the current point to `to`, which is a sketch point, or an offset from the
@@ -37498,6 +44621,434 @@ declare namespace Bit {
                 width: number;
                 height: number;
                 center: Base.Point3;
+            }
+            /**
+             * One piece `patterns.voronoi.frames3d` built: a flat frame, the face between two cells or between a
+             * cell and the solid's boundary with its window, or with a `wall` one cell's hollow solid.
+             */
+            interface VoronoiFramePiece extends VoronoiPiece {
+                /**
+                 * For a flat frame with `shrink` `scale`, the scale its window was made with: the setting, or the
+                 * mean of its cells' sizes after the rule that keeps a face whole or caps it at 0.999.
+                 */
+                scale?: number;
+                /**
+                 * For a flat frame with `shrink` `inset`, the inset its window was made with: the setting, or the
+                 * mean of its cells' sizes.
+                 */
+                inset?: number;
+                /**
+                 * For a flat frame, whether it has a window; a face too small for one, or closed by its size, stays
+                 * whole. Left out with a `wall`.
+                 */
+                window?: boolean;
+                /**
+                 * With a `wall`, whether the cell is hollow; a cell its wall would leave nothing of stays solid.
+                 */
+                hollow?: boolean;
+                /**
+                 * With a `wall`, how many windows the cell opens.
+                 */
+                windows?: number;
+                /**
+                 * With a `wall`, how many of the cell's windows were closed: a face too small for its window at
+                 * either end, or one whose neighbour stayed solid.
+                 */
+                closedWindows?: number;
+            }
+            /**
+             * What `patterns.voronoi.frames3d` built for each seed's cell and each frame or hollow cell.
+             */
+            interface VoronoiFramesReport extends VoronoiReport<VoronoiCell3d> {
+                /**
+                 * One entry a child of the compound, in order: a frame, or with a `wall` a cell.
+                 */
+                pieces: VoronoiFramePiece[];
+            }
+            /**
+             * One piece `patterns.voronoi.beams2d` or `patterns.voronoi.beams3d` built: a beam or the sphere at a
+             * node.
+             */
+            interface VoronoiBeamPiece extends VoronoiPiece {
+                /**
+                 * For a beam, its position in the report's `struts`; left out for a sphere.
+                 */
+                strut?: number;
+                /**
+                 * For a sphere, its node's position in the report's `nodes`; left out for a beam.
+                 */
+                node?: number;
+                /**
+                 * The beam's or the sphere's radius.
+                 */
+                radius: number;
+            }
+            /**
+             * The beams as plain data, ready for analysis or a lattice of another kind: the nodes, the struts
+             * between them and their radii.
+             */
+            interface VoronoiBeamGraph {
+                /**
+                 * Every end of a beam once, ends that coincide joined into one node.
+                 */
+                nodes: Base.Point3[];
+                /**
+                 * One pair of node positions a beam, from its edge's start to its end.
+                 */
+                struts: [
+                    number,
+                    number
+                ][];
+                /**
+                 * One radius a beam, in the order of `struts`.
+                 */
+                radii: number[];
+                /**
+                 * One radius a node, in the order of `nodes`: its sphere's, or its widest beam's.
+                 */
+                nodeRadii: number[];
+            }
+            /**
+             * What `patterns.voronoi.beams2d` or `patterns.voronoi.beams3d` built for each seed's cell and each
+             * beam and sphere, with the beams as a graph.
+             */
+            interface VoronoiBeamsReport<C extends VoronoiCellBase> extends VoronoiReport<C>, VoronoiBeamGraph {
+                /**
+                 * One entry a child of the compound: the beams first, then the spheres.
+                 */
+                pieces: VoronoiBeamPiece[];
+                /**
+                 * How many curved pieces of a face's boundary, such as the arcs of a hole, got no beam.
+                 */
+                skippedCurves: number;
+            }
+            /**
+             * What `patterns.voronoi.beams2d` built in a face, with each cell's area.
+             */
+            type VoronoiBeamsReport2d = VoronoiBeamsReport<VoronoiCell2d>;
+            /**
+             * What `patterns.voronoi.beams3d` built in a solid, with each cell's volume.
+             */
+            type VoronoiBeamsReport3d = VoronoiBeamsReport<VoronoiCell3d>;
+            /**
+             * What became of a cell's void in `patterns.voronoi.foam`: `made`; `closed`, its size of 0.001 or less
+             * or a shrink that left nothing; `notInside`, a cell not wholly inside a solid that is not convex;
+             * `tooClose`, a void nearer the solid's outside than the skin; `noCell`, its seed has no built cell.
+             */
+            type VoronoiVoidFate = "made" | "closed" | "notInside" | "tooClose" | "noCell";
+            /**
+             * One seed's cell in a foam, with its void.
+             */
+            interface VoronoiFoamCell extends VoronoiCell3d {
+                /**
+                 * The void's exact volume, or null when the cell has none.
+                 */
+                void: number | null;
+                /**
+                 * Whether the void was made, and why not.
+                 */
+                voidFate: VoronoiVoidFate;
+                /**
+                 * With `shrink` `scale`, the scale the void was made with; left out for a cell with no void.
+                 */
+                scale?: number;
+                /**
+                 * With `shrink` `inset`, the inset the void was made with; left out for a cell with no void.
+                 */
+                inset?: number;
+                /**
+                 * How many windows the cell's void opens; 0 without `windows`.
+                 */
+                windows: number;
+            }
+            /**
+             * What `patterns.voronoi.foam` made of each seed's cell, the skin it kept and the windows it opened.
+             */
+            interface VoronoiFoamReport extends VoronoiReport<VoronoiFoamCell> {
+                /**
+                 * The distance every void keeps from the solid's outside.
+                 */
+                skin: number;
+                /**
+                 * How many windows join two voids.
+                 */
+                windows: number;
+                /**
+                 * How many windows open a void through the solid's own faces.
+                 */
+                wallWindows: number;
+            }
+            /**
+             * The frames `patterns.voronoi.frames3dWithReport` built, with their report.
+             */
+            interface ShapeWithVoronoiFramesReport<T> {
+                /**
+                 * The compound of the frames, or with a `wall` of the hollow cells.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and frame.
+                 */
+                report: VoronoiFramesReport;
+            }
+            /**
+             * The beams `patterns.voronoi.beams2dWithReport` built in a face, with their report and graph.
+             */
+            interface ShapeWithVoronoiBeamsReport2d<T> {
+                /**
+                 * The compound of the beams and spheres, or of the edges with `build` `graph`.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed, beam and sphere, and the beams as a graph.
+                 */
+                report: VoronoiBeamsReport2d;
+            }
+            /**
+             * The beams `patterns.voronoi.beams3dWithReport` built in a solid, with their report and graph.
+             */
+            interface ShapeWithVoronoiBeamsReport3d<T> {
+                /**
+                 * The compound of the beams and spheres, or of the edges with `build` `graph`.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed, beam and sphere, and the beams as a graph.
+                 */
+                report: VoronoiBeamsReport3d;
+            }
+            /**
+             * The foam `patterns.voronoi.foamWithReport` made, with its report.
+             */
+            interface ShapeWithVoronoiFoamReport<T> {
+                /**
+                 * The one solid, its voids as inner shells, those joined through windows one shell a group.
+                 */
+                shape: T;
+                /**
+                 * What became of each seed's cell and void, the skin kept and the windows opened.
+                 */
+                report: VoronoiFoamReport;
+            }
+            /**
+             * An affector `patterns.voronoi.affector` made: a shape whose nearness grades seeds, sizes, weights or
+             * factors through `patterns.voronoi.field` and the seed methods.
+             */
+            interface VoronoiAffector<T> {
+                /**
+                 * The shape whose nearness counts.
+                 */
+                shape: T;
+                /**
+                 * How far its influence reaches, in model units.
+                 */
+                radius: number;
+                /**
+                 * Its influence at the shape itself, from 0 to 1.
+                 */
+                strength: number;
+                /**
+                 * How its influence falls from `strength` to 0 at `radius`.
+                 */
+                falloff: OCCT.voronoiFalloffEnum;
+                /**
+                 * How its shape is measured.
+                 */
+                mode: OCCT.voronoiAffectorModeEnum;
+            }
+            /**
+             * What became of a seed: `built`, its cell was made; `empty`, its cell holds no part of the face or
+             * solid, as a seed far outweighed by its neighbours has none; `merged`, it was too close to an
+             * earlier seed and merged into it; `dropped`, it lay outside and was dropped.
+             */
+            type VoronoiCellState = "built" | "empty" | "merged" | "dropped";
+            /**
+             * Where a built cell lies against the face or solid: `inside`, cut to it exactly, with no boolean;
+             * `crossing`, across its boundary, and cut to it by a boolean; `outside`, wholly beyond it.
+             */
+            type VoronoiCellPlacement = "inside" | "outside" | "crossing";
+            /**
+             * What became of a seed's hole in `patterns.voronoi.perforate`: `made`; `consumed`, the scale or inset left
+             * nothing of it, or its factor of 0.001 or less kept the cell closed; `tooClose`, it would have come
+             * closer than the margin to the face's outline or its own holes; `noCell`, its seed has no built cell.
+             */
+            type VoronoiHoleFate = "made" | "consumed" | "tooClose" | "noCell";
+            /**
+             * One piece of the shape a `voronoi` method made: a child of the compound, in order, or a hole of a
+             * perforated face, in the order of its seeds.
+             */
+            interface VoronoiPiece {
+                /**
+                 * The seeds whose cells the piece belongs to or lies between, as positions in the seed list: the
+                 * one cell of a face, solid or hole; the cells either side of an edge or face; every cell round an
+                 * edge in space; or the seeds a Delaunay edge or triangle joins.
+                 */
+                seeds: number[];
+                /**
+                 * The walls the piece lies on: the face's edges, numbered as `shapes.edge.getEdges` numbers them,
+                 * or the solid's faces, numbered as `shapes.face.getFaces` numbers them. Empty for a piece inside.
+                 */
+                walls: number[];
+            }
+            /**
+             * One seed's cell, as every `voronoi` report gives it.
+             */
+            interface VoronoiCellBase {
+                /**
+                 * The seed's position in the seed list.
+                 */
+                seed: number;
+                /**
+                 * What became of the seed.
+                 */
+                state: VoronoiCellState;
+                /**
+                 * For a merged seed, the position of the seed it was merged into; left out otherwise.
+                 */
+                mergedInto?: number;
+                /**
+                 * For a built cell, where it lies against the face or solid; left out otherwise.
+                 */
+                placement?: VoronoiCellPlacement;
+                /**
+                 * For a built cell, its centroid; left out otherwise.
+                 */
+                centroid?: Base.Point3;
+                /**
+                 * The positions in the report's `pieces` of every piece the seed belongs to.
+                 */
+                pieces: number[];
+            }
+            /**
+             * One seed's cell in a face.
+             */
+            interface VoronoiCell2d extends VoronoiCellBase {
+                /**
+                 * The cell's area, 0 for a cell not built. `patterns.voronoi.cells2d` gives it inside the face; the Delaunay
+                 * and perforation reports give a crossing cell's area before the face cuts it.
+                 */
+                area: number;
+            }
+            /**
+             * One seed's cell in a solid.
+             */
+            interface VoronoiCell3d extends VoronoiCellBase {
+                /**
+                 * The cell's volume inside the solid, 0 for a cell not built.
+                 */
+                volume: number;
+            }
+            /**
+             * What became of one seed's hole.
+             */
+            interface VoronoiHole {
+                /**
+                 * Whether the hole was made, and why not.
+                 */
+                fate: VoronoiHoleFate;
+                /**
+                 * For a made hole with `shrink` `scale`, the scale it was made with: the setting, or its seed's
+                 * factor, 0.999 for a factor of 0.999 or more.
+                 */
+                scale?: number;
+                /**
+                 * For a made hole with `shrink` `inset`, the inset it was made with: the setting, or its seed's
+                 * factor.
+                 */
+                inset?: number;
+                /**
+                 * For a made hole, its exact area, its rounded corners included.
+                 */
+                area?: number;
+                /**
+                 * For a made hole, how many of its corners took a smaller radius than the one asked, because it
+                 * did not fit.
+                 */
+                reducedCorners?: number;
+                /**
+                 * For a made hole, the smallest radius any of its corners took; the radius asked when none was
+                 * reduced.
+                 */
+                smallestRadius?: number;
+            }
+            /**
+             * One seed's cell in a perforated face, with its hole.
+             */
+            interface VoronoiPerforatedCell extends VoronoiCell2d {
+                /**
+                 * What became of the seed's hole.
+                 */
+                hole: VoronoiHole;
+            }
+            /**
+             * What a `voronoi` method built, for each seed in the order of the seeds and for each piece of the
+             * shape in its order, with the number of booleans it took.
+             */
+            interface VoronoiReport<C extends VoronoiCellBase> {
+                /**
+                 * One entry a seed, in the order of the seeds.
+                 */
+                cells: C[];
+                /**
+                 * One entry a piece of the shape, in its order.
+                 */
+                pieces: VoronoiPiece[];
+                /**
+                 * How many cells crossed the face's or solid's boundary and were cut to it by a boolean; 0 when
+                 * every cell was cut exactly.
+                 */
+                booleans: number;
+            }
+            /**
+             * What `patterns.voronoi.cells2d` or `patterns.voronoi.delaunay2d` built in a face, with each cell's area.
+             */
+            type VoronoiReport2d = VoronoiReport<VoronoiCell2d>;
+            /**
+             * What `patterns.voronoi.cells3d` built in a solid, with each cell's volume.
+             */
+            type VoronoiReport3d = VoronoiReport<VoronoiCell3d>;
+            /**
+             * What `patterns.voronoi.perforate` made of each seed's cell and hole.
+             */
+            type VoronoiPerforationReport = VoronoiReport<VoronoiPerforatedCell>;
+            /**
+             * A shape a `voronoi` method made in a face, with its report.
+             */
+            interface ShapeWithVoronoiReport2d<T> {
+                /**
+                 * The compound of the pieces.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and piece.
+                 */
+                report: VoronoiReport2d;
+            }
+            /**
+             * A shape `patterns.voronoi.cells3dWithReport` made in a solid, with its report.
+             */
+            interface ShapeWithVoronoiReport3d<T> {
+                /**
+                 * The compound of the pieces.
+                 */
+                shape: T;
+                /**
+                 * What was built for each seed and piece.
+                 */
+                report: VoronoiReport3d;
+            }
+            /**
+             * A face `patterns.voronoi.perforateWithReport` perforated, with its report.
+             */
+            interface ShapeWithPerforationReport<T> {
+                /**
+                 * The face with its holes.
+                 */
+                shape: T;
+                /**
+                 * What became of each seed's cell and hole.
+                 */
+                report: VoronoiPerforationReport;
             }
         }
     }
@@ -49358,9 +56909,9 @@ declare namespace Bit {
         /**
          * Builds each root of a recipe as a solid placed by its matrix, in root order.
          *
-         * Shared nodes are built once. An invalid recipe throws; a root the kernel cannot build, such as
-         * an open mesh, throws unless `emptyWhenFailed` is set. A cut within `tolerance` of a side of the
-         * box of what it cuts goes through it.
+         * Shared nodes are built once. An invalid recipe throws; a root the kernel cannot build throws
+         * unless `emptyWhenFailed` is set. A cut ending within `tolerance` of a side of the bounding box,
+         * or of a face its end lies wholly on, goes through.
          * @param inputs - The recipe, how finely circles are divided, and whether Z turns into Y
          * @returns One solid per root, in root order
          * @group build
@@ -49369,7 +56920,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const recipe = await bitbybit.ifc.geometry.recipe({ model });
-         * const solids = await bitbybit.manifold.recipes.build({ recipe, adjustZtoY: true, emptyWhenFailed: true });
+         * const solids = await bitbybit.manifold.recipes.build({ recipe, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp, emptyWhenFailed: true });
          * ```
          */
         build(inputs: Inputs.Manifold.BuildRecipeDto): Promise<Inputs.Manifold.ManifoldPointer[]>;
@@ -49387,7 +56938,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const recipe = await bitbybit.ifc.geometry.recipe({ model });
-         * const { meshes, placements } = await bitbybit.manifold.recipes.meshes({ recipe, adjustZtoY: true, emptyWhenFailed: true });
+         * const { meshes, placements } = await bitbybit.manifold.recipes.meshes({ recipe, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp, emptyWhenFailed: true });
          * ```
          */
         meshes(inputs: Inputs.Manifold.BuildRecipeMeshesDto): Promise<Inputs.Manifold.RecipeMeshesDto>;
@@ -49404,10 +56955,10 @@ declare namespace Bit {
          * @drawable true
          * @example
          * ```typescript
-         * const solids = await bitbybit.manifold.recipes.build({ recipe, adjustZtoY: true, emptyWhenFailed: true });
+         * const solids = await bitbybit.manifold.recipes.build({ recipe, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp, emptyWhenFailed: true });
          * const meshes = await bitbybit.manifold.manifold.manifoldsToMeshes({ manifolds: solids });
          * const open = meshes.flatMap((mesh, index) => mesh.triVerts.length === 0 ? [index] : []);
-         * const surfaces = await bitbybit.manifold.recipes.surfaceMeshes({ recipe, roots: open, adjustZtoY: true });
+         * const surfaces = await bitbybit.manifold.recipes.surfaceMeshes({ recipe, roots: open, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * ```
          */
         surfaceMeshes(inputs: Inputs.Manifold.RecipeSurfaceMeshesDto): Promise<Inputs.Manifold.DecomposedManifoldMeshDto[]>;
@@ -51209,9 +58760,10 @@ declare namespace Bit {
      * Assemblies as OpenCascade documents: a document holds parts, the sub-assemblies that group them
      * and the instances that place them, with names, colors and placements, the way a STEP assembly
      * does. `manager` builds documents step by step from parts and nodes, loads STEP, glTF and OBJ files
-     * into them, changes labels and exports to STEP, glTF, OBJ and PLY; `query` reads parts, shapes,
-     * colors, placements, the hierarchy and the dimensions and tolerances back out. Every label in a
-     * document is addressed by its label id string. A document stays in memory until it is deleted.
+     * into them, changes labels, adds dimensions, datums and tolerances, and exports to STEP, glTF, OBJ
+     * and PLY; `query` reads parts, shapes, colors, placements, the hierarchy and the dimensions and
+     * tolerances back out. Every label in a document is addressed by its label id string. A document
+     * stays in memory until it is deleted.
      * @example
      * ```typescript
      * const box = await bitbybit.occt.shapes.solid.createBox({ width: 10, length: 10, height: 10, center: [0, 0, 0] });
@@ -51221,7 +58773,7 @@ declare namespace Bit {
      * const structure = await bitbybit.occt.assembly.manager.combineStructure({ parts: [part], nodes: [root, instance], clearDocument: false });
      * const doc = await bitbybit.occt.assembly.manager.buildAssemblyDocument({ structure });
      * const parts = await bitbybit.occt.assembly.query.getDocumentParts({ document: doc });
-     * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: false, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
+     * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: true, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
      * await bitbybit.occt.assembly.manager.deleteDocument({ document: doc });
      * ```
      */
@@ -51232,8 +58784,8 @@ declare namespace Bit {
     /**
      * Building and changing assembly documents: describe parts, assembly nodes and instance nodes one
      * object at a time, combine them into a structure, and build a document from it; or load a STEP,
-     * glTF or OBJ file into a document. Then recolor and rename labels, update or remove parts, and
-     * export to STEP, glTF, OBJ or PLY. A document is an in-memory handle that stays alive until it is
+     * glTF or OBJ file into a document. Then recolor and rename labels, update or remove parts, add
+     * dimensions, datums and tolerances, and export to STEP, glTF, OBJ or PLY. A document is an in-memory handle that stays alive until it is
      * deleted, so build once and query or export as often as needed.
      */
     declare class OCCTAssemblyManager {
@@ -51370,7 +58922,7 @@ declare namespace Bit {
          * ```typescript
          * const structure = await bitbybit.occt.assembly.manager.combineStructure({ parts: [part], nodes: [root, first], clearDocument: false });
          * const doc = await bitbybit.occt.assembly.manager.buildAssemblyDocument({ structure });
-         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: false, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
+         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: true, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
          * ```
          */
         buildAssemblyDocument(inputs: Inputs.OCCT.BuildAssemblyDocumentDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
@@ -51391,6 +58943,8 @@ declare namespace Bit {
          * ```typescript
          * const doc = await bitbybit.occt.assembly.manager.loadStepToDoc({ stepData: stepText });
          * const parts = await bitbybit.occt.assembly.query.getDocumentParts({ document: doc });
+         * const options = bitbybit.draw.optionsOcctDocument({ drawAnnotations: true });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: doc, options });
          * ```
          */
         loadStepToDoc(inputs: Inputs.OCCT.LoadStepToDocDto): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
@@ -51435,37 +58989,228 @@ declare namespace Bit {
          * Colors a label of a document, a part, instance or assembly, with red, green, blue and alpha
          * from 0 to 1.
          *
-         * The color is kept when the document is exported to STEP or glTF.
+         * It answers the colored document, which an export or a read given it shows, STEP and glTF
+         * included. A label that names no part, instance or assembly of the document is refused;
+         * `setDocLabelColors` colors many labels in one change.
          * @param inputs - The document, the label and the four color channels
-         * @returns True when the color was set
+         * @returns The colored document
          * @group modify
          * @shortname set label color
          * @drawable false
          * @example
          * ```typescript
-         * const done = await bitbybit.occt.assembly.manager.setDocLabelColor({ document: doc, label: "0:1:1:1", r: 1, g: 0, b: 0, a: 1 });
+         * const colored = await bitbybit.occt.assembly.manager.setDocLabelColor({ document: doc, label: "0:1:1:1", r: 1, g: 0, b: 0, a: 1 });
+         * const step = await bitbybit.occt.assembly.manager.exportDocumentToStep({ document: colored });
          * ```
          */
-        setDocLabelColor(inputs: Inputs.OCCT.SetDocLabelColorDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<boolean>;
+        setDocLabelColor(inputs: Inputs.OCCT.SetDocLabelColorDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
         /**
          * Renames a label of a document, a part, instance or assembly.
+         *
+         * It answers the renamed document, which an export or a read given it shows. A label that names
+         * no part, instance or assembly of the document is refused; `setDocLabelNames` renames many
+         * labels in one change.
          * @param inputs - The document, the label and the new name
-         * @returns True when the name was set
+         * @returns The renamed document
          * @group modify
          * @shortname set label name
          * @drawable false
          * @example
          * ```typescript
-         * const done = await bitbybit.occt.assembly.manager.setDocLabelName({ document: doc, label: "0:1:1:1", name: "Left bracket" });
+         * const renamed = await bitbybit.occt.assembly.manager.setDocLabelName({ document: doc, label: "0:1:1:1", name: "Left bracket" });
+         * const tree = await bitbybit.occt.assembly.query.getAssemblyHierarchy({ document: renamed });
          * ```
          */
-        setDocLabelName(inputs: Inputs.OCCT.SetDocLabelNameDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<boolean>;
+        setDocLabelName(inputs: Inputs.OCCT.SetDocLabelNameDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        /**
+         * Colors many labels of a document, parts, instances or assemblies, with one color in one
+         * change.
+         *
+         * It answers the colored document as `setDocLabelColor` does, one change for the whole list. A
+         * label that names no part, instance or assembly is refused before any is colored; an empty
+         * list answers the document as it was.
+         * @param inputs - The document, the labels and the four color channels
+         * @returns The colored document
+         * @group modify
+         * @shortname set labels color
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const parts = await bitbybit.occt.assembly.query.getDocumentParts({ document: doc });
+         * const labels = parts.filter(part => part.type === "part").map(part => part.label);
+         * const colored = await bitbybit.occt.assembly.manager.setDocLabelColors({ document: doc, labels, r: 1, g: 0, b: 0, a: 1 });
+         * ```
+         */
+        setDocLabelColors(inputs: Inputs.OCCT.SetDocLabelColorsDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        /**
+         * Renames many labels of a document, parts, instances or assemblies, in one change.
+         *
+         * `names` holds each label's new name, in the order of `labels`. A label that is no part,
+         * instance or assembly, a name that is not text, a count unlike the labels' or a label given two
+         * names is refused before any is renamed.
+         * @param inputs - The document, the labels and the new name of each
+         * @returns The renamed document
+         * @group modify
+         * @shortname set labels name
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const renamed = await bitbybit.occt.assembly.manager.setDocLabelNames({ document: doc, labels: ["0:1:1:1", "0:1:1:2"], names: ["Left bracket", "Right bracket"] });
+         * const tree = await bitbybit.occt.assembly.query.getAssemblyHierarchy({ document: renamed });
+         * ```
+         */
+        setDocLabelNames(inputs: Inputs.OCCT.SetDocLabelNamesDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        /**
+         * Describes one shape of a part for a dimension, datum or tolerance: the part's label and which
+         * face, edge or vertex of it.
+         *
+         * Faces, edges and vertices count from 0 as `shapes.face.getFace`, `shapes.edge.getEdge` and
+         * `shapes.vertex.getVertices` count them on the part's shape, which `assembly.query.getShapeFromLabel`
+         * reads; `kind` `part` means the whole part.
+         * @param inputs - The part's label, whether a face, edge, vertex or the whole part is meant, and its index
+         * @returns The shape, ready for the `shapeRefs` of `createPmiDimension`, `createPmiDatum` and `createPmiTolerance`
+         * @group pmi
+         * @shortname pmi shape
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const top = await bitbybit.occt.assembly.manager.createPmiShape({ part: "0:1:1:1", kind: Bit.Inputs.OCCT.pmiShapeKindEnum.face, index: 5 });
+         * const bottom = await bitbybit.occt.assembly.manager.createPmiShape({ part: "0:1:1:1", kind: Bit.Inputs.OCCT.pmiShapeKindEnum.face, index: 4 });
+         * ```
+         */
+        createPmiShape(inputs: Inputs.OCCT.PmiShapeDto): Promise<Inputs.OCCT.PmiShapeDto>;
+        /**
+         * Describes a dimension for `addDocumentPmi`: what it states, its value and tolerance, the
+         * shapes it measures, and where its picture is drawn.
+         *
+         * With `start` and `end` the picture is drawn as `io.drawing.dimensionPicture` draws it, in the
+         * plane `normal` faces, in the part's own axes; a `presentation` replaces it. Nothing is written
+         * until `addDocumentPmi`.
+         * @param inputs - The type, the value, the tolerance, the shapes and how the picture is drawn
+         * @returns The dimension, ready for `addDocumentPmi`
+         * @group pmi
+         * @shortname pmi dimension
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const thickness = await bitbybit.occt.assembly.manager.createPmiDimension({
+         *     type: Bit.Inputs.OCCT.pmiDimensionTypeEnum.linearDistance, value: 15, upperTolerance: 0.1, lowerTolerance: 0.1,
+         *     shapeRefs: [{ part: "0:1:1:1", index: 5 }], otherShapeRefs: [{ part: "0:1:1:1", index: 4 }],
+         *     start: [30, 0, 15], end: [30, 0, 0], normal: [0, -1, 0], offset: 12,
+         * });
+         * ```
+         */
+        createPmiDimension(inputs: Inputs.OCCT.PmiDimensionDto): Promise<Inputs.OCCT.PmiDimensionDto>;
+        /**
+         * Describes a datum for `addDocumentPmi`: its letter and the shapes it is taken from.
+         *
+         * A tolerance in the same call must refer to it by letter, as a STEP file keeps a datum only
+         * through its tolerances. A letter names one datum in a document, given again only on its
+         * shapes. Nothing is written until `addDocumentPmi`.
+         * @param inputs - The letter, the shapes and an optional presentation
+         * @returns The datum, ready for `addDocumentPmi`
+         * @group pmi
+         * @shortname pmi datum
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const datumA = await bitbybit.occt.assembly.manager.createPmiDatum({ letter: "A", shapeRefs: [{ part: "0:1:1:1", index: 4 }] });
+         * ```
+         */
+        createPmiDatum(inputs: Inputs.OCCT.PmiDatumDto): Promise<Inputs.OCCT.PmiDatumDto>;
+        /**
+         * Describes a geometric tolerance for `addDocumentPmi`: what it controls, its value, the shapes
+         * it applies to and the letters of the datums it refers to, primary first.
+         *
+         * Only `position`, `perpendicularity` and `parallelism` take a diameter zone or a material
+         * condition. Nothing is written until `addDocumentPmi`.
+         * @param inputs - The type, the value, the shapes, the datum letters, the zone and material condition and an optional presentation
+         * @returns The tolerance, ready for `addDocumentPmi`
+         * @group pmi
+         * @shortname pmi tolerance
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const position = await bitbybit.occt.assembly.manager.createPmiTolerance({
+         *     type: Bit.Inputs.OCCT.pmiToleranceTypeEnum.position, value: 0.1, shapeRefs: [{ part: "0:1:1:1", index: 7 }],
+         *     datumLetters: ["A", "B", "C"], diameterZone: true, material: Bit.Inputs.OCCT.pmiMaterialConditionEnum.maximum,
+         * });
+         * ```
+         */
+        createPmiTolerance(inputs: Inputs.OCCT.PmiToleranceDto): Promise<Inputs.OCCT.PmiToleranceDto>;
+        /**
+         * Adds dimensions, datums and tolerances to a document as product manufacturing
+         * information, all of them or, when one is refused, none.
+         *
+         * Each names a part's faces, edges or vertices. It answers the changed document, which
+         * `exportDocumentToStep` writes as STEP AP242 with their pictures; `assembly.query.getDocumentPmi`
+         * lists the items with their labels, as taken here. Calls add up until `removeDocumentPmi`.
+         * @param inputs - The document and the dimensions, datums and tolerances to add
+         * @returns The document with the items added
+         * @group pmi
+         * @shortname add PMI
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const measured = await bitbybit.occt.assembly.manager.addDocumentPmi({
+         *     document: doc,
+         *     dimensions: [{ type: Bit.Inputs.OCCT.pmiDimensionTypeEnum.diameter, value: 10, shapeRefs: [{ part: "0:1:1:1", index: 7 }], start: [30, 20, 15], end: [35, 20, 15] }],
+         *     datums: [{ letter: "A", shapeRefs: [{ part: "0:1:1:1", index: 4 }] }],
+         *     tolerances: [{ type: Bit.Inputs.OCCT.pmiToleranceTypeEnum.perpendicularity, value: 0.02, shapeRefs: [{ part: "0:1:1:1", index: 7 }], datumLetters: ["A"] }],
+         * });
+         * const labels = (await bitbybit.occt.assembly.query.getDocumentPmi({ document: measured })).dimensions.map(d => d.label);
+         * const step = await bitbybit.occt.assembly.manager.exportDocumentToStep({ document: measured });
+         * ```
+         * @example
+         * ```typescript
+         * const pmi = await bitbybit.occt.assembly.query.getDocumentPmi({ document: source });
+         * const { annotations } = await bitbybit.occt.assembly.query.getDocumentAnnotations({ document: source });
+         * const shown = new Map(annotations.map(annotation => [annotation.label, annotation]));
+         * const measured = await bitbybit.occt.assembly.manager.addDocumentPmi({
+         *     document: copy,
+         *     dimensions: pmi.dimensions.map(d => ({ ...d, type: d.type as Bit.Inputs.OCCT.pmiDimensionTypeEnum, presentation: shown.get(d.label) })),
+         *     datums: pmi.datums.map(d => ({ ...d, presentation: shown.get(d.label) })),
+         *     tolerances: pmi.tolerances.map(t => ({ ...t, type: t.type as Bit.Inputs.OCCT.pmiToleranceTypeEnum, presentation: shown.get(t.label) })),
+         * });
+         * ```
+         */
+        addDocumentPmi(inputs: Inputs.OCCT.AddDocumentPmiDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        /**
+         * Removes every dimension, datum and geometric tolerance from a document, with their pictures and
+         * the saved views that showed only them.
+         *
+         * It answers the document without them, which exports as one that never held PMI and which
+         * `addDocumentPmi` writes into as into a fresh one.
+         * @param inputs - The document
+         * @returns The document without its PMI
+         * @group pmi
+         * @shortname remove PMI
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const cleared = await bitbybit.occt.assembly.manager.removeDocumentPmi({ document: doc });
+         * const measured = await bitbybit.occt.assembly.manager.addDocumentPmi({
+         *     document: cleared,
+         *     dimensions: [{ type: Bit.Inputs.OCCT.pmiDimensionTypeEnum.diameter, value: 12, shapeRefs: [{ part: "0:1:1:1", index: 7 }] }],
+         * });
+         * ```
+         */
+        removeDocumentPmi(inputs: Inputs.OCCT.RemoveDocumentPmiDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
         /**
          * Writes an assembly document as a STEP file with its hierarchy, names and colors, and returns
          * the file's bytes.
          *
-         * `author` and `organization` go into the file header; `compress` writes gzip-compressed STEP-Z
-         * instead. Failure throws an error.
+         * `compress` writes gzip-compressed STEP-Z. A document holding dimensions, datums or tolerances is
+         * written as STEP AP242 with them and their pictures, those of each part in that part's own
+         * context and units.
          * @param inputs - The document, the file name, the header details, the compression flag and the download option
          * @returns The STEP file as bytes
          * @group export
@@ -51491,7 +59236,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: false, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
+         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: true, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
          * ```
          */
         exportDocumentToGltf(inputs: Inputs.OCCT.ExportDocumentToGltfDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Uint8Array>;
@@ -51558,16 +59303,17 @@ declare namespace Bit {
          * Deletes an assembly document and frees the memory it holds.
          *
          * A document built with `buildAssemblyDocument` or loaded with `loadStepToDoc` stays in memory
-         * until this is called, so delete it once its shapes and exports have been read.
+         * until deleted; deleting it deletes the documents its changes made too, and deleting one of
+         * those, such as `setDocLabelColor` answers, frees that one alone, which is made again when read.
          * @param inputs - The document to delete
-         * @returns Nothing; the document handle is no longer valid afterwards
+         * @returns Nothing; a document deleted with every change made from it can no longer be read
          * @group lifecycle
          * @shortname delete document
          * @drawable false
          * @example
          * ```typescript
          * const doc = await bitbybit.occt.assembly.manager.buildAssemblyDocument({ structure });
-         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: false, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
+         * const glb = await bitbybit.occt.assembly.manager.exportDocumentToGltf({ document: doc, meshDeflection: 0.1, meshAngle: 0.5, internalVerticesMode: true, controlSurfaceDeflection: false, mergeFaces: false, forceUVExport: false, fileName: "assembly.glb", tryDownload: false });
          * await bitbybit.occt.assembly.manager.deleteDocument({ document: doc });
          * ```
          */
@@ -51680,14 +59426,14 @@ declare namespace Bit {
          */
         getAssemblyHierarchy(inputs: Inputs.OCCT.DocumentQueryDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.AssemblyHierarchyResult>;
         /**
-         * Reads the product manufacturing information a document holds, as a STEP AP242 file brings it:
-         * dimensions, geometric tolerances and the datums they refer to.
+         * Reads the product manufacturing information a document holds: dimensions, geometric tolerances
+         * and the datums they refer to, each under its own label.
          *
-         * Each entry names its shapes by label, which `getShapeFromLabel` reads. Lengths are in the
-         * document's unit, millimeters for a loaded STEP file, and angles in degrees; a document without
-         * any gives empty lists.
+         * Each entry names its shapes by label, which `getShapeFromLabel` reads, and in `shapeRefs` as the
+         * part and index `manager.addDocumentPmi` takes. Lengths are in the document's unit, angles in
+         * degrees; a document without any gives empty lists.
          * @param inputs - The document
-         * @returns The dimensions, the tolerances and the datums
+         * @returns The dimensions, the tolerances and the datums, each with its label
          * @group query
          * @shortname get PMI
          * @drawable false
@@ -51698,6 +59444,27 @@ declare namespace Bit {
          * ```
          */
         getDocumentPmi(inputs: Inputs.OCCT.DocumentQueryDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.DocumentPmi>;
+        /**
+         * Reads the dimensions, tolerances and datums a document carries as a STEP AP242 file draws
+         * them, and the views the file saved.
+         *
+         * Each has its plane, its lines as polylines and its letters as loops to fill even-odd, in the
+         * document's axes and units or turned Y-up; a part placed twice shows its annotations twice.
+         * Experimental.
+         * @param inputs - The document and how closely curved lines follow their curves
+         * @returns The annotations, the saved views and how many of each were left out
+         * @group query
+         * @shortname get annotations
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const doc = await bitbybit.occt.assembly.manager.loadStepToDoc({ stepData });
+         * const pmi = await bitbybit.occt.assembly.query.getDocumentAnnotations({ document: doc, deflection: 0.05 });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: pmi });
+         * ```
+         */
+        getDocumentAnnotations(inputs: Inputs.OCCT.DocumentAnnotationsDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.DocumentAnnotations>;
     }
     /**
      * Combining OpenCascade shapes with each other: union fuses them into one, difference cuts one away
@@ -52392,7 +60159,13 @@ declare namespace Bit {
          * a tapped hole, faces named in the role `thread` on both, with the hole's rim and the screw's end
          * chamfer around it; anything else between the two is still listed. A part document's parts are
          * checked where they were built.
-         * @param inputs - The document, the documents an assembly places, the values to build with and the clearance
+         *
+         * Two parts that only touch still cost a full measurement of their faces, which adds up in an
+         * assembly of thin sheet parts laid against each other. `minimumVolume` lists only overlaps of at
+         * least that volume and skips every pair whose bounding boxes share less without measuring it, and
+         * `allowed` names pairs of components that may meet, each skipped; a name covers its pattern's copies
+         * and the components under it.
+         * @param inputs - The document, the documents an assembly places, the values to build with, the clearance, the least volume and the pairs allowed to meet
          * @returns The clashing pairs, with their distance, the volume they share and their nearest points
          * @group document
          * @shortname design clashes
@@ -52402,6 +60175,7 @@ declare namespace Bit {
          * ```typescript
          * const clashes = await bitbybit.occt.design.clashes({ document: assembly, documents: [bracket, pin], clearance: 0.2 });
          * const overlaps = clashes.filter(clash => clash.volume > 0);
+         * const solidOverlaps = await bitbybit.occt.design.clashes({ document: assembly, documents: [bracket, pin], minimumVolume: 1, allowed: [["pin", "bracket"]] });
          * ```
          */
         clashes(inputs: Inputs.OCCT.DesignClashesDto): Promise<Models.OCCT.DesignClash[]>;
@@ -52719,6 +60493,621 @@ declare namespace Bit {
          * ```
          */
         makeDraftToShapeWithHistory(inputs: Inputs.OCCT.MakeDraftToShapeDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
+    }
+    /**
+     * Parts built the way a shop makes them, grouped by process: `sheetMetal` builds sheet metal parts,
+     * flat regions of one thickness joined by bends, with their flanges, hems, folds, cuts and forms.
+     */
+    declare class OCCTFabrication {
+        readonly sheetMetal: OCCTSheetMetal;
+    }
+    /**
+     * Making the pieces a sheet metal operation takes in a list, one at a time: rows of a bend table
+     * and segments of a flange's profile. Each method returns one piece as plain data, the same object a
+     * script can write by hand, so a list of them is what `bendTable` or a flange's `profile` takes.
+     */
+    declare class OCCTSheetMetalCreate {
+        private readonly occWorkerManager;
+        /**
+         * Makes one row of a bend table: the K-factor, bend allowance or bend deduction that a bend of
+         * this thickness, inner radius and angle takes.
+         *
+         * A list of rows is the `bendTable` a part starts with, which every later bend of the part reads.
+         * @param inputs - The thickness, the inner radius and the angle the row is for, what it gives and the value
+         * @returns The row
+         * @group bend table
+         * @shortname bend table row
+         * @drawable false
+         * @example
+         * ```typescript
+         * const tight = await bitbybit.occt.fabrication.sheetMetal.create.bendTableRow({ thickness: 2, radius: 2, angle: 90, gives: Bit.Inputs.OCCT.sheetMetalBendTableValueEnum.kFactor, value: 0.42 });
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const base = await bitbybit.occt.fabrication.sheetMetal.plate({ face, thickness: 2, bendRadius: 2, bendTable: [tight] });
+         * ```
+         */
+        bendTableRow(inputs: Inputs.OCCT.SheetMetalBendTableRowDto): Promise<Inputs.OCCT.SheetMetalBendTableRowDto>;
+        /**
+         * Makes one segment of a flange's profile: a further bend of an angle and the straight run after
+         * it, turning Z shapes, clips, returns and steps into one flange.
+         *
+         * Left out, `bendRadius` is the part's.
+         * @param inputs - The bend's angle, the run's length and the bend's radius
+         * @returns The segment
+         * @group flange
+         * @shortname flange segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const step = await bitbybit.occt.fabrication.sheetMetal.create.flangeSegment({ angle: -90, length: 12 });
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * const zFlange = await bitbybit.occt.fabrication.sheetMetal.flange({ part: base, insideFace, edge, angle: 90, length: 20, profile: [step] });
+         * ```
+         */
+        flangeSegment(inputs: Inputs.OCCT.SheetMetalFlangeSegmentDto): Promise<Inputs.OCCT.SheetMetalFlangeSegmentDto>;
+    }
+    /**
+     * Sheet metal parts as a shop makes them: flat regions of one thickness joined by bends, with
+     * flanges, hems, folds, joins, cuts and stamped forms. Each operation returns a new part, whose record
+     * names its regions and bends.
+     *
+     * A region's inside face is the face it was drawn on; a bend that turns `up` rises toward the side
+     * it looks at. Pick faces and edges by name with `insideFace` and the other pickers; `create` makes
+     * bend table rows and flange segments. Lengths are in model units, angles in degrees. An operation
+     * records what it adds under `name`, by default its word and the lowest free number, as `flange2`.
+     *
+     * Experimental: the operations and the record may still change.
+     * @beta
+     */
+    declare class OCCTSheetMetal {
+        private readonly occWorkerManager;
+        readonly create: OCCTSheetMetalCreate;
+        /**
+         * Starts a sheet metal part from a flat face, given its thickness.
+         *
+         * The face is the plate's outline, holes included. With `side` `back` it stays the inside face,
+         * so flanges that bend up rise the way it faces. The sheet's settings given here, such as
+         * `bendRadius`, `kFactor` and `relief`, are recorded for every later operation to inherit.
+         * @param inputs - The face, the thickness, the side it grows to and the sheet's settings
+         * @returns The new part, its role `walls` the faces around its outline
+         * @group start
+         * @shortname plate
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const base = await bitbybit.occt.fabrication.sheetMetal.plate({ face, thickness: 2, bendRadius: 2, name: "base" });
+         * await bitbybit.draw.drawAnyAsync({ entity: base });
+         * ```
+         */
+        plate(inputs: Inputs.OCCT.SheetMetalPlateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part as a contour flange: an open profile of straight lines given a thickness and run
+         * along a direction, every corner a bend of the sheet's radius.
+         *
+         * Each segment becomes a region, `name`, `name.2` and on. Roles `start` and `end` hold the faces at
+         * the profile's ends, `sides` those where the run starts and stops.
+         * @param inputs - The profile, the direction and length to run it, the thickness and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname contour flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const profile = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 30, 0], [0, 0, 0], [50, 0, 0], [50, 30, 0]] });
+         * const channel = await bitbybit.occt.fabrication.sheetMetal.contour({ profile, direction: [0, 0, 1], length: 100, thickness: 2, name: "channel" });
+         * const web = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: channel, region: "channel.2" });
+         * ```
+         */
+        contour(inputs: Inputs.OCCT.SheetMetalContourDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part as a lofted flange between two profiles, such as a square-to-round transition.
+         *
+         * `bent` splits each curved edge into `facetsPerBend` flat facets joined by bends, opening a closed
+         * loft along a seam; `formed` rules open profiles of lines and arcs into one smooth region. Roles
+         * `start`, `end`, `sides`, `seam` and `reliefs`.
+         * @param inputs - The two profiles, the thickness, the method and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname lofted flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const square = await bitbybit.occt.shapes.wire.createSquareWire({ size: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const circle = await bitbybit.occt.shapes.wire.createCircleWire({ radius: 20, center: [0, 40, 0], direction: [0, 1, 0] });
+         * const hood = await bitbybit.occt.fabrication.sheetMetal.loft({ first: square, second: circle, thickness: 1, facetsPerBend: 4 });
+         * ```
+         */
+        loft(inputs: Inputs.OCCT.SheetMetalLoftDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Starts a part by carrying an open profile of straight lines along a path of straight
+         * segments, its runs meeting mitered at each corner of the path.
+         *
+         * The profile is drawn square to the path's first segment at its start; its segment along the
+         * path's plane becomes one web, `name`, round every corner. Role `mitres` holds the miters' faces.
+         * @param inputs - The profile, the path, the thickness and the sheet's settings
+         * @returns The new part
+         * @group start
+         * @shortname swept flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const profile = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 0, 0], [0, 0, -30], [0, 20, -30]] });
+         * const path = await bitbybit.occt.shapes.wire.createPolylineWire({ points: [[0, 0, 0], [100, 0, 0], [100, 0, -80]] });
+         * const rim = await bitbybit.occt.fabrication.sheetMetal.sweep({ profile, path, thickness: 2, name: "rim" });
+         * ```
+         */
+        sweep(inputs: Inputs.OCCT.SheetMetalSweepDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Bends a flange off a straight edge of a region's inside face.
+         *
+         * Extents shorten or widen it, relieved where it stops short; side angles or offsets slant its
+         * ends, `profile` adds bends and `outline` draws its last run. Ends at an existing bend get corner
+         * reliefs. Roles `end`, `sides`, `legEnds`, `reliefs`, `corners`, `rim.1` on.
+         * @param inputs - The part, the inside face and edge, and the flange's shape
+         * @returns The flanged part
+         * @group flange
+         * @shortname flange
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * const bracket = await bitbybit.occt.fabrication.sheetMetal.flange({ part: base, insideFace, edge, angle: 90, length: 30, extentStart: 10, extentEnd: 10 });
+         * ```
+         */
+        flange(inputs: Inputs.OCCT.SheetMetalFlangeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Bends a flange off each of several straight edges of one inside face, flanges sharing a corner
+         * meeting mitered there, with a corner relief where their bends meet.
+         *
+         * Each runs its whole edge. Role `corners` holds the reliefs' faces; each flange's roles hold its
+         * own faces alone, numbered from 1 in `edges` order, as `1.end` and `2.legEnds`.
+         * @param inputs - The part, the inside face, the edges and the flanges' shape
+         * @returns The flanged part
+         * @group flange
+         * @shortname flanges
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edges = await bitbybit.occt.shapes.edge.getEdges({ shape: insideFace });
+         * const tray = await bitbybit.occt.fabrication.sheetMetal.flanges({ part: base, insideFace, edges, angle: 90, length: 25, cornerRelief: Bit.Inputs.OCCT.sheetMetalCornerReliefEnum.circular });
+         * ```
+         */
+        flanges(inputs: Inputs.OCCT.SheetMetalFlangesDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Folds a straight edge of a region back over the sheet as a hem: closed flat on it, open with a
+         * gap, a teardrop, a rolled edge or a double hem that hides the raw edge.
+         *
+         * Extents, reliefs, corners and roles work as a flange's. A teardrop given no `length` runs as far
+         * as fits before it meets the sheet.
+         * @param inputs - The part, the inside face and edge, and the hem's shape
+         * @returns The hemmed part
+         * @group flange
+         * @shortname hem
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [-1, 0, 0] });
+         * const hemmed = await bitbybit.occt.fabrication.sheetMetal.hem({ part: base, insideFace, edge, style: Bit.Inputs.OCCT.sheetMetalHemStyleEnum.open, length: 8, gap: 1 });
+         * ```
+         */
+        hem(inputs: Inputs.OCCT.SheetMetalHemDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Folds a flat region along a line across it, or jogs it with an `offset`, two opposite bends that
+         * land the far side parallel.
+         *
+         * The line through `from` and `to` may cross the outline at any angle. The `fixed` side stays; the
+         * band the bend takes is laid out at the K-factor. Role `moved` holds the faces that moved.
+         * @param inputs - The part, the inside face, the line and the bend's shape
+         * @returns The folded part
+         * @group bend
+         * @shortname bend
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const folded = await bitbybit.occt.fabrication.sheetMetal.bend({ part: base, insideFace, from: [20, 0, -40], to: [20, 0, 40], angle: 45 });
+         * const jogged = await bitbybit.occt.fabrication.sheetMetal.bend({ part: base, insideFace, from: [-20, 0, -40], to: [-20, 0, 40], angle: 30, offset: 6 });
+         * ```
+         */
+        bend(inputs: Inputs.OCCT.SheetMetalBendDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Cuts a tongue free on three sides of a hinge line and bends it out of the region, as a lanced
+         * tab.
+         *
+         * The hinge runs from `from` to `to` on the face's plane; the tongue is `depth` long on the side
+         * that moves, freed by a slot one `kerf` wide. Role `walls` holds the slot's faces.
+         * @param inputs - The part, the inside face, the hinge and the tongue's shape
+         * @returns The lanced part
+         * @group bend
+         * @shortname lance
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const lanced = await bitbybit.occt.fabrication.sheetMetal.lance({ part: base, insideFace, from: [-10, 0, 10], to: [10, 0, 10], depth: 12, angle: 90 });
+         * ```
+         */
+        lance(inputs: Inputs.OCCT.SheetMetalLanceDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Joins two plates drawn where they lie with one bend between them: cylindrical, or conical where
+         * `endRadius` differs from `bendRadius`.
+         *
+         * Each plate is cut back or extended to the bend. The second part's default names that the first
+         * uses are renumbered; given names must differ. Role `reliefs` holds any reliefs.
+         * @param inputs - The two parts with their inside faces and edges, and the bend's radii
+         * @returns One part of both
+         * @group bend
+         * @shortname join
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstEdge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: floor, region: "floor", direction: [0, 1, 0] });
+         * const secondEdge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: wall, region: "wall", direction: [0, 0, 1] });
+         * const firstInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: floor, region: "floor" });
+         * const secondInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: wall, region: "wall" });
+         * const joined = await bitbybit.occt.fabrication.sheetMetal.join({ first: floor, firstInsideFace, firstEdge, second: wall, secondInsideFace, secondEdge, bendRadius: 2 });
+         * ```
+         */
+        join(inputs: Inputs.OCCT.SheetMetalJoinDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Closes the corner between two flanges by extending their ends: one overlapping the other's
+         * edge, or both meeting on the corner's miter.
+         *
+         * Each flange is given by its inside face and its end face at the corner, as `endFaceToward`
+         * picks it. Bends stopping short of the corner are carried to it, the plate's corner cut back; a
+         * seam records it.
+         * @param inputs - The part, both flanges' inside and end faces, and the kind of closure
+         * @returns The part with the corner closed
+         * @group bend
+         * @shortname close corner
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: box, region: "front" });
+         * const secondInsideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: box, region: "side" });
+         * const firstEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "front", direction: [1, 0, 0] });
+         * const secondEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "side", direction: [0, 1, 0] });
+         * const closed = await bitbybit.occt.fabrication.sheetMetal.closeCorner({ part: box, firstInsideFace, firstEndFace, secondInsideFace, secondEndFace, kind: Bit.Inputs.OCCT.sheetMetalClosureEnum.overlap });
+         * ```
+         */
+        closeCorner(inputs: Inputs.OCCT.SheetMetalCloseCornerDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rips a slot `gap` wide through a region along a line, in from its outline or a hole.
+         *
+         * One end lies off the material; an end inside it is where the slit stops. A rip that parts the
+         * region makes the far side a region of its own, joined by a seam. Role `walls` holds the slot's
+         * faces.
+         * @param inputs - The part, the inside face, the line and the slot's width
+         * @returns The ripped part
+         * @group edit
+         * @shortname rip
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const slit = await bitbybit.occt.fabrication.sheetMetal.rip({ part: base, insideFace, from: [-60, 0, 0], to: [-20, 0, 0], gap: 0.5 });
+         * ```
+         */
+        rip(inputs: Inputs.OCCT.SheetMetalRipDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rips two regions apart along the edge where they meet, splitting the corner on its miter.
+         *
+         * The edge is a straight edge of the part lying on a face of each region, as where two walls of a
+         * box meet. The two regions are recorded as joined by a rip seam. Role `walls` holds the slot's
+         * faces.
+         * @param inputs - The part, the edge and the slot's width
+         * @returns The ripped part
+         * @group edit
+         * @shortname rip edge
+         * @drawable true
+         * @example
+         * ```typescript
+         * const corner = await bitbybit.occt.fabrication.sheetMetal.edgeBetween({ part: box, first: "front", second: "side" });
+         * const opened = await bitbybit.occt.fabrication.sheetMetal.ripEdge({ part: box, edge: corner, gap: 0.2 });
+         * ```
+         */
+        ripEdge(inputs: Inputs.OCCT.SheetMetalRipEdgeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Adds a flat face drawn on a region's plane to the region as a tab of the sheet's thickness.
+         *
+         * The face touches or overlaps the region's inside face, and holes in it stay holes; a tab that
+         * would run into a bend is refused. Role `walls` holds the tab's faces through the thickness.
+         * @param inputs - The part, the inside face and the tab's face
+         * @returns The part with the tab
+         * @group edit
+         * @shortname tab
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const tab = await bitbybit.occt.shapes.face.createRectangleFace({ width: 20, length: 20, center: [-55, 0, 0], direction: [0, 1, 0] });
+         * const tabbed = await bitbybit.occt.fabrication.sheetMetal.tab({ part: base, insideFace, tab });
+         * ```
+         */
+        tab(inputs: Inputs.OCCT.SheetMetalTabDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Cuts profiles drawn on a region's face square through the sheet, or pockets them to a `depth`.
+         *
+         * On a flat face each must overlap it and may notch its outline, not reach a bend; a formed region's
+         * cut follows its surface. A pocket is a form, `name`; a cut through records nothing. Roles `walls`
+         * and `floors`.
+         * @param inputs - The part, the face, the profiles and the depth
+         * @returns The cut part
+         * @group edit
+         * @shortname cut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const hole = await bitbybit.occt.shapes.wire.createCircleWire({ radius: 5, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const drilled = await bitbybit.occt.fabrication.sheetMetal.cut({ part: base, face: insideFace, profiles: [hole] });
+         * ```
+         */
+        cut(inputs: Inputs.OCCT.SheetMetalCutDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Rounds or bevels the blank corners of a region's outline, those of a `kind` or those `at` names:
+         * the edges through the thickness where two of its sides meet.
+         *
+         * A round is a cylinder along the region's normal, never a bend; corners where a side runs into a
+         * bend are left alone. Role `rounds` holds the faces each corner became.
+         * @param inputs - The part, the inside face and the corners' finish
+         * @returns The part with its corners finished
+         * @group edit
+         * @shortname round corners
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const rounded = await bitbybit.occt.fabrication.sheetMetal.roundCorners({ part: base, insideFace, size: 5, kind: Bit.Inputs.OCCT.sheetMetalCornerKindEnum.convex });
+         * ```
+         */
+        roundCorners(inputs: Inputs.OCCT.SheetMetalRoundCornersDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Moves, turns or mirrors a part together with its record, as a pattern's copy or a mirrored twin
+         * needs.
+         *
+         * The record's frames and axes move with the shape, so the result is a sheet like the part. A
+         * matrix that scales is refused, since it would change the thickness. The part has no roles.
+         * @param inputs - The part and the matrix
+         * @returns The moved part
+         * @group edit
+         * @shortname transform
+         * @drawable true
+         * @example
+         * ```typescript
+         * const mirror = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+         * const twin = await bitbybit.occt.fabrication.sheetMetal.transform({ part: bracket, transformation: mirror });
+         * ```
+         */
+        transform(inputs: Inputs.OCCT.SheetMetalTransformDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Stamps forms into a region's face: dimples, louvers, bridges or extruded holes at points,
+         * embosses along closed profiles or beads along paths.
+         *
+         * Each kind takes its own sizes and refuses another kind's. Each form is recorded, and has a role,
+         * as `name`, a dot and its number, such as `louver1.2`; role `forms` holds every new face.
+         * @param inputs - The part, the face, the kind, where to press and the sizes
+         * @returns The formed part
+         * @group form
+         * @shortname form
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * const vented = await bitbybit.occt.fabrication.sheetMetal.form({ part: base, face: insideFace, kind: Bit.Inputs.OCCT.sheetMetalFormEnum.louver, points: [[0, 0, -10], [0, 0, 10]], along: [1, 0, 0], length: 40, width: 8, height: 4 });
+         * const dimpled = await bitbybit.occt.fabrication.sheetMetal.form({ part: base, face: insideFace, kind: Bit.Inputs.OCCT.sheetMetalFormEnum.dimple, points: [[30, 0, 0]], diameter: 20, depth: 6, draft: 20 });
+         * ```
+         */
+        form(inputs: Inputs.OCCT.SheetMetalFormDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Presses gussets across a cylindrical bend to stiffen it, at positions along the bend.
+         *
+         * Each is a chord across the bend's inside, `depth` in from its inner face, closed by two walls of
+         * the sheet's thickness, and is recorded, with a role, as `name`, a dot and its number, such as
+         * `gusset1.2`. Role `forms` holds every new face.
+         * @param inputs - The part, the bend's name, the positions and the gussets' size
+         * @returns The stiffened part
+         * @group form
+         * @shortname gusset
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [across] = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * const stiffened = await bitbybit.occt.fabrication.sheetMetal.gusset({ part: bracket, across, positions: [10, 30], width: 8, depth: 3 });
+         * ```
+         */
+        gusset(inputs: Inputs.OCCT.SheetMetalGussetDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Checks that a part and its record still make a sheet of one thickness.
+         *
+         * It reports rather than refuses. A record no longer matching the shape's faces, as after a
+         * boolean, is one problem; otherwise `problems` names each region, bend or face out of place. `warnings`, such as a bend below `minimumRadius`, leave it a sheet.
+         * @param inputs - The part
+         * @returns Whether it is a sheet, its problems and its warnings
+         * @group check
+         * @shortname check
+         * @drawable false
+         * @example
+         * ```typescript
+         * const report = await bitbybit.occt.fabrication.sheetMetal.check({ part: bracket });
+         * console.log(report.isSheet, report.problems, report.warnings);
+         * ```
+         */
+        check(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetCheckReport>;
+        /**
+         * Lists the names of a part's flat regions, in the order its record holds them, to pick faces
+         * and edges by.
+         * @param inputs - The part
+         * @returns The regions' names
+         * @group pick
+         * @shortname region names
+         * @drawable false
+         * @example
+         * ```typescript
+         * const names = await bitbybit.occt.fabrication.sheetMetal.regionNames({ part: bracket });
+         * ```
+         */
+        regionNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        /**
+         * Lists the names of a part's bends, in the order its record holds them, as `gusset` takes one.
+         * @param inputs - The part
+         * @returns The bends' names
+         * @group pick
+         * @shortname bend names
+         * @drawable false
+         * @example
+         * ```typescript
+         * const names = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * ```
+         */
+        bendNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        /**
+         * Picks a region's inside face by the region's name: the face its flanges, hems, folds and cuts
+         * start from. Where the region has several, the largest.
+         * @param inputs - The part and the region's name
+         * @returns The inside face
+         * @group pick
+         * @shortname inside face
+         * @drawable true
+         * @example
+         * ```typescript
+         * const insideFace = await bitbybit.occt.fabrication.sheetMetal.insideFace({ part: base, region: "base" });
+         * ```
+         */
+        insideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks a region's outside face by the region's name: the face across the thickness from its
+         * inside face. Where the region has several, the largest.
+         * @param inputs - The part and the region's name
+         * @returns The outside face
+         * @group pick
+         * @shortname outside face
+         * @drawable true
+         * @example
+         * ```typescript
+         * const outsideFace = await bitbybit.occt.fabrication.sheetMetal.outsideFace({ part: base, region: "base" });
+         * ```
+         */
+        outsideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks the edge of a region's inside face whose middle lies nearest a point, the edge a flange,
+         * a hem or a join starts from.
+         * @param inputs - The part, the region's name and the point
+         * @returns The nearest edge
+         * @group pick
+         * @shortname inside edge nearest
+         * @drawable true
+         * @example
+         * ```typescript
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeNearest({ part: base, region: "base", point: [50, 0, 0] });
+         * ```
+         */
+        insideEdgeNearest(inputs: Inputs.OCCT.SheetMetalEdgeNearestDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the edge of a region's inside face that lies furthest along a direction, judged by its
+         * middle; where several lie as far, the longest.
+         *
+         * A direction keeps naming the same side when sizes change: `[1, 0, 0]` is the edge at the largest
+         * x.
+         * @param inputs - The part, the region's name and the direction
+         * @returns The furthest edge
+         * @group pick
+         * @shortname inside edge toward
+         * @drawable true
+         * @example
+         * ```typescript
+         * const edge = await bitbybit.occt.fabrication.sheetMetal.insideEdgeToward({ part: base, region: "base", direction: [1, 0, 0] });
+         * ```
+         */
+        insideEdgeToward(inputs: Inputs.OCCT.SheetMetalEdgeTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the planar face through the thickness at a region's outline that lies furthest along a
+         * direction, judged by its center: a flange's end, which `closeCorner` takes as a leg's end, or
+         * its rim.
+         *
+         * A flange's ends picked so are its role `legEnds`, which only the part it returned still holds.
+         * @param inputs - The part, the region's name and the direction
+         * @returns The furthest end face
+         * @group pick
+         * @shortname end face toward
+         * @drawable true
+         * @example
+         * ```typescript
+         * const firstEndFace = await bitbybit.occt.fabrication.sheetMetal.endFaceToward({ part: box, region: "front", direction: [1, 0, 0] });
+         * ```
+         */
+        endFaceToward(inputs: Inputs.OCCT.SheetMetalEndFaceTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Picks the edge where the faces of two regions meet, such as the inner corner of two walls
+         * closed against each other, which `ripEdge` parts; the longest where they share several.
+         * @param inputs - The part and the two regions' names
+         * @returns The shared edge
+         * @group pick
+         * @shortname edge between
+         * @drawable true
+         * @example
+         * ```typescript
+         * const corner = await bitbybit.occt.fabrication.sheetMetal.edgeBetween({ part: box, first: "front", second: "side" });
+         * const opened = await bitbybit.occt.fabrication.sheetMetal.ripEdge({ part: box, edge: corner });
+         * ```
+         */
+        edgeBetween(inputs: Inputs.OCCT.SheetMetalEdgeBetweenDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        /**
+         * Picks the faces the operation that made a part names by a role, such as a flange's `end` or a
+         * cut's `walls`, as the part's `roles` lists them: in the order of the faces, which says nothing of
+         * where each lies, so pick one of several by where it lies, as `endFaceToward` does.
+         * @param inputs - The part and the role
+         * @returns The role's faces, an empty list for a role with none
+         * @group pick
+         * @shortname faces of role
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [end] = await bitbybit.occt.fabrication.sheetMetal.facesOfRole({ part: bracket, role: "end" });
+         * ```
+         */
+        facesOfRole(inputs: Inputs.OCCT.SheetMetalRoleDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer[]>;
+        /**
+         * Gives a part an appearance read from its record: each kind of face in a color, the edges where
+         * bends meet their regions in another, and each side of the material in one when given.
+         *
+         * The part stays a part for the next operation, which reads no appearance and returns its part
+         * without one.
+         * @param inputs - The part and the colors of each kind
+         * @returns The part with its appearance
+         * @group show
+         * @shortname color by kind
+         * @drawable true
+         * @example
+         * ```typescript
+         * const shown = await bitbybit.occt.fabrication.sheetMetal.colorByKind({ part: bracket, bendColor: "#7f9cc0", tangentEdgeColor: "#2f78c4" });
+         * await bitbybit.draw.drawAnyAsync({ entity: shown });
+         * ```
+         */
+        colorByKind(inputs: Inputs.OCCT.SheetMetalColorByKindDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Draws a part's bend lines as straight wires along each bend's axis, across the bend's whole
+         * width: where it meets its flat regions, or halfway round it.
+         *
+         * Tangent lines come two to a bend, the fixed region's first; center lines one. With `bend` given,
+         * only that bend's lines, to label or measure each by its bend's name.
+         * @param inputs - The part, which lines, how far they stand off the part and, optionally, one bend's name
+         * @returns The lines, bend after bend in the order `bendNames` lists them
+         * @group show
+         * @shortname bend lines
+         * @drawable true
+         * @example
+         * ```typescript
+         * const [name] = await bitbybit.occt.fabrication.sheetMetal.bendNames({ part: bracket });
+         * const tangents = await bitbybit.occt.fabrication.sheetMetal.bendLines({ part: bracket, bend: name });
+         * const centers = await bitbybit.occt.fabrication.sheetMetal.bendLines({ part: bracket, kind: Bit.Inputs.OCCT.sheetMetalBendLineEnum.insideCenter });
+         * ```
+         */
+        bendLines(inputs: Inputs.OCCT.SheetMetalBendLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSWirePointer[]>;
     }
     /**
      * Local modelling features on solids: holes drilled at frames, bosses and pockets from a profile
@@ -53354,9 +61743,9 @@ declare namespace Bit {
         /**
          * Rounds one edge of a shape with a radius that changes along it.
          *
-         * `paramsU` are positions along the edge as fractions from 0 at its start to 1 at its end, and
-         * `radiusList` gives the radius at each; the kernel blends smoothly between them. The two lists
-         * must have the same length, or an error is thrown.
+         * `radiusList` holds the radius at each `paramsU` position, a fraction of the edge's length from
+         * its curve's start, whatever its orientation; between positions it may overshoot. A position
+         * outside 0 to 1, a radius not above 0 or one position with two radii is refused.
          * @param inputs - The shape, its edge, the radii and the positions along the edge they apply at
          * @returns The shape with the rounded edge
          * @group 3d fillets
@@ -53386,8 +61775,8 @@ declare namespace Bit {
         /**
          * Rounds several edges of a shape, each with the same radius profile that changes along it.
          *
-         * `paramsU` are positions along each edge as fractions from 0 to 1 and `radiusList` the radius
-         * at each; the lists must have the same length, or an error is thrown.
+         * `radiusList` holds the radius at each `paramsU` position on every edge, read as
+         * `filletEdgeVariableRadius` reads them. The lists must be equally long, or an error is thrown.
          * @param inputs - The shape, its edges, the radii and the positions along each edge they apply at
          * @returns The shape with the rounded edges
          * @group 3d fillets
@@ -53418,8 +61807,8 @@ declare namespace Bit {
          * Rounds several edges of a shape, each with its own radius profile that changes along it.
          *
          * `radiusLists` and `paramsULists` hold one list per edge, in edge order; within each pair the
-         * positions are fractions from 0 to 1 along the edge and the radii apply there. All three lists
-         * must have the same length, or an error is thrown.
+         * radii apply at the positions as `filletEdgeVariableRadius` reads them. All three lists must
+         * have the same length, or an error is thrown.
          * @param inputs - The shape, its edges, one radius list per edge and one position list per edge
          * @returns The shape with the rounded edges
          * @group 3d fillets
@@ -53977,11 +62366,12 @@ declare namespace Bit {
         surfaceFromFace(inputs: Inputs.OCCT.ShapeDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.GeomSurfacePointer>;
     }
     /**
-     * Reading and writing OpenCascade shapes in exchange formats: STEP, IGES, STL and BREP in; STEP, STL,
-     * BREP, OBJ, PLY, SVG and DXF out; STEP to glTF conversion with the assembly tree, colors and names
+     * Reading and writing OpenCascade shapes in exchange formats: STEP, IGES, STL, BREP and DXF in; STEP,
+     * STL, BREP, OBJ, PLY, SVG and DXF out; STEP to glTF conversion with the assembly tree, colors and names
      * preserved, and a STEP assembly structure as JSON. Files travel as text or binary data, never as
-     * paths. OpenCascade treats Z as up while this library treats Y as up, so the `adjustYtoZ` and
-     * `adjustZtoY` flags swap the axes on the way out and in.
+     * paths. CAD files stand Z up while this library models Y up, so `upAxis` turns a shape between the
+     * two. With the conventions set every file shows what the screen shows; without them a turn swaps Y
+     * and Z, which mirrors the shape.
      */
     declare class OCCTIO {
         readonly occWorkerManager: OCCTWorkerManager;
@@ -53989,9 +62379,9 @@ declare namespace Bit {
          * Writes a shape as STEP, the exchange format for exact CAD geometry, and starts a browser
          * download of the file.
          *
-         * With `adjustYtoZ` true, Y and Z swap, mirroring the shape; turn it 90 degrees about X with
-         * `transforms.rotate` first to keep it as built. The file is in millimetres, another `unit`
-         * scaled to them; `saveShapeSTEPAndReturn` returns the text.
+         * With `upAxis` `yUpToZUp` the file is Z-up: with the conventions set it shows what the screen
+         * shows, without them Y and Z are swapped. The file is in millimetres;
+         * `saveShapeSTEPAndReturn` returns the text.
          * @param inputs - The shape, the file name, the axis adjustment, the unit and the download options
          * @returns Nothing; the download starts when the file is ready
          * @group io
@@ -53999,15 +62389,15 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * await bitbybit.occt.io.saveShapeSTEP({ shape: box, fileName: "box.step", adjustYtoZ: true, tryDownload: true });
+         * await bitbybit.occt.io.saveShapeSTEP({ shape: box, fileName: "box.step", upAxis: Bit.Inputs.Base.upAxisConversionEnum.yUpToZUp, tryDownload: true });
          * ```
          */
         saveShapeSTEP(inputs: Inputs.OCCT.SaveStepDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
         /**
          * Writes a shape as STEP, the exchange format for exact CAD geometry, and returns its text.
          *
-         * With `adjustYtoZ` true, Y and Z swap so Y-up becomes STEP's Z-up, mirroring the shape; turn it
-         * 90 degrees about X with `transforms.rotate` first to keep it as built. The file is in
+         * With `upAxis` `yUpToZUp` the file is Z-up, as CAD programs expect: with the conventions set it
+         * shows what the screen shows, and without them Y and Z are swapped. The file is in
          * millimetres, a shape in another `unit` scaled to them.
          * @param inputs - The shape, the file name, the axis adjustment, the unit and the download options
          * @returns The STEP file as text
@@ -54016,7 +62406,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const step = await bitbybit.occt.io.saveShapeSTEPAndReturn({ shape: box, fileName: "box.step", adjustYtoZ: true, tryDownload: false });
+         * const step = await bitbybit.occt.io.saveShapeSTEPAndReturn({ shape: box, fileName: "box.step", upAxis: Bit.Inputs.Base.upAxisConversionEnum.yUpToZUp, tryDownload: false });
          * ```
          */
         saveShapeSTEPAndReturn(inputs: Inputs.OCCT.SaveStepDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
@@ -54024,9 +62414,9 @@ declare namespace Bit {
          * Triangulates a shape, writes it as STL, the mesh format 3D printers read, and starts a browser
          * download of the file.
          *
-         * `precision` is the meshing tolerance in model units, `adjustYtoZ` swaps Y and Z, which
-         * mirrors the shape, and `binary` writes the smaller binary form. `fileName` names the
-         * download, `tryDownload` false skips it. `saveShapeStlAndReturn` gives the file instead.
+         * `precision` is the meshing tolerance in model units and `binary` writes the smaller binary
+         * form. With the conventions set the file shows what the screen shows, Z-up under `yUpToZUp`.
+         * `saveShapeStlAndReturn` gives the file instead.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment, the form and the download options
          * @returns Nothing; the download starts when the file is ready
          * @group io
@@ -54034,17 +62424,17 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * await bitbybit.occt.io.saveShapeStl({ shape: box, fileName: "box.stl", precision: 0.01, adjustYtoZ: true, tryDownload: true, binary: true });
+         * await bitbybit.occt.io.saveShapeStl({ shape: box, fileName: "box.stl", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.yUpToZUp, tryDownload: true, binary: true });
          * ```
          */
         saveShapeStl(inputs: Inputs.OCCT.SaveStlDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
         /**
-         * Triangulates a shape and writes it as STL, the mesh format 3D printers and slicers read,
-         * returning the file's text, or its bytes when `binary` is true.
+         * Triangulates a shape and writes it as STL, the mesh format 3D printers read, returning its
+         * text, or its bytes when `binary` is true.
          *
-         * `precision` is the meshing tolerance in model units; smaller values follow curved surfaces
-         * more closely. `adjustYtoZ` swaps Y and Z, which mirrors the shape. `fileName` and
-         * `tryDownload` matter only for a download.
+         * `precision` is the meshing tolerance in model units, smaller following curves more closely.
+         * With the conventions set the file shows what the screen shows, Z-up under `yUpToZUp`.
+         * `fileName` and `tryDownload` matter only for a download.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment, the form and the download options
          * @returns The STL file as text, or as bytes when `binary` is true
          * @group io
@@ -54052,8 +62442,8 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const stl = await bitbybit.occt.io.saveShapeStlAndReturn({ shape: box, fileName: "box.stl", precision: 0.01, adjustYtoZ: true, tryDownload: false });
-         * const bytes = await bitbybit.occt.io.saveShapeStlAndReturn({ shape: box, fileName: "box.stl", precision: 0.01, adjustYtoZ: true, tryDownload: false, binary: true });
+         * const stl = await bitbybit.occt.io.saveShapeStlAndReturn({ shape: box, fileName: "box.stl", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.yUpToZUp, tryDownload: false });
+         * const bytes = await bitbybit.occt.io.saveShapeStlAndReturn({ shape: box, fileName: "box.stl", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.yUpToZUp, tryDownload: false, binary: true });
          * ```
          */
         saveShapeStlAndReturn(inputs: Inputs.OCCT.SaveStlDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string | Uint8Array>;
@@ -54133,9 +62523,9 @@ declare namespace Bit {
          * Triangulates a shape, writes it as OBJ, the mesh format most 3D programs read, and starts a
          * browser download of the file.
          *
-         * `precision` is the meshing tolerance in model units and `adjustYtoZ` swaps Y and Z, which
-         * mirrors the shape. The file name may hold no spaces or slashes; `tryDownload` false skips the
-         * download, and `saveShapeObjAndReturn` gives the text instead.
+         * `precision` is the meshing tolerance in model units. With the conventions set the file shows
+         * what the screen shows, Z-up under `yUpToZUp`. The file name may hold no spaces or slashes;
+         * `saveShapeObjAndReturn` gives the text instead.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment and the download option
          * @returns Nothing; the download starts when the file is ready
          * @group io
@@ -54143,7 +62533,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * await bitbybit.occt.io.saveShapeObj({ shape: box, fileName: "box.obj", precision: 0.01, adjustYtoZ: false, tryDownload: true });
+         * await bitbybit.occt.io.saveShapeObj({ shape: box, fileName: "box.obj", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.keep, tryDownload: true });
          * ```
          */
         saveShapeObj(inputs: Inputs.OCCT.SaveObjDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
@@ -54151,9 +62541,10 @@ declare namespace Bit {
          * Triangulates a shape and writes it as OBJ, the mesh format most 3D programs read, returning
          * the file's text.
          *
-         * `precision` is the meshing tolerance in model units, `adjustYtoZ` swaps Y and Z, which
-         * mirrors the shape, and coordinates keep six decimals. `mtl` stays empty, since a shape
-         * carries no colors; `assembly.manager.exportDocumentToObj` writes colored parts.
+         * `precision` is the meshing tolerance in model units and coordinates keep six decimals. With
+         * the conventions set the file shows what the screen shows, Z-up under `yUpToZUp`. `mtl` stays
+         * empty, since a shape carries no colors; `assembly.manager.exportDocumentToObj` writes colored
+         * parts.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment and the download option
          * @returns The OBJ text, with an empty material library text
          * @group io
@@ -54161,7 +62552,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const files = await bitbybit.occt.io.saveShapeObjAndReturn({ shape: box, fileName: "box.obj", precision: 0.01, adjustYtoZ: false, tryDownload: false });
+         * const files = await bitbybit.occt.io.saveShapeObjAndReturn({ shape: box, fileName: "box.obj", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.keep, tryDownload: false });
          * console.log(files.obj);
          * ```
          */
@@ -54170,9 +62561,9 @@ declare namespace Bit {
          * Triangulates a shape, writes it as ASCII PLY with a normal per vertex, and starts a browser
          * download of the file.
          *
-         * `precision` is the meshing tolerance in model units and `adjustYtoZ` swaps Y and Z, which
-         * mirrors the shape. `fileName` names the download and `tryDownload` false skips it;
-         * `saveShapePlyAndReturn` gives the text instead.
+         * `precision` is the meshing tolerance in model units. With the conventions set the file shows
+         * what the screen shows, Z-up under `yUpToZUp`. `fileName` names the download and
+         * `tryDownload` false skips it; `saveShapePlyAndReturn` gives the text instead.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment and the download option
          * @returns Nothing; the download starts when the file is ready
          * @group io
@@ -54180,7 +62571,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * await bitbybit.occt.io.saveShapePly({ shape: box, fileName: "box.ply", precision: 0.01, adjustYtoZ: false, tryDownload: true });
+         * await bitbybit.occt.io.saveShapePly({ shape: box, fileName: "box.ply", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.keep, tryDownload: true });
          * ```
          */
         saveShapePly(inputs: Inputs.OCCT.SavePlyDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
@@ -54189,8 +62580,8 @@ declare namespace Bit {
          * scanning tools read, returning the file's text.
          *
          * Coordinates keep six significant digits, so past 1000 units they keep two decimals.
-         * `precision` is the meshing tolerance in model units and `adjustYtoZ` swaps Y and Z, which
-         * mirrors the shape.
+         * `precision` is the meshing tolerance in model units. With the conventions set the file shows
+         * what the screen shows, Z-up under `yUpToZUp`.
          * @param inputs - The shape, the file name, the meshing precision, the axis adjustment and the download option
          * @returns The PLY file as text
          * @group io
@@ -54198,7 +62589,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const ply = await bitbybit.occt.io.saveShapePlyAndReturn({ shape: box, fileName: "box.ply", precision: 0.01, adjustYtoZ: false, tryDownload: false });
+         * const ply = await bitbybit.occt.io.saveShapePlyAndReturn({ shape: box, fileName: "box.ply", precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.keep, tryDownload: false });
          * ```
          */
         saveShapePlyAndReturn(inputs: Inputs.OCCT.SavePlyDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
@@ -54206,8 +62597,8 @@ declare namespace Bit {
          * Draws the edges a view of a shape sees as an SVG drawing, with the hidden edges dashed when
          * asked, and starts a browser download of the file.
          *
-         * The drawing shows the view from the frame's normal side, x along its direction; with the shape's
-         * `unit`, it states its true width and height. `saveShapeSvgAndReturn` gives the text instead.
+         * The drawing shows the view from the frame's normal side, x along its direction; curves stay
+         * exact where SVG can draw them. `saveShapeSvgAndReturn` gives the text instead.
          * @param inputs - The shape, the view, whether to draw hidden edges, the precision, the unit and the download options
          * @returns Nothing; the download starts when the file is ready
          * @group io
@@ -54224,9 +62615,9 @@ declare namespace Bit {
          * Draws the edges a view of a shape sees as SVG, hidden ones dashed when asked, and returns the
          * file's text.
          *
-         * The view looks from the frame's normal side, x along the frame's direction and y up, so each
-         * point is written as x and minus y. With the shape's `unit`, it states its true width and
-         * height.
+         * The view looks from the frame's normal side, x along the frame's direction. Curves stay exact
+         * where SVG can draw them, others become cubics within `precision`; with the shape's `unit`, the
+         * file states its true size.
          * @param inputs - The shape, the view, whether to draw hidden edges, the precision, the unit and the download options
          * @returns The SVG file as text
          * @group io
@@ -54241,6 +62632,76 @@ declare namespace Bit {
         saveShapeSvgAndReturn(inputs: Inputs.OCCT.SaveSvgDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
         private downloadObj;
         private downloadFile;
+        /**
+         * Puts shapes on a named layer with a color and a line type, making one layer of an SVG drawing.
+         *
+         * The shapes are kept as they are; `svgCreate` draws their wires when it writes the file.
+         * @param inputs - The shapes, the layer name, the color and the line type
+         * @returns The shapes as one styled layer
+         * @group svg
+         * @shortname svg layer
+         * @drawable false
+         * @example
+         * ```typescript
+         * const cut = await bitbybit.occt.io.svgLayer({ shapes: [outline], layer: "cut", color: "#ff0000" });
+         * ```
+         */
+        svgLayer(inputs: Inputs.OCCT.SvgLayerDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.SvgLayerDto<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Draws layers of shapes into one SVG file and returns its text.
+         *
+         * Each layer becomes an Inkscape layer. The shapes are seen along Y: X stays X and Z becomes the
+         * drawing's Y (-Z under right-handed conventions). Curves stay exact where SVG can draw them and
+         * become cubics within `tolerance` elsewhere; with `unit` the file has its true size.
+         * @param inputs - The layers, the unit, the line width, the border, the tolerance and the download options
+         * @returns The SVG file as text
+         * @group svg
+         * @shortname svg create
+         * @drawable false
+         * @example
+         * ```typescript
+         * const cut = await bitbybit.occt.io.svgLayer({ shapes: [outline], layer: "cut", color: "#ff0000" });
+         * const engrave = await bitbybit.occt.io.svgLayer({ shapes: [lettering], layer: "engrave", color: "#0000ff" });
+         * const svg = await bitbybit.occt.io.svgCreate({ layers: [cut, engrave], unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre, fileName: "panel.svg", tryDownload: false });
+         * ```
+         */
+        svgCreate(inputs: Inputs.OCCT.SvgLayersDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
+        /**
+         * Draws the edges a view of a shape sees as a DXF drawing, hidden ones on their own layer when
+         * asked, and starts a browser download of the file.
+         *
+         * The drawing shows the view from the frame's normal side, x along its direction, with every
+         * curve exact. `saveShapeDxfAndReturn` gives the text instead.
+         * @param inputs - The shape, the view, whether to draw hidden edges, the precision, the unit, the version and the download options
+         * @returns Nothing; the download starts when the file is ready
+         * @group io
+         * @shortname save dxf
+         * @drawable false
+         * @example
+         * ```typescript
+         * const view = { origin: [0, 0, 0], normal: [0, 1, 0], direction: [1, 0, 0] };
+         * await bitbybit.occt.io.saveShapeDxf({ shape: part, frame: view, drawHidden: true, precision: 0.01, fileName: "top.dxf", tryDownload: true });
+         * ```
+         */
+        saveShapeDxf(inputs: Inputs.OCCT.SaveDxfDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
+        /**
+         * Draws the edges a view of a shape sees as DXF, hidden ones on their own layer when asked, and
+         * returns the file's text.
+         *
+         * The view looks from the frame's normal side, x along the frame's direction. Curves stay exact;
+         * hidden edges go on the layer `hidden` with the `HIDDEN` line type.
+         * @param inputs - The shape, the view, whether to draw hidden edges, the precision, the unit, the version and the download options
+         * @returns The DXF file as text
+         * @group io
+         * @shortname save dxf and return
+         * @drawable false
+         * @example
+         * ```typescript
+         * const view = { origin: [0, 0, 0], normal: [0, 1, 0], direction: [1, 0, 0] };
+         * const dxf = await bitbybit.occt.io.saveShapeDxfAndReturn({ shape: box, frame: view, drawHidden: true, precision: 0.01, fileName: "top.dxf", tryDownload: false });
+         * ```
+         */
+        saveShapeDxfAndReturn(inputs: Inputs.OCCT.SaveDxfDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
         /**
          * Reads the unit a STEP or IGES file writes its lengths in, without building its geometry.
          *
@@ -54264,7 +62725,7 @@ declare namespace Bit {
          * that carries the whole mesh.
          *
          * With `asFaces` true the faces share their corners' edges in a compound that
-         * `shapeFix.sewWithReport` can join into a shell. `adjustZtoY` turns Z-up into Y-up, and a file
+         * `shapeFix.sewWithReport` can join into a shell. `upAxis` `zUpToYUp` turns Z-up into Y-up, and a file
          * without triangles is refused.
          * @param inputs - The STL file, the face option and the axis adjustment
          * @returns A compound of triangular faces, or one face that carries the mesh
@@ -54273,7 +62734,7 @@ declare namespace Bit {
          * @drawable true
          * @example
          * ```typescript
-         * const mesh = await bitbybit.occt.io.loadStl({ stlData: stlText, asFaces: true, adjustZtoY: true });
+         * const mesh = await bitbybit.occt.io.loadStl({ stlData: stlText, asFaces: true, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * const sewn = await bitbybit.occt.shapeFix.sewWithReport({ shapes: [mesh], tolerance: 1e-6 });
          * ```
          */
@@ -54314,11 +62775,11 @@ declare namespace Bit {
          */
         loadBrepBinary(inputs: Inputs.OCCT.LoadBrepBinaryDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         /**
-         * Turns the wires of a shape into DXF path records, the first step of a 2D DXF export.
+         * Turns the wires of a shape into drawing paths, the first step of a 2D DXF export.
          *
-         * The shape must lie flat on the XZ ground plane, since DXF drawings are two-dimensional. The
-         * deflection settings say how closely curved edges are followed. Give the paths a layer with
-         * `dxfPathsWithLayer` and write the file with `dxfCreate`.
+         * The shape is seen along Y: X stays X and Z becomes the drawing's Y (-Z under right-handed
+         * conventions). Curves stay exact unless `exactCurves` is off. Give the paths a layer with
+         * `dxfPathsWithLayer` and write them with `dxfCreate`.
          * @param inputs - The shape and the deflection settings
          * @returns The DXF paths
          * @group dxf
@@ -54333,16 +62794,17 @@ declare namespace Bit {
          *     minimumOfPoints: 2,
          *     uTolerance: 1e-9,
          *     minimumLength: 1e-7,
+         *     exactCurves: true,
          * });
          * ```
          */
-        shapeToDxfPaths(inputs: Inputs.OCCT.ShapeToDxfPathsDto<Inputs.OCCT.TopoDSShapePointer>): Promise<IO.DxfPathDto[]>;
+        shapeToDxfPaths(inputs: Inputs.OCCT.ShapeToDxfPathsDto<Inputs.OCCT.TopoDSShapePointer>): Promise<IO.DrawingPathDto[]>;
         /**
-         * Puts DXF paths on a named layer with a color, making one part of a DXF drawing.
+         * Puts drawing paths on a named layer with a color and a line type, making one part of a drawing.
          *
-         * A drawing may hold several parts, each with its own layer and color; `dxfCreate` writes them
-         * into one file.
-         * @param inputs - The paths, the layer name and the color
+         * A drawing may hold several parts, each with its own layer, color and line type; `dxfCreate`
+         * writes them into one file.
+         * @param inputs - The paths, the layer name, the color and the line type
          * @returns The paths as one layered part
          * @group dxf
          * @shortname dxf paths with layer
@@ -54352,14 +62814,14 @@ declare namespace Bit {
          * const part = await bitbybit.occt.io.dxfPathsWithLayer({ paths, layer: "cut", color: "#ff0000" });
          * ```
          */
-        dxfPathsWithLayer(inputs: Inputs.OCCT.DxfPathsWithLayerDto): Promise<IO.DxfPathsPartDto>;
+        dxfPathsWithLayer(inputs: Inputs.OCCT.DxfPathsWithLayerDto): Promise<IO.DrawingPartDto>;
         /**
-         * Writes DXF parts into one DXF file and returns its text.
+         * Writes drawing parts into one DXF file and returns its text.
          *
-         * `colorFormat` chooses AutoCAD's indexed colors or true color, `acadVersion` the DXF version:
-         * AC1009 is R12, the most widely readable, AC1015 is 2000, which can also state the drawing's
-         * `unit`. `fileName` and `tryDownload` matter only where a browser download can be started.
-         * @param inputs - The layered parts, the color format, the DXF version, the unit and the download options
+         * `acadVersion` AC1015 (AutoCAD 2000) keeps every curve exact and can state the drawing's `unit`;
+         * AC1009 (R12) suits old software and writes splines and ellipses as polylines within
+         * `curveTolerance`. `fileName` and `tryDownload` matter only where a browser download can start.
+         * @param inputs - The layered parts, the color format, the DXF version, the unit, the curve tolerance and the download options
          * @returns The DXF file as text
          * @group dxf
          * @shortname dxf create
@@ -54369,13 +62831,51 @@ declare namespace Bit {
          * const dxf = await bitbybit.occt.io.dxfCreate({
          *     pathsParts: [part],
          *     colorFormat: Bit.Inputs.OCCT.dxfColorFormatEnum.aci,
-         *     acadVersion: Bit.Inputs.OCCT.dxfAcadVersionEnum.AC1009,
+         *     acadVersion: Bit.Inputs.OCCT.dxfAcadVersionEnum.AC1015,
+         *     unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre,
          *     fileName: "drawing.dxf",
          *     tryDownload: false,
          * });
          * ```
          */
         dxfCreate(inputs: Inputs.OCCT.DxfPathsPartsListDto): Promise<string>;
+        /**
+         * Reads a DXF file into one compound of exact wires, fit-point splines interpolated and block
+         * inserts expanded.
+         *
+         * It lies on the ground, Y along Z (-Z under right-handed conventions) and elevations along Y.
+         * Ends within `joinTolerance` join; `makeFaces` makes faces with holes. A very large file is
+         * read up to its limits; `loadDxfStructured` lists what was left out.
+         * @param inputs - The DXF file and the reading options
+         * @returns One compound holding every layer's wires, and faces when asked
+         * @group dxf
+         * @shortname load dxf
+         * @drawable true
+         * @example
+         * ```typescript
+         * const drawing = await bitbybit.occt.io.loadDxf({ dxf: dxfText, makeFaces: true, joinTolerance: 0.001, includeHiddenLayers: false, unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre });
+         * const plate = await bitbybit.occt.operations.extrude({ shape: drawing, direction: [0, 3, 0] });
+         * ```
+         */
+        loadDxf(inputs: Inputs.OCCT.LoadDxfDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Reads a DXF file as `loadDxf` does, into one shape per layer, color and line type, each with
+         * its layer name, color and line type, plus the file's unit, its version and what was left out.
+         *
+         * Use it to treat the layers apart, such as outlines to cut on one layer and lines to engrave on
+         * another.
+         * @param inputs - The DXF file and the reading options
+         * @returns The shapes with their layers, colors and line types, the unit, the version and the warnings
+         * @group dxf
+         * @shortname load dxf structured
+         * @drawable false
+         * @example
+         * ```typescript
+         * const result = await bitbybit.occt.io.loadDxfStructured({ dxf: dxfText, makeFaces: true });
+         * const cuts = result.parts.filter(part => part.layer === "cut").map(part => part.shape);
+         * ```
+         */
+        loadDxfStructured(inputs: Inputs.OCCT.LoadDxfDto): Promise<Inputs.OCCT.DxfShapesResult<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Converts a STEP file into a binary glTF (GLB), keeping the assembly tree as glTF nodes along
          * with part names, colors, materials and placements.
@@ -54390,7 +62890,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const glb = await bitbybit.occt.io.convertStepToGltf({ stepData: stepText, meshPrecision: 0.005, meshAngle: 0.5, meshRelative: true, internalVerticesMode: false, controlSurfaceDeflection: false });
+         * const glb = await bitbybit.occt.io.convertStepToGltf({ stepData: stepText, meshPrecision: 0.005, meshAngle: 0.5, meshRelative: true, internalVerticesMode: true, controlSurfaceDeflection: false });
          * ```
          */
         convertStepToGltf(inputs: Inputs.OCCT.ConvertStepToGltfDto): Promise<Uint8Array>;
@@ -54414,7 +62914,7 @@ declare namespace Bit {
          * options.readNames = true;
          * options.meshDeflection = 0.005;
          * options.mergeFaces = true;
-         * options.adjustZtoY = true;
+         * options.upAxis = Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp;
          * const glb = await bitbybit.occt.io.convertStepToGltfAdvanced(options);
          * ```
          */
@@ -54485,14 +62985,13 @@ declare namespace Bit {
     }
     /**
      * The entry point to the Bitbybit OCCT Kernel: every OCCT feature is reached through one of its
-     * properties. `shapes` builds and reads vertices, edges, wires, faces, shells, solids and
-     * compounds; `operations`, `booleans`, `fillets`, `transforms`, `corners`, `draft` and `features`
-     * change shapes; `select` picks faces and edges by kind and place; `analysis` measures shapes;
-     * `geom` handles curves and surfaces; `io` reads and writes STEP, IGES, STL and other files;
-     * `sketch` draws flat outlines with a pen; `parts` makes standard parts; `design` and `recipes`
+     * properties. `shapes` builds and reads every kind of shape; `operations`, `booleans`, `fillets`,
+     * `transforms`, `corners`, `draft` and `features` change shapes; `select` picks faces and edges by
+     * kind and place; `analysis` measures shapes; `geom` handles curves and surfaces; `io` reads and
+     * writes STEP, IGES, STL and other files; `sketch` draws flat outlines with a pen; `parts` makes
+     * standard parts, `fabrication` sheet metal ones and `patterns` Voronoi cells; `design` and `recipes`
      * build models and solids kept as data; `assembly`, `dimensions`, `brepGraph`, `path` and `svg`
-     * cover documents, annotations, topology graphs, machining paths and SVG. Its own methods mesh
-     * shapes for drawing.
+     * cover documents, annotations, topology graphs, machining paths and SVG. Its own methods mesh shapes.
      */
     declare class OCCT {
         readonly occWorkerManager: OCCTWorkerManager;
@@ -54515,6 +63014,8 @@ declare namespace Bit {
         readonly path: OCCTPath;
         readonly sketch: OCCTSketch;
         readonly parts: OCCTParts;
+        readonly fabrication: OCCTFabrication;
+        readonly patterns: OCCTPatterns;
         readonly svg: OCCTSVG;
         readonly design: OCCTDesign;
         readonly recipes: OCCTRecipes;
@@ -54523,8 +63024,8 @@ declare namespace Bit {
          * faces.
          *
          * `precision` is the meshing tolerance in model units: smaller values follow curved surfaces
-         * more closely and give more triangles. `adjustYtoZ` swaps the Y and Z axes for tools that
-         * treat Z as up, and `reversedPoints` flips the winding of each triangle.
+         * more closely and give more triangles. `upAxis` `yUpToZUp` makes the points Z-up for tools that treat
+         * Z as up, and `reversedPoints` flips the winding of each triangle.
          * @param inputs - The shape, the meshing precision and the axis and winding options
          * @returns One list of three points per triangle
          * @group convert
@@ -54532,7 +63033,7 @@ declare namespace Bit {
          * @drawable false
          * @example
          * ```typescript
-         * const triangles = await bitbybit.occt.shapeFacesToPolygonPoints({ shape: sphere, precision: 0.01, adjustYtoZ: false, reversedPoints: false });
+         * const triangles = await bitbybit.occt.shapeFacesToPolygonPoints({ shape: sphere, precision: 0.01, upAxis: Bit.Inputs.Base.upAxisConversionEnum.keep, reversedPoints: false });
          * ```
          */
         shapeFacesToPolygonPoints(inputs: Inputs.OCCT.ShapeFacesToPolygonPointsDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[][]>;
@@ -55486,6 +63987,46 @@ declare namespace Bit {
          */
         makeThickSolidByJoinWithHistory(inputs: Inputs.OCCT.ThickSolidByJoinDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
         /**
+         * Thickens a shell of planar faces into a solid, neighbours meeting in exact mitred joints.
+         *
+         * Each hole, of lines and arcs, becomes a tunnel. `inward` needs a closed shell; an open one
+         * thickens along or against the normals. A face that is not planar, a thickness its face cannot
+         * hold or a hole cutting a mitre is refused.
+         * @param inputs - The faces, their thicknesses, which way they thicken and what to give back
+         * @returns The solid, or a compound of one solid a face
+         * @group offsets
+         * @shortname thicken planar shell
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 30, center: [0, 15, 0] });
+         * const faces = await bitbybit.occt.shapes.face.getFaces({ shape: box });
+         * const top = await bitbybit.occt.select.faces.facing({ shape: box, direction: [0, 1, 0], angle: 0 });
+         * const open = await bitbybit.occt.shapes.compound.makeCompound({ shapes: faces.filter((_, index) => !top.includes(index)) });
+         * const tray = await bitbybit.occt.operations.thickenPlanarShell({ shape: open, thickness: 2, side: Bit.Inputs.OCCT.planarThickenSideEnum.reversed });
+         * ```
+         */
+        thickenPlanarShell(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Thickens a shell of planar faces as `thickenPlanarShell` does, and reports what each face became.
+         *
+         * Each face gives its thickness, how many of its edges were mitred, cut square or walled, how many
+         * holes became tunnels and which were closed; the report also counts the corner faces left where
+         * two pieces end apart.
+         * @param inputs - The faces, their thicknesses, which way they thicken and what to give back
+         * @returns The solid or compound of solids, and the report
+         * @group offsets
+         * @shortname thicken planar shell with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 30, center: [0, 15, 0] });
+         * const { shape, report } = await bitbybit.occt.operations.thickenPlanarShellWithReport({ shape: box, thicknesses: [2, 2, 2, 2, 4, 4] });
+         * console.log(report.faces.map(face => face.mitres));
+         * ```
+         */
+        thickenPlanarShellWithReport(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithPlanarThickeningReport<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Cuts a solid into parallel slices along a direction, like a loaf of bread, every `step` model
          * units from the bottom of the shape up.
          *
@@ -55631,6 +64172,33 @@ declare namespace Bit {
          */
         cutByFrames(inputs: Inputs.OCCT.CutByFramesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer[]>;
         /**
+         * Cuts shapes with the plane of a frame and hatches the cut faces in one call: for each shape its
+         * cut faces, their hatch lines as edges, and each face's hatch as drawing data in the frame's
+         * coordinates.
+         *
+         * The hatches write to DXF or SVG beside `hiddenLines` of the same frame, and `bitbybit.draw`
+         * draws the result. Experimental.
+         * @param inputs - The shapes, the frame, the hatch pattern, angle and spacing, and the tolerances
+         * @returns The frame and, for each shape in order, its angle and its hatched cut faces
+         * @group divisions
+         * @shortname hatched section by frame
+         * @drawable true
+         * @beta
+         * @example
+         * ```typescript
+         * const section = await bitbybit.occt.operations.hatchedSectionByFrame({
+         *     shapes: [housing, shaft],
+         *     frame: { origin: [0, 0, 0], normal: [0, 0, 1], direction: [1, 0, 0] },
+         *     pattern: Bit.Inputs.IO.hatchPatternEnum.ansi31,
+         *     angle: 45,
+         *     spacing: 2,
+         * });
+         * const hatches = section.shapes.flatMap(cut => cut.caps.map(cap => cap.hatch));
+         * const dxf = await bitbybit.occt.io.dxfCreate({ pathsParts: [{ layer: "hatch", paths: [], hatches }] });
+         * ```
+         */
+        hatchedSectionByFrame(inputs: Inputs.OCCT.HatchedSectionByFrameDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
          * Cuts a face into pieces along edges or wires lying on it, like scoring a sheet.
          *
          * A cutter cuts only where it lies on the face, and a closed loop inside it cuts out the region it
@@ -55686,10 +64254,38 @@ declare namespace Bit {
          *     hiddenEdges: true,
          *     focus: 0,
          *     precision: 0.01,
+         *     tidy: false,
          * });
          * ```
          */
         hiddenLines(inputs: Inputs.OCCT.HiddenLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HiddenLinesResult<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Draws a shape as `hiddenLines` does, with the edges sorted by kind, so a drawing can give
+         * each its own line weight.
+         *
+         * `sharp` holds the edges where faces meet at an angle, `outline` the silhouettes of curved
+         * faces and `smooth` the edges where faces meet without a crease; `hiddenSharp`,
+         * `hiddenOutline` and `hiddenSmooth` hold the same where faces cover them.
+         * @param inputs - The shape, the view frame and the drawing options
+         * @returns Six compounds of edges on the XZ plane: three kinds seen and the same three hidden
+         * @group views
+         * @shortname hidden lines by kind
+         * @drawable false
+         * @example
+         * ```typescript
+         * const { sharp, outline, hiddenSharp, hiddenOutline } = await bitbybit.occt.operations.hiddenLinesByKind({
+         *     shape: part,
+         *     frame: { origin: [0, 0, 0], normal: [1, 1, 1], direction: [1, 0, -1] },
+         *     exact: true,
+         *     smoothEdges: false,
+         *     hiddenEdges: true,
+         *     focus: 0,
+         *     precision: 0.01,
+         *     tidy: false,
+         * });
+         * ```
+         */
+        hiddenLinesByKind(inputs: Inputs.OCCT.HiddenLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HiddenLinesByKindResult<Inputs.OCCT.TopoDSCompoundPointer>>;
     }
     /**
      * Inch R-series deep groove ball bearings made from their designation, in the unit asked for: the
@@ -55725,7 +64321,7 @@ declare namespace Bit {
          * @returns The bearing, the faces each role names and its axis
          * @group bearings
          * @shortname ansi ball bearing with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.bearings.ansi.ballBearingWithRoles({ designation: Bit.Inputs.Engineering.ansiBallBearingEnum.r188 });
@@ -55776,7 +64372,7 @@ declare namespace Bit {
          * @returns The bearing, the faces each role names and its axis
          * @group bearings
          * @shortname iso ball bearing with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.bearings.iso.ballBearingWithRoles({ designation: Bit.Inputs.Engineering.isoBallBearingEnum.b608 });
@@ -55785,10 +64381,11 @@ declare namespace Bit {
         ballBearingWithRoles(inputs: Inputs.OCCT.IsoBallBearingDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
     }
     /**
-     * ASME inch fasteners made from their sizes, in the unit asked for: cap screws and set
-     * screws (B18.3), hex cap screws (B18.2.1), hex nuts (B18.2.2, and machine screw nuts to #12 after
-     * B18.6.3) and type A plain washers (B18.22.1). Threads are cosmetic, a face of their own named
-     * `thread`, unless a cap screw or hex cap screw models them; each part has a twin that names its faces.
+     * ASME inch fasteners made from their sizes, in the unit asked for: cap screws, flat head cap screws
+     * and set screws (B18.3), hex cap and flange screws (B18.2.1), hex and flange nuts (B18.2.2, and
+     * machine screw nuts to #12 after B18.6.3) and type A plain washers (B18.22.1). Threads are cosmetic,
+     * a face of their own named `thread`, unless a screw with a head models them; each part has a twin
+     * that names its faces.
      */
     declare class OCCTFastenersAnsi {
         private readonly occWorkerManager;
@@ -55819,13 +64416,48 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi socket head cap screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.socketHeadCapScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.n10, length: 0.75 });
          * ```
          */
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ASME B18.3 flat countersunk head cap screw: a flat head over an 82 degree cone that sits
+         * flush in a countersink, a hexagon recess, and a shank threaded from the tip as far as the
+         * standard gives.
+         *
+         * Its top lies on the frame's origin; the screw runs against the normal. `length` is overall.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the series, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flat head screw
+         * @drawable true
+         * @example
+         * ```typescript
+         * const screw = await bitbybit.occt.parts.mechanical.fasteners.ansi.flatHeadScrew({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flatHeadScrew(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a screw as `flatHeadScrew` does and names the role each face plays.
+         *
+         * The roles `top` (the flat top), `recess`, `seat` (the cone under the head), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a screw
+         * threaded to its head has no `shank`. The `top` frame is the input frame.
+         * @param inputs - The size, the series, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns The screw, the faces each role names and its top
+         * @group fasteners
+         * @shortname ansi flat head screw with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flatHeadScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes an ASME B18.2.1 hex cap screw with chamfered top corners, threaded for the length the
          * standard gives, or to the head when `fullyThreaded` is true.
@@ -55853,13 +64485,48 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi hex bolt with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.hexBoltWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in3_8, length: 1.5 });
          * ```
          */
         hexBoltWithRoles(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ASME B18.2.1 hex flange screw: a chamfered hexagon on a round flange with a 20 degree
+         * sloped top, and a shank threaded from the tip as a hex cap screw is, or to the flange when
+         * `fullyThreaded`.
+         *
+         * The flange's face sits on the frame's origin; the shank runs against the normal.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the series, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flange bolt
+         * @drawable true
+         * @example
+         * ```typescript
+         * const bolt = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeBolt({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBolt(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange bolt as `flangeBolt` does and names the role each face plays.
+         *
+         * The roles `head` (the hexagon and the flange's top and rim), `seat` (the flange's face), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a bolt
+         * threaded to its flange has no `shank`. The `seat` frame is the input frame.
+         * @param inputs - The size, the series, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns The bolt, the faces each role names and its seat
+         * @group fasteners
+         * @shortname ansi flange bolt with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeBoltWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBoltWithRoles(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes an ASME hex nut, a machine screw nut to #12 and a hex nut from 1/4, its corners chamfered
          * on both sides and its hole at the thread's nominal diameter.
@@ -55886,13 +64553,47 @@ declare namespace Bit {
          * @returns The nut, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi hex nut with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.hexNutWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in1_4 });
          * ```
          */
         hexNutWithRoles(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ASME B18.2.2 hex flange nut, its hole at the thread's nominal diameter so a screw of its
+         * size passes through. Its bearing face is modelled plain, without serrations.
+         *
+         * The flange's face lies on the frame's origin and the nut rises along the normal, a flat facing
+         * the frame's direction.
+         * @param inputs - The size, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname ansi flange nut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const nut = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeNut({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNut(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange nut as `flangeNut` does and names the role each face plays.
+         *
+         * The roles `seat` (the flange's face), `top`, `side` (the hexagon and the flange's top and rim) and
+         * `thread` (the hole) list face indexes as `shapes.face.getFaces` numbers them. The `seat` frame is
+         * the input frame.
+         * @param inputs - The size, the unit and the frame
+         * @returns The nut, the faces each role names and its seat
+         * @group fasteners
+         * @shortname ansi flange nut with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.flangeNutWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNutWithRoles(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes an ASME B18.22.1 type A plain washer, narrow or wide.
          *
@@ -55918,7 +64619,7 @@ declare namespace Bit {
          * @returns The washer, the faces each role names and its seat
          * @group fasteners
          * @shortname ansi washer with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.washerWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in1_4 });
@@ -55950,7 +64651,7 @@ declare namespace Bit {
          * @returns The set screw, the faces each role names and its top
          * @group fasteners
          * @shortname ansi set screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.ansi.setScrewWithRoles({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.n10, length: 0.25 });
@@ -55993,7 +64694,7 @@ declare namespace Bit {
          * @returns The pin, the faces each role names and its end
          * @group fasteners
          * @shortname dowel pin with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.dowelPinWithRoles({ diameter: 4, length: 16 });
@@ -56003,9 +64704,10 @@ declare namespace Bit {
     }
     /**
      * ISO metric fasteners made from their ISO sizes, in the unit asked for: cap screws with a hexagon
-     * recess in a round head (ISO 4762), hexagon bolts (ISO 4017 and 4014), nuts (ISO 4032), plain washers
-     * (ISO 7089 and 7090) and set screws (ISO 4026 to 4029). Threads are cosmetic, a face of their own
-     * named `thread`, unless a cap screw or bolt models them; each part has a twin that names its faces.
+     * recess in a round head (ISO 4762), countersunk head screws (ISO 10642), hexagon bolts (ISO 4017
+     * and 4014), flange bolts (ISO 4162), nuts (ISO 4032), flange nuts (ISO 4161), plain washers (ISO 7089
+     * and 7090) and set screws (ISO 4026 to 4029). Threads are cosmetic, a face of their own named
+     * `thread`, unless a screw or bolt with a head models them; each part has a twin that names its faces.
      */
     declare class OCCTFastenersIso {
         private readonly occWorkerManager;
@@ -56036,13 +64738,47 @@ declare namespace Bit {
          * @returns The screw, the faces each role names and its seat
          * @group fasteners
          * @shortname iso socket head cap screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.fasteners.iso.socketHeadCapScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m5, length: 20 });
          * ```
          */
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ISO 10642 countersunk head screw: a flat head over a 90 degree cone that sits flush in a
+         * countersink, a hexagon recess, and a shank threaded from the tip as far as the standard gives.
+         *
+         * Its top lies on the frame's origin; the screw runs against the normal. `length` is overall.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flat head screw
+         * @drawable true
+         * @example
+         * ```typescript
+         * const screw = await bitbybit.occt.parts.mechanical.fasteners.iso.flatHeadScrew({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6, length: 20 });
+         * ```
+         */
+        flatHeadScrew(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a screw as `flatHeadScrew` does and names the role each face plays.
+         *
+         * The roles `top` (the flat top), `recess`, `seat` (the cone under the head), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a screw
+         * threaded to its head has no `shank`. The `top` frame is the input frame.
+         * @param inputs - The size, the overall length, whether the thread is modelled, the unit and the frame
+         * @returns The screw, the faces each role names and its top
+         * @group fasteners
+         * @shortname iso flat head screw with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flatHeadScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6, length: 20 });
+         * ```
+         */
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes a hexagon head bolt with chamfered top corners: threaded to the head after ISO 4017, or
          * after ISO 4014 only for the length the standard gives when `fullyThreaded` is false.
@@ -56070,13 +64806,48 @@ declare namespace Bit {
          * @returns The bolt, the faces each role names and its seat
          * @group fasteners
          * @shortname iso hex bolt with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.hexBoltWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 40 });
          * ```
          */
         hexBoltWithRoles(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ISO 4162 hexagon flange bolt: a chamfered hexagon on a round flange with a 20 degree
+         * sloped top, and a shank threaded from the tip as far as the standard gives, or to the flange when
+         * `fullyThreaded`.
+         *
+         * The flange's face sits on the frame's origin; the shank runs against the normal.
+         * `modelledThread` models the thread.
+         * @param inputs - The size, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flange bolt
+         * @drawable true
+         * @example
+         * ```typescript
+         * const bolt = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeBolt({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 30 });
+         * ```
+         */
+        flangeBolt(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange bolt as `flangeBolt` does and names the role each face plays.
+         *
+         * The roles `head` (the hexagon and the flange's top and rim), `seat` (the flange's face), `shank`,
+         * `thread` and `end` (the tip) list face indexes as `shapes.face.getFaces` numbers them; a bolt
+         * threaded to its flange has no `shank`. The `seat` frame is the input frame.
+         * @param inputs - The size, the length under the flange, how far it is threaded, whether the thread is modelled, the unit and the frame
+         * @returns The bolt, the faces each role names and its seat
+         * @group fasteners
+         * @shortname iso flange bolt with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeBoltWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 30 });
+         * ```
+         */
+        flangeBoltWithRoles(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes an ISO 4032 hexagon nut, its corners chamfered on both sides and its hole at the thread's
          * nominal diameter, so a screw of its size passes through without overlapping it.
@@ -56103,13 +64874,47 @@ declare namespace Bit {
          * @returns The nut, the faces each role names and its seat
          * @group fasteners
          * @shortname iso hex nut with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.hexNutWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
          * ```
          */
         hexNutWithRoles(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Makes an ISO 4161 hexagon nut with flange, its hole at the thread's nominal diameter so a screw
+         * of its size passes through. Its bearing face is modelled plain, without serrations.
+         *
+         * The flange's face lies on the frame's origin and the nut rises along the normal, a flat facing
+         * the frame's direction.
+         * @param inputs - The size, the unit and the frame
+         * @returns A new solid
+         * @group fasteners
+         * @shortname iso flange nut
+         * @drawable true
+         * @example
+         * ```typescript
+         * const nut = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeNut({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNut(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        /**
+         * Makes a flange nut as `flangeNut` does and names the role each face plays.
+         *
+         * The roles `seat` (the flange's face), `top`, `side` (the hexagon and the flange's top and rim) and
+         * `thread` (the hole) list face indexes as `shapes.face.getFaces` numbers them. The `seat` frame is
+         * the input frame.
+         * @param inputs - The size, the unit and the frame
+         * @returns The nut, the faces each role names and its seat
+         * @group fasteners
+         * @shortname iso flange nut with roles
+         * @drawable true
+         * @example
+         * ```typescript
+         * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.flangeNutWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNutWithRoles(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         /**
          * Makes a plain washer: flat after ISO 7089, or after ISO 7090 with its outside chamfered on the
          * face away from the seat.
@@ -56135,7 +64940,7 @@ declare namespace Bit {
          * @returns The washer, the faces each role names and its seat
          * @group fasteners
          * @shortname iso washer with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.washerWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
@@ -56167,7 +64972,7 @@ declare namespace Bit {
          * @returns The set screw, the faces each role names and its top
          * @group fasteners
          * @shortname iso set screw with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.fasteners.iso.setScrewWithRoles({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m4, length: 6 });
@@ -56231,7 +65036,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its axis
          * @group gears
          * @shortname spur gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.spurGearWithRoles({ module: 0.2, teeth: 20, width: 1, bore: 0.8 });
@@ -56267,7 +65072,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its axis
          * @group helical
          * @shortname helical gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.gears.helicalGearWithRoles({ module: 0.2, teeth: 20, helixAngle: 20, herringbone: true });
@@ -56303,7 +65108,7 @@ declare namespace Bit {
          * @returns The gear, the faces each role names and its apex and back
          * @group bevel
          * @shortname bevel gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.bevelGearWithRoles({ module: 0.2, teeth: 20, mateTeeth: 30 });
@@ -56358,7 +65163,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its axis
          * @group gears
          * @shortname ring gear with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.ringGearWithRoles({ module: 0.2, teeth: 60, width: 1 });
@@ -56409,7 +65214,7 @@ declare namespace Bit {
          * @returns The rack, the faces each role names and its pitch frame
          * @group racks
          * @shortname rack with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles, frames } = await bitbybit.occt.parts.mechanical.gears.rackWithRoles({ module: 0.2, teeth: 12 });
@@ -56450,7 +65255,7 @@ declare namespace Bit {
          * @returns The key, the faces each role names and its bottom
          * @group keys
          * @shortname ansi parallel key with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.keys.ansi.parallelKeyWithRoles({ shaftDiameter: 1, length: 1.25 });
@@ -56491,7 +65296,7 @@ declare namespace Bit {
          * @returns The key, the faces each role names and its bottom
          * @group keys
          * @shortname din parallel key with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.keys.din.parallelKeyWithRoles({ shaftDiameter: 25, length: 28 });
@@ -57002,7 +65807,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its centre
          * @group circlips
          * @shortname ansi retaining ring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.retainingRings.ansi.retainingRingWithRoles({ kind: Bit.Inputs.Engineering.retainingRingKindEnum.bore, diameter: 1 });
@@ -57043,7 +65848,7 @@ declare namespace Bit {
          * @returns The ring, the faces each role names and its centre
          * @group circlips
          * @shortname din retaining ring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, roles } = await bitbybit.occt.parts.mechanical.retainingRings.din.retainingRingWithRoles({ kind: Bit.Inputs.Engineering.retainingRingKindEnum.bore, diameter: 47 });
@@ -57095,7 +65900,7 @@ declare namespace Bit {
          * @returns The spring, the faces each role names and its two ends
          * @group springs
          * @shortname compression spring with roles
-         * @drawable false
+         * @drawable true
          * @example
          * ```typescript
          * const { shape, frames } = await bitbybit.occt.parts.mechanical.springs.compressionSpringWithRoles({ length: 3 });
@@ -57167,6 +65972,429 @@ declare namespace Bit {
         shapeFromPath(inputs: Inputs.OCCT.ShapeFromPathDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
     }
     /**
+     * Patterns and cells generated from points and rules, grouped by family: `voronoi` divides a face or
+     * a solid into the cells nearest each seed point, and builds their edges, joins and perforations.
+     */
+    declare class OCCTPatterns {
+        readonly voronoi: OCCTVoronoi;
+    }
+    /**
+     * Voronoi cells of seed points, built as exact shapes in a face or a solid: cells, the edges and faces
+     * between them, Delaunay joins, perforated faces, frames and hollow walls, beams and their graph,
+     * closed-cell and open-cell foam and a compsolid; seeds placed at random, on a grid or evenly spaced;
+     * and affectors whose field grades any of it.
+     *
+     * Each cell is the part of the face or solid nearer its seed than any other. Weights make power cells,
+     * where a heavier seed's cell grows. Most methods have a twin that also reports what was built.
+     * Lengths are in model units.
+     *
+     * Experimental: the methods and the report may still change.
+     * @beta
+     */
+    declare class OCCTVoronoi {
+        private readonly occWorkerManager;
+        /**
+         * Splits a planar face into the Voronoi cells of seeds, each the part nearer its seed than any other.
+         *
+         * `faces` gives one face a cell, `edges` each shared edge once. A convex face of straight edges is
+         * cut exactly; any other takes a boolean per cell crossing its boundary, and a cell it splits keeps
+         * several faces.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns A compound of the cells' faces or edges
+         * @group cells
+         * @shortname voronoi cells 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const cells = await bitbybit.occt.patterns.voronoi.cells2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiCells2dOutputEnum.edges });
+         * ```
+         */
+        cells2d(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Splits a planar face into Voronoi cells as `cells2d` does, and reports each seed's cell and each
+         * piece of the compound.
+         *
+         * The report gives each cell's state, area, placement and centroid, the seeds and walls of each
+         * piece, and how many booleans cutting the cells to the face took.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns The compound of the cells' faces or edges, and the report
+         * @group cells
+         * @shortname voronoi cells 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.cells2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]] });
+         * console.log(report.cells.map(cell => cell.area), report.booleans);
+         * ```
+         */
+        cells2dWithReport(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Splits a solid into the Voronoi cells of seeds, each the part nearer its seed than any other.
+         *
+         * `solids` gives one solid a cell, `faces` and `edges` each shared face or edge once. A convex solid
+         * of planar faces is cut exactly; any other takes a boolean per cell crossing its boundary and
+         * refuses `faces` and `edges`.
+         * @param inputs - The solid, the seeds and their weights, and what to build
+         * @returns A compound of the cells' solids, faces or edges
+         * @group cells
+         * @shortname voronoi cells 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = [[-10, -10, -10], [12, -8, 5], [-6, 14, 9], [9, 11, -12]];
+         * const cells = await bitbybit.occt.patterns.voronoi.cells3d({ shape: box, seeds, output: Bit.Inputs.OCCT.voronoiCells3dOutputEnum.solids });
+         * ```
+         */
+        cells3d(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Splits a solid into Voronoi cells as `cells3d` does, and reports each seed's cell and each piece
+         * of the compound.
+         *
+         * The report gives each cell's state, volume, placement and centroid, the seeds and walls of each
+         * piece, and how many booleans cutting the cells to the solid took.
+         * @param inputs - The solid, the seeds and their weights, and what to build
+         * @returns The compound of the cells' solids, faces or edges, and the report
+         * @group cells
+         * @shortname voronoi cells 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sphere = await bitbybit.occt.shapes.solid.createSphere({ radius: 20, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.cells3dWithReport({ shape: sphere, seeds: [[-8, 0, 0], [8, 2, 0], [0, 9, 5]] });
+         * console.log(report.cells.map(cell => cell.volume), report.booleans);
+         * ```
+         */
+        cells3dWithReport(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Joins the seeds whose Voronoi cells meet inside a planar face, by the edges or triangles of their
+         * Delaunay triangulation.
+         *
+         * `edges` joins every two seeds whose cells share an edge, `triangles` every three whose cells meet
+         * at a point. In a face that is not convex, seeds whose cells meet only outside it stay apart.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns A compound of the edges or triangles, on the face's plane
+         * @group delaunay
+         * @shortname delaunay 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const triangles = await bitbybit.occt.patterns.voronoi.delaunay2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiDelaunayOutputEnum.triangles });
+         * ```
+         */
+        delaunay2d(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Joins seeds as `delaunay2d` does, and reports each seed's cell and the seeds each edge or triangle
+         * joins.
+         *
+         * The report gives each cell's state, area, placement and centroid, the seeds of each piece, and how
+         * many booleans reading a face that is not convex took.
+         * @param inputs - The face, the seeds and their weights, and what to build
+         * @returns The compound of the edges or triangles, and the report
+         * @group delaunay
+         * @shortname delaunay 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.delaunay2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]] });
+         * console.log(report.pieces.map(piece => piece.seeds));
+         * ```
+         */
+        delaunay2dWithReport(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Perforates a planar face with one hole a seed's Voronoi cell, each cell shrunk by `scale` about its
+         * centroid or by `inset` along its edges, its corners rounded by `radius`.
+         *
+         * The result is the same face with the holes as inner wires, made without a boolean. A hole closer
+         * than `margin` to the face's boundary is left out.
+         * @param inputs - The face, the seeds and their weights, and how to shrink and round each hole
+         * @returns The face with its holes
+         * @group perforate
+         * @shortname voronoi perforate
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = [[-30, 0, -10], [10, 0, 15], [25, 0, -20], [-5, 0, 20]];
+         * const panel = await bitbybit.occt.patterns.voronoi.perforate({ face, seeds, shrink: Bit.Inputs.OCCT.voronoiShrinkEnum.inset, inset: 2, radius: 3, margin: 4 });
+         * const plate = await bitbybit.occt.operations.extrude({ shape: panel, direction: [0, 2, 0] });
+         * ```
+         */
+        perforate(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        /**
+         * Perforates a planar face as `perforate` does, and reports what became of each seed's cell and hole.
+         *
+         * Each hole's fate says whether it was made, consumed by the shrink, too close to the boundary or
+         * without a cell; a made hole gives its area and how many of its corners took a smaller radius.
+         * @param inputs - The face, the seeds and their weights, and how to shrink and round each hole
+         * @returns The face with its holes, and the report
+         * @group perforate
+         * @shortname voronoi perforate with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.perforateWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]], scale: 0.7, margin: 3 });
+         * console.log(report.cells.map(cell => cell.hole.fate));
+         * ```
+         */
+        perforateWithReport(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithPerforationReport<Inputs.OCCT.TopoDSFacePointer>>;
+        /**
+         * Builds every face between the Voronoi cells of seeds in a convex solid once, each with a window
+         * scaled by `scale` or inset by `inset`, its corners rounded by `radius`.
+         *
+         * With a `wall`, each cell is a hollow solid instead, its windows tunnels to its inside, so
+         * neighbours touch face to face and never overlap.
+         * @param inputs - The solid, the seeds and their weights, and how to size, round and wall each window
+         * @returns A compound of the frames as faces, or of the hollow cells as solids
+         * @group frames
+         * @shortname voronoi frames 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 12, seed: 3 });
+         * const frames = await bitbybit.occt.patterns.voronoi.frames3d({ shape: box, seeds, scale: 0.6, radius: 1 });
+         * const cells = await bitbybit.occt.patterns.voronoi.frames3d({ shape: box, seeds, scale: 0.6, wall: Bit.Inputs.OCCT.voronoiWallEnum.scale, thickness: 0.15 });
+         * ```
+         */
+        frames3d(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Frames the faces between Voronoi cells as `frames3d` does, and reports each seed's cell and each
+         * frame or hollow cell.
+         *
+         * Each frame gives the cells or wall it lies between, the scale or inset its window took, and
+         * whether it has one; with a `wall`, each cell whether it is hollow and how many windows it opened
+         * or closed.
+         * @param inputs - The solid, the seeds and their weights, and how to size, round and wall each window
+         * @returns The compound of the frames or hollow cells, and the report
+         * @group frames
+         * @shortname voronoi frames 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.frames3dWithReport({ shape: box, seeds: [[-10, -10, -10], [12, -8, 5], [-6, 14, 9]], shrink: Bit.Inputs.OCCT.voronoiShrinkEnum.inset, inset: 2 });
+         * console.log(report.pieces.filter(piece => !piece.window).length);
+         * ```
+         */
+        frames3dWithReport(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFramesReport<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Puts a beam on every edge of the Voronoi cells of seeds in a planar face, each shared edge once,
+         * with a sphere at each node.
+         *
+         * A beam is a cylinder, or a prism of `sides` flat sides; nothing is fused. `build` `graph` builds
+         * only the edges. Curved pieces of the face's boundary get no beam.
+         * @param inputs - The face, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns A compound of the beams and spheres, or of the edges
+         * @group beams
+         * @shortname voronoi beams 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.poisson, maxSpacing: 12, relax: 3 });
+         * const beams = await bitbybit.occt.patterns.voronoi.beams2d({ face, seeds, radius: 1, sides: 6 });
+         * ```
+         */
+        beams2d(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Puts beams on the cells' edges in a planar face as `beams2d` does, and reports each cell, each
+         * beam and sphere, and the beams as a graph.
+         *
+         * The graph gives the nodes, the struts between them and every radius, ready for analysis.
+         * @param inputs - The face, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns The compound of the beams and spheres, or of the edges, and the report
+         * @group beams
+         * @shortname voronoi beams 2d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.beams2dWithReport({ face, seeds: [[-30, 0, -10], [10, 0, 15], [25, 0, -20]], radius: 1, build: Bit.Inputs.OCCT.voronoiBeamBuildEnum.graph });
+         * console.log(report.nodes.length, report.struts.length);
+         * ```
+         */
+        beams2dWithReport(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Puts a beam on every edge of the Voronoi cells of seeds in a convex solid, each shared edge once,
+         * with a sphere at each node: a strut lattice.
+         *
+         * A beam is a cylinder, or a prism of `sides` flat sides; nothing is fused. `build` `graph` builds
+         * only the edges. `sizes` grade the radii one seed at a time.
+         * @param inputs - The solid, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns A compound of the beams and spheres, or of the edges
+         * @group beams
+         * @shortname voronoi beams 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 20, relax: 2 });
+         * const lattice = await bitbybit.occt.patterns.voronoi.beams3d({ shape: box, seeds, radius: 0.8 });
+         * ```
+         */
+        beams3d(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        /**
+         * Puts beams on the cells' edges in a convex solid as `beams3d` does, and reports each cell, each
+         * beam and sphere, and the beams as a graph.
+         *
+         * The graph gives the nodes, the struts between them and every radius, ready for analysis.
+         * @param inputs - The solid, the seeds and their weights, and the beams' radius, sides and nodes
+         * @returns The compound of the beams and spheres, or of the edges, and the report
+         * @group beams
+         * @shortname voronoi beams 3d with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.beams3dWithReport({ shape: box, seeds: [[-10, -10, -10], [12, -8, 5], [-6, 14, 9]], build: Bit.Inputs.OCCT.voronoiBeamBuildEnum.graph });
+         * console.log(report.nodes.length, report.struts.length);
+         * ```
+         */
+        beams3dWithReport(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        /**
+         * Makes a solid into foam: one solid holding a void in each seed's Voronoi cell, the cell scaled by
+         * `scale` or inset by `inset`.
+         *
+         * Voids keep `skin` from the outside; `windows` joins them through a window in each face two voids
+         * share, for open-cell foam. In a solid that is not convex only cells wholly inside get a void.
+         * @param inputs - The solid, the seeds and their weights, and how to size the voids, the skin and the windows
+         * @returns The one solid, its voids as inner shells
+         * @group foam
+         * @shortname voronoi foam
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 30, relax: 2 });
+         * const foam = await bitbybit.occt.patterns.voronoi.foam({ shape: box, seeds, scale: 0.7, skin: 1 });
+         * const open = await bitbybit.occt.patterns.voronoi.foam({ shape: box, seeds, scale: 0.7, skin: 1, windows: Bit.Inputs.OCCT.voronoiWindowsEnum.scale, windowScale: 0.5 });
+         * ```
+         */
+        foam(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSSolidPointer>;
+        /**
+         * Makes a solid into foam as `foam` does, and reports what became of each seed's cell and void.
+         *
+         * Each void's fate says whether it was made, kept closed, not wholly inside, too close to the
+         * outside or without a cell; a made void gives its volume and the windows it opens.
+         * @param inputs - The solid, the seeds and their weights, and how to size the voids, the skin and the windows
+         * @returns The one solid, and the report
+         * @group foam
+         * @shortname voronoi foam with report
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sphere = await bitbybit.occt.shapes.solid.createSphere({ radius: 20, center: [0, 0, 0] });
+         * const { shape, report } = await bitbybit.occt.patterns.voronoi.foamWithReport({ shape: sphere, seeds: [[-6, 0, 0], [6, 2, 0], [0, 7, 4], [0, -6, -5]], scale: 0.6, skin: 2 });
+         * console.log(report.cells.map(cell => cell.voidFate));
+         * ```
+         */
+        foamWithReport(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFoamReport<Inputs.OCCT.TopoDSSolidPointer>>;
+        /**
+         * Builds the Voronoi cells of seeds in a convex solid as one compsolid, whose cells share every
+         * vertex, edge and face they meet along.
+         *
+         * Each face between two cells is one face of both, so the cells stay joined without a boolean, as
+         * analysis and meshing across cells need.
+         * @param inputs - The solid, the seeds and their weights
+         * @returns The compsolid of the cells
+         * @group compsolid
+         * @shortname voronoi compsolid
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, count: 10, seed: 7 });
+         * const cells = await bitbybit.occt.patterns.voronoi.compSolid({ shape: box, seeds });
+         * ```
+         */
+        compSolid(inputs: Inputs.OCCT.VoronoiCompSolidDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompSolidPointer>;
+        /**
+         * Places seeds in a planar face: at random, on a jittered grid, or evenly spaced by Poisson
+         * sampling, whose spacing `affectors` can grade; then evens them out by `relax` rounds.
+         *
+         * The same `seed` gives the same seeds, so a design stays put between runs.
+         * @param inputs - The face, how to place the seeds, and the affectors that grade their spacing
+         * @returns The seeds, on the face's plane
+         * @group seeds
+         * @shortname voronoi seeds 2d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.poisson, maxSpacing: 10, relax: 3 });
+         * const cells = await bitbybit.occt.patterns.voronoi.cells2d({ face, seeds, output: Bit.Inputs.OCCT.voronoiCells2dOutputEnum.edges });
+         * ```
+         */
+        seeds2d(inputs: Inputs.OCCT.VoronoiSeeds2dDto<Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        /**
+         * Places seeds in a solid: at random, on a jittered grid, or evenly spaced by Poisson sampling,
+         * whose spacing `affectors` can grade; then evens them out by `relax` rounds.
+         *
+         * The same `seed` gives the same seeds, so a design stays put between runs.
+         * @param inputs - The solid, how to place the seeds, and the affectors that grade their spacing
+         * @returns The seeds, inside the solid
+         * @group seeds
+         * @shortname voronoi seeds 3d
+         * @drawable true
+         * @example
+         * ```typescript
+         * const box = await bitbybit.occt.shapes.solid.createBox({ width: 40, length: 40, height: 40, center: [0, 0, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds3d({ shape: box, method: Bit.Inputs.OCCT.voronoiSeedMethodEnum.grid, spacing: 8, jitter: 0.4 });
+         * const cells = await bitbybit.occt.patterns.voronoi.cells3d({ shape: box, seeds });
+         * ```
+         */
+        seeds3d(inputs: Inputs.OCCT.VoronoiSeeds3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        /**
+         * Makes a shape an affector: points, curves, faces, shells or solids whose nearness grades cells,
+         * through `field` and the seed methods.
+         *
+         * Its influence is `strength` at the shape and falls to 0 at `radius`. A solid or closed shell gives
+         * full influence everywhere inside it unless `mode` is `surface`.
+         * @param inputs - The shape, its radius and strength, its falloff and how it is measured
+         * @returns The affector, ready for `field`, `seeds2d` and `seeds3d`
+         * @group field
+         * @shortname voronoi affector
+         * @drawable false
+         * @example
+         * ```typescript
+         * const hole = await bitbybit.occt.shapes.edge.createCircleEdge({ radius: 10, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const near = await bitbybit.occt.patterns.voronoi.affector({ shape: hole, radius: 30, falloff: Bit.Inputs.OCCT.voronoiFalloffEnum.smooth });
+         * const values = await bitbybit.occt.patterns.voronoi.field({ points: [[0, 0, 20], [0, 0, 40]], affectors: [near] });
+         * ```
+         */
+        affector(inputs: Inputs.OCCT.VoronoiAffectorDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.VoronoiAffector<Inputs.OCCT.TopoDSShapePointer>>;
+        /**
+         * Gives the affectors' combined influence at each point, mapped linearly from 0 and 1 onto `from`
+         * and `to`.
+         *
+         * This is how anything is graded: read the field at the seeds and pass the values on as `sizes`,
+         * `weights` or perforation `factors`. For openings 0 keeps a cell solid and 1 opens it most.
+         * @param inputs - The points, the affectors, how they combine and the range to map onto
+         * @returns One value a point
+         * @group field
+         * @shortname voronoi field
+         * @drawable false
+         * @example
+         * ```typescript
+         * const face = await bitbybit.occt.shapes.face.createRectangleFace({ width: 100, length: 60, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const seeds = await bitbybit.occt.patterns.voronoi.seeds2d({ face, count: 60, relax: 2 });
+         * const hole = await bitbybit.occt.shapes.edge.createCircleEdge({ radius: 8, center: [0, 0, 0], direction: [0, 1, 0] });
+         * const near = await bitbybit.occt.patterns.voronoi.affector({ shape: hole, radius: 30, falloff: Bit.Inputs.OCCT.voronoiFalloffEnum.smooth });
+         * const factors = await bitbybit.occt.patterns.voronoi.field({ points: seeds, affectors: [near], from: 0.8, to: 0.2 });
+         * const panel = await bitbybit.occt.patterns.voronoi.perforate({ face, seeds, factors });
+         * ```
+         */
+        field(inputs: Inputs.OCCT.VoronoiFieldDto<Inputs.OCCT.TopoDSShapePointer>): Promise<number[]>;
+    }
+    /**
      * Building recipes exactly: solids described as data - polygons, circles, extrusions, turns,
      * lofts, cuts by solids and planes, openings, unions, intersections, transforms and triangle meshes -
      * by a package that does not build geometry itself, such as one that reads building models. Every
@@ -57193,7 +66421,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const recipe = await bitbybit.ifc.geometry.recipe({ model });
-         * const shapes = await bitbybit.occt.recipes.build({ recipe, adjustZtoY: true, emptyWhenFailed: true });
+         * const shapes = await bitbybit.occt.recipes.build({ recipe, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp, emptyWhenFailed: true });
          * ```
          */
         build(inputs: Inputs.OCCT.BuildRecipeDto): Promise<Inputs.OCCT.TopoDSShapePointer[]>;
@@ -63593,20 +72821,19 @@ declare namespace Bit {
     }
     /**
      * Importing SVG drawings as OpenCascade shapes. The importer parses the document (paths, basic
-     * shapes, transforms and the style cascade), reduces every element to the generic path vocabulary
-     * of `path` and builds wires, and faces where it can, laid on the ground plane and placed by the
-     * import options. `loadSVG` gives one compound for the whole drawing; `loadSVGStructured` gives one
-     * shape per element with its fill and stroke.
+     * shapes, transforms, reused elements, nested viewports, units and the style cascade with CSS),
+     * reduces every element to the generic path vocabulary of `path` and builds wires, and faces where
+     * it can, laid on the ground plane and placed by the import options. `loadSVG` gives one compound
+     * for the whole drawing; `loadSVGStructured` gives one shape per element with its fill and stroke.
      */
     declare class OCCTSVG {
         private readonly occWorkerManager;
         /**
-         * Parses an SVG document and builds every drawable element into one compound shape on the
-         * ground plane, ready to draw, extrude or transform as a whole.
+         * Parses an SVG document into one compound on the ground, ready to draw, extrude or transform.
          *
-         * `faceStrategy` decides whether closed outlines become faces, `scale` and `flipY` map SVG
-         * units and its downward Y axis, and `alignment`, `direction` and `center` place the result.
-         * Invisible elements are skipped unless asked for.
+         * `faceStrategy` decides which closed outlines become faces; `unit`, `scale` and `flipY` map SVG
+         * units and its downward Y; `alignment`, `direction`, `center` and `keepOrigin` place it. A very
+         * large file is read up to its limits; `loadSVGStructured` lists what was left out.
          * @param inputs - The SVG text and the import and placement options
          * @returns One compound holding every element
          * @group io
@@ -63632,12 +72859,13 @@ declare namespace Bit {
         loadSVG(inputs: Inputs.OCCT.LoadSVGDto): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
         /**
          * Parses an SVG document and builds one shape per drawable element, each bundled with its
-         * resolved fill, stroke and stroke width, plus the parse warnings and the SVG view box.
+         * resolved fill, stroke and stroke width, plus the warnings, the view box and the page size in
+         * millimetres.
          *
          * Use it when the elements need their own colors or separate handling; `loadSVG` gives the
-         * whole drawing as one shape. Faces are built where the outline allows it.
+         * whole drawing as one shape.
          * @param inputs - The SVG text and the import and placement options
-         * @returns The shapes with their styles, the warnings and the view box
+         * @returns The shapes with their styles, the warnings, the view box and the page size
          * @group io
          * @shortname load svg structured
          * @drawable false
@@ -63645,7 +72873,7 @@ declare namespace Bit {
          * ```typescript
          * const options = new Bit.Inputs.OCCT.LoadSVGDto();
          * options.svg = svgText;
-         * options.scale = 0.1;
+         * options.unit = Bit.Inputs.Base.unitOfLengthEnum.millimetre;
          * const result = await bitbybit.occt.svg.loadSVGStructured(options);
          * result.shapes.forEach(s => console.log(s.fill, s.stroke));
          * ```
@@ -63879,12 +73107,13 @@ declare namespace Bit {
          */
         scale3d(inputs: Inputs.OCCT.Scale3DDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
         /**
-         * Mirrors a shape across a line: the axis through `origin` along `direction`.
+         * Turns a shape a half turn, 180 degrees, about the line through `origin` along `direction`.
          *
-         * Every point lands as far behind the line as it was in front, which in 3D is the same as a
-         * half turn about that axis.
-         * @param inputs - The shape, a point on the axis and the axis direction
-         * @returns The mirrored shape
+         * Every point lands on the other side of the line, as far from it as before. This is OCCT's axial
+         * symmetry, not a mirror image: a left-handed shape stays left-handed. To mirror a shape across a
+         * plane, use `mirrorAlongNormal`.
+         * @param inputs - The shape, a point on the line and the line's direction
+         * @returns The turned copy of the shape
          * @group on single shape
          * @shortname mirror
          * @drawable true
@@ -64059,11 +73288,12 @@ declare namespace Bit {
          */
         scale3dShapes(inputs: Inputs.OCCT.Scale3DShapesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer[]>;
         /**
-         * Applies `mirror` to several shapes, each across its own axis.
+         * Turns several shapes a half turn as `mirror` does, each about its own line.
          *
-         * All the lists must have the same length, or an error is thrown.
-         * @param inputs - The shapes and one axis origin and direction per shape
-         * @returns The mirrored shapes, in the same order
+         * All the lists must have the same length, or an error is thrown. To mirror shapes across planes,
+         * use `mirrorAlongNormalShapes`.
+         * @param inputs - The shapes and one point and direction per shape for its line
+         * @returns The turned copies, in the same order
          * @group on shapes
          * @shortname mirrors
          * @drawable true
@@ -64313,10 +73543,12 @@ declare namespace Bit {
          */
         mirrorPointToMatrix(inputs: Inputs.OCCT.MirrorPointToMatrixDto): Promise<Inputs.Base.TransformMatrix>;
         /**
-         * Builds the matrix of a mirror across a line, the transform `mirror` applies: the axis through
+         * Builds the matrix of a half turn about a line, the transform `mirror` applies: the line through
          * `origin` along `direction`.
-         * @param inputs - A point on the axis and the axis direction
-         * @returns The mirror matrix, column-major
+         *
+         * For the matrix of a mirror across a plane, use `mirrorPlaneToMatrix`.
+         * @param inputs - A point on the line and the line's direction
+         * @returns The half-turn matrix, column-major
          * @group matrix builders
          * @shortname mirror axis to matrix
          * @drawable false
@@ -64468,6 +73700,109 @@ declare namespace Bit {
          * ```
          */
         optionsOcctShape(inputs: Inputs.Draw.DrawOcctShapeOptions): Inputs.Draw.DrawOcctShapeOptions;
+        /**
+         * Builds the drawing options for a sheet metal part, as an `occt.fabrication.sheetMetal` operation returns it:
+         * a color for each kind of face, the edges' color and width, the edges where bends meet regions,
+         * and the bend lines when asked, with defaults for what is left out.
+         *
+         * Drawn with them, a part shows the looks `occt.fabrication.sheetMetal.colorByKind` gives it.
+         * @param inputs - The options to start from
+         * @returns The drawing options
+         * @group options
+         * @shortname occt sheet
+         * @beta
+         * @example
+         * ```typescript
+         * const options = bitbybit.draw.optionsOcctSheet({ bendColour: "#7f9cc0", drawBendLines: true, bendLineKind: Bit.Inputs.OCCT.sheetMetalBendLineEnum.insideCenter });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: bracket, options });
+         * ```
+         */
+        optionsOcctSheet(inputs: Inputs.Draw.DrawOcctSheetOptions): Inputs.Draw.DrawOcctSheetOptions;
+        /**
+         * Builds the drawing options for an assembly document, as `occt.assembly.manager.loadStepToDoc`
+         * returns it: how it turns, how finely it is meshed, and whether its edges and its dimensions,
+         * tolerances and datums are drawn, with defaults for what is left out.
+         *
+         * Faces show the document's own colors, an uncolored part grey; the annotations
+         * `occt.assembly.query.getDocumentAnnotations` reads take these options too.
+         * @param inputs - The options to start from
+         * @returns The drawing options
+         * @group document options
+         * @shortname occt document
+         * @beta
+         * @example
+         * ```typescript
+         * const document = await bitbybit.occt.assembly.manager.loadStepToDoc({ stepData });
+         * const meshing = bitbybit.draw.optionsMeshing({ precision: 0.05 });
+         * const annotations = bitbybit.draw.optionsAnnotations({ annotationColour: "#0047ab", annotationsFilled: true });
+         * const options = bitbybit.draw.optionsOcctDocument({ upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp, meshing, drawAnnotations: true, annotations });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: document, options });
+         * ```
+         */
+        optionsOcctDocument(inputs: Inputs.Draw.DrawOcctDocumentOptions): Inputs.Draw.DrawOcctDocumentOptions;
+        /**
+         * Builds how finely an assembly document is meshed for drawing, for the `meshing` of
+         * `optionsOcctDocument`, with defaults for what is left out.
+         * @param inputs - The meshing settings to start from
+         * @returns The meshing settings
+         * @group document options
+         * @shortname meshing
+         * @beta
+         * @example
+         * ```typescript
+         * const meshing = bitbybit.draw.optionsMeshing({ precision: 0.05, angularDeflection: 0.3 });
+         * const options = bitbybit.draw.optionsOcctDocument({ meshing });
+         * ```
+         */
+        optionsMeshing(inputs: Inputs.Draw.DrawMeshingOptions): Inputs.Draw.DrawMeshingOptions;
+        /**
+         * Builds the color, width and opacity of the edge lines, for the `edges` of
+         * `optionsOcctDocument` and `optionsHatchedSection`, with defaults for what is left out.
+         * @param inputs - The edge settings to start from
+         * @returns The edge settings
+         * @group document options
+         * @shortname edges
+         * @beta
+         * @example
+         * ```typescript
+         * const edges = bitbybit.draw.optionsEdges({ edgeColour: "#333333", edgeWidth: 1, edgeOpacity: 1 });
+         * const options = bitbybit.draw.optionsOcctDocument({ drawEdges: true, edges });
+         * ```
+         */
+        optionsEdges(inputs: Inputs.Draw.DrawEdgesOptions): Inputs.Draw.DrawEdgesOptions;
+        /**
+         * Builds which of a document's dimensions, tolerances and datums are drawn and how, for the
+         * `annotations` of `optionsOcctDocument`, with defaults for what is left out.
+         * @param inputs - The annotation settings to start from
+         * @returns The annotation settings
+         * @group document options
+         * @shortname annotations
+         * @beta
+         * @example
+         * ```typescript
+         * const annotations = bitbybit.draw.optionsAnnotations({ annotationsView: "FRONT", annotationColour: "#0047ab", annotationWidth: 2, annotationsFilled: true });
+         * const options = bitbybit.draw.optionsOcctDocument({ drawAnnotations: true, annotations });
+         * ```
+         */
+        optionsAnnotations(inputs: Inputs.Draw.DrawAnnotationsOptions): Inputs.Draw.DrawAnnotationsOptions;
+        /**
+         * Builds the drawing options for a hatched section, as `occt.operations.hatchedSectionByFrame`
+         * returns it: the cut faces in `faceColour`, their outlines as `edges` sets them, and the hatch
+         * lines in their own color and width, with defaults for what is left out.
+         * @param inputs - The options to start from
+         * @returns The drawing options
+         * @group document options
+         * @shortname hatched section
+         * @beta
+         * @example
+         * ```typescript
+         * const section = await bitbybit.occt.operations.hatchedSectionByFrame({ shapes: [housing], frame: { origin: [0, 0, 0], normal: [0, 0, 1], direction: [1, 0, 0] } });
+         * const edges = bitbybit.draw.optionsEdges({ edgeColour: "#000000", edgeWidth: 2 });
+         * const options = bitbybit.draw.optionsHatchedSection({ faceColour: "#ffffff", edges, hatchColour: "#000000", hatchWidth: 1 });
+         * const drawn = await bitbybit.draw.drawAnyAsync({ entity: section, options });
+         * ```
+         */
+        optionsHatchedSection(inputs: Inputs.Draw.DrawHatchedSectionOptions): Inputs.Draw.DrawHatchedSectionOptions;
         /**
          * Builds drawing options for the meshes of a recipe, as `manifold.recipes.meshes` gives them:
          * the tag naming an element, the batch size, and the color and surface of roots without a
@@ -64761,6 +74096,17 @@ declare namespace Bit {
         readonly dates: Dates;
         readonly engineering: Engineering;
         readonly recipes: Recipes;
+        private checked;
+        /**
+         * The settings this instance works by, such as the coordinate system its numbers are in, set by
+         * whoever owns this object: the renderer for its scene, a worker when it is told them, a
+         * program in Node for itself. A setting left out keeps the behaviour from before it existed.
+         * Settings are checked as they are set: a name that is no setting, or a value its setting does
+         * not take, is refused as an `InputError` and the earlier settings stay. The settings read back
+         * are frozen, so they change only by assigning new ones.
+         */
+        get settings(): BitbybitSettings;
+        set settings(settings: BitbybitSettings);
         constructor();
     }
     /**
@@ -65654,12 +75000,14 @@ declare namespace Bit {
     /**
      * Engineering knowledge by its numbers, grouped by domain, with no CAD kernel needed. `mechanical`
      * holds the machine elements: gears and racks, fasteners and threads, ball bearings, keys, retaining
-     * rings, splines, knurls and springs, each standard's sizes in the unit asked for. Each domain gives
-     * sizes and outlines for any kernel to build from.
+     * rings, splines, knurls and springs, each standard's sizes in the unit asked for. `sheetMetal` holds
+     * the arithmetic of bends in formed sheet. Each domain gives sizes and outlines for any kernel to
+     * build from.
      * @beta
      */
     declare class Engineering {
         readonly mechanical: EngineeringMechanical;
+        readonly sheetMetal: EngineeringSheetMetal;
         constructor();
     }
     /**
@@ -65751,7 +75099,7 @@ declare namespace Bit {
     }
     /**
      * The sizes of ASME inch fasteners from #0 to 1 inch, with no CAD kernel needed: clearance holes
-     * (B18.2.8), cap screws with a hexagon recess and set screws (B18.3), hex cap screws (B18.2.1), hex nuts (B18.2.2
+     * (B18.2.8), cap screws with a hexagon recess, flat head cap screws and set screws (B18.3), hex cap and flange screws (B18.2.1), hex and flange nuts (B18.2.2
      * and B18.6.3) and plain washers (B18.22.1), in the unit asked for. `occt.parts.mechanical.fasteners.ansi`
      * builds them as solids.
      * @beta
@@ -65790,6 +75138,23 @@ declare namespace Bit {
          */
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): SocketHeadCapScrewSizes;
         /**
+         * Gives the head of an ASME B18.3 flat countersunk head cap screw, #4 to 3/4 but #12 and 9/16: its
+         * 82 degree head, hexagon recess, threaded length and the countersink that takes it flush.
+         *
+         * The head's diameter is its theoretical sharp one, as wide as the countersink. Example: 5/16 ->
+         * head 0.656 across and 0.198 deep, a 3/16 recess
+         * @param inputs - The size and the unit
+         * @returns The head's sizes in `unit`
+         * @group screws
+         * @shortname ansi flat head screw sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const head = bitbybit.engineering.mechanical.fasteners.ansi.flatHeadScrewSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flatHeadScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlatHeadScrewSizes;
+        /**
          * Gives an ASME B18.2.1 hex cap screw's width across flats, head height and threaded length.
          *
          * A screw up to 6 inches long is threaded twice its diameter and a quarter of an inch, a longer
@@ -65806,6 +75171,22 @@ declare namespace Bit {
          */
         hexBoltSizes(inputs: Inputs.Engineering.AnsiHexBoltSizesDto): HexBoltSizes;
         /**
+         * Gives an ASME B18.2.1 hex flange screw, 1/4 to 3/4: its width across flats, the flange's
+         * diameter and edge thickness, the head's height and the threaded length, as for a hex cap screw.
+         *
+         * Example: 5/16, 1 inch long -> 1/2 across flats, a 0.68 flange, 0.32 high, 0.875 threaded
+         * @param inputs - The size, the length and the unit
+         * @returns The screw's sizes in `unit`
+         * @group screws
+         * @shortname ansi flange bolt sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const screw = bitbybit.engineering.mechanical.fasteners.ansi.flangeBoltSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16, length: 1 });
+         * ```
+         */
+        flangeBoltSizes(inputs: Inputs.Engineering.AnsiFlangeBoltSizesDto): FlangeBoltSizes;
+        /**
          * Gives an ASME hex nut: a B18.6.3 machine screw nut from #0 to #12, a B18.2.2 hex nut from 1/4
          * up, as its width across flats and its height.
          *
@@ -65821,6 +75202,22 @@ declare namespace Bit {
          * ```
          */
         hexNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): HexNutSizes;
+        /**
+         * Gives an ASME B18.2.2 hex flange nut, #6 to 3/4: its width across flats, the flange's diameter
+         * and edge thickness, and its height.
+         *
+         * Example: 5/16 -> 1/2 across flats, a 0.68 flange, 0.283 high
+         * @param inputs - The size and the unit
+         * @returns The nut's sizes in `unit`
+         * @group nuts and washers
+         * @shortname ansi flange nut sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const nut = bitbybit.engineering.mechanical.fasteners.ansi.flangeNutSizes({ size: Bit.Inputs.Engineering.ansiThreadSizeEnum.in5_16 });
+         * ```
+         */
+        flangeNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlangeNutSizes;
         /**
          * Gives an ASME B18.22.1 type A plain washer, narrow or wide: its inner and outer diameters and
          * its thickness.
@@ -65858,7 +75255,7 @@ declare namespace Bit {
     }
     /**
      * The sizes of ISO metric fasteners from M1.6 to M24, with no CAD kernel needed: clearance holes,
-     * cap screws, hexagon bolts and nuts, plain washers and set screws, in the unit asked for; their
+     * cap screws, countersunk head screws, hexagon bolts and nuts, flange bolts and nuts, plain washers and set screws, in the unit asked for; their
      * threads are in `threads.iso`. `occt.parts.mechanical.fasteners.iso` builds them as solids.
      * @beta
      */
@@ -65896,6 +75293,23 @@ declare namespace Bit {
          */
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): SocketHeadCapScrewSizes;
         /**
+         * Gives the head of an ISO 10642 countersunk head screw, M3 to M20: its 90 degree head, its
+         * hexagon recess, the threaded length and the countersink that takes it flush.
+         *
+         * The head's diameter is its theoretical sharp one, as wide as the countersink. Example: M6 ->
+         * head 13.44 across and 3.72 deep, a 4 mm recess
+         * @param inputs - The size and the unit
+         * @returns The head's sizes in `unit`
+         * @group screws
+         * @shortname iso flat head screw sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const head = bitbybit.engineering.mechanical.fasteners.iso.flatHeadScrewSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m6 });
+         * ```
+         */
+        flatHeadScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): FlatHeadScrewSizes;
+        /**
          * Gives the head of an ISO 4014 or 4017 hexagon bolt and how much of its length ISO 4014
          * threads: the width across flats, the head's height and the threaded length.
          *
@@ -65913,6 +75327,24 @@ declare namespace Bit {
          */
         hexBoltSizes(inputs: Inputs.Engineering.IsoHexBoltSizesDto): HexBoltSizes;
         /**
+         * Gives an ISO 4162 hexagon flange bolt's head, M5 to M16, and its threaded length as for ISO
+         * 4014: across flats, the flange's diameter and edge thickness, the head's height and the threaded
+         * length.
+         *
+         * `length` is in `unit`. Example: M8, 40 millimetres long -> 10 across flats, a 17 flange, 8.5
+         * high, 22 threaded
+         * @param inputs - The size, the length and the unit
+         * @returns The bolt's sizes in `unit`
+         * @group screws
+         * @shortname iso flange bolt sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const bolt = bitbybit.engineering.mechanical.fasteners.iso.flangeBoltSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8, length: 40 });
+         * ```
+         */
+        flangeBoltSizes(inputs: Inputs.Engineering.IsoFlangeBoltSizesDto): FlangeBoltSizes;
+        /**
          * Gives an ISO 4032 hexagon nut: its width across flats and its height.
          *
          * Example: M8 -> 13 across flats, 6.8 high, in millimetres
@@ -65927,6 +75359,22 @@ declare namespace Bit {
          * ```
          */
         hexNutSizes(inputs: Inputs.Engineering.IsoSizeDto): HexNutSizes;
+        /**
+         * Gives an ISO 4161 hexagon nut with flange, M5 to M20: its width across flats, the flange's
+         * diameter and edge thickness, and its height.
+         *
+         * Example: M8 -> 13 across flats, a 17.9 flange, 8 high, in millimetres
+         * @param inputs - The size and the unit
+         * @returns The nut's sizes in `unit`
+         * @group nuts and washers
+         * @shortname iso flange nut sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const nut = bitbybit.engineering.mechanical.fasteners.iso.flangeNutSizes({ size: Bit.Inputs.Engineering.isoThreadSizeEnum.m8 });
+         * ```
+         */
+        flangeNutSizes(inputs: Inputs.Engineering.IsoFlangeNutSizesDto): FlangeNutSizes;
         /**
          * Gives an ISO 7089 plain washer: its inner and outer diameters and its thickness.
          *
@@ -66660,6 +76108,213 @@ declare namespace Bit {
         constructor();
     }
     /**
+     * Bends as a DIN 6935 drawing gives them, turned into the K-factor and lengths the other bend methods
+     * and `occt.fabrication.sheetMetal` take, with no CAD kernel needed. A DIN 6935 drawing gives a
+     * bend's opening angle, the angle between its legs, where a bend here turns 180 minus it from flat;
+     * its correction factor k is a share of half the thickness, so the K-factor is half of k. Lengths are
+     * in model units and angles in degrees.
+     * @beta
+     */
+    declare class EngineeringBendsDin {
+        /**
+         * Works out a bend's K-factor by DIN 6935's formula for cold-formed steel, from its inner radius
+         * and the sheet's thickness.
+         *
+         * DIN's k is 0.65 plus half the base-10 logarithm of radius over thickness, and 1 from five
+         * thicknesses up; the K-factor is half of k. A radius of about a twentieth of the thickness or
+         * less is refused.
+         * @param inputs - The sheet's thickness and the bend's inner radius
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname din k-factor
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.din.kFactor({ thickness: 2, innerRadius: 2 });
+         * const sizes = bitbybit.engineering.sheetMetal.bends.bendSizes({ thickness: 2, innerRadius: 2, angle: 90, kFactor });
+         * ```
+         */
+        kFactor(inputs: Inputs.Engineering.DinKFactorDto): number;
+        /**
+         * Works out the K-factor a DIN 6935 compensation value implies.
+         *
+         * DIN adds it to the legs, measured to the outer virtual sharp from an opening of 90 degrees and
+         * to the bend's outside below. Past an opening of 165 degrees DIN gives 0, which implies no
+         * K-factor. A result outside 0 to 1 means the value does not fit.
+         * @param inputs - The sheet's thickness, the bend's inner radius and opening angle, and its compensation value
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname din k-factor of compensation
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.din.kFactorOfCompensation({ thickness: 2, innerRadius: 2, openingAngle: 90, compensation: -3.84 });
+         * ```
+         */
+        kFactorOfCompensation(inputs: Inputs.Engineering.DinKFactorOfCompensationDto): number;
+        /**
+         * Works out a flange's length from its leg on a DIN 6935 drawing, measured as `lengthReference`
+         * says.
+         *
+         * DIN 6935 measures a leg to the outer virtual sharp from an opening of 90 degrees, and below it to
+         * the bend's outside, where the outer virtual sharp lies further out. A leg shorter than the bend
+         * reaches is refused.
+         * @param inputs - The sheet's thickness, the bend's inner radius and opening angle, the leg's length and what the result is measured to
+         * @returns The flange's length in model units
+         * @group flanges
+         * @shortname din flange length
+         * @drawable false
+         * @example
+         * ```typescript
+         * const length = bitbybit.engineering.sheetMetal.bends.din.flangeLength({ thickness: 2, innerRadius: 2, openingAngle: 60, length: 40 });
+         * const section = bitbybit.engineering.sheetMetal.bends.flangeSection({ thickness: 2, innerRadius: 2, angle: 180 - 60, length });
+         * ```
+         */
+        flangeLength(inputs: Inputs.Engineering.DinFlangeLengthDto): number;
+    }
+    /**
+     * The arithmetic of bends in formed sheet, with no CAD kernel needed: how much flat material a bend
+     * takes, how far its tangent lines sit back from the virtual sharps, the K-factor a shop's bend table
+     * implies, and the sections of flanges, hems and folds. `din` turns bends as a DIN 6935 drawing
+     * gives them into these numbers. `occt.fabrication.sheetMetal` builds the bends as solids.
+     * @beta
+     */
+    declare class EngineeringBends {
+        readonly din: EngineeringBendsDin;
+        constructor();
+        /**
+         * Works out the sizes of one bend: its neutral radius, bend allowance, outside and inside setbacks
+         * and bend deduction.
+         *
+         * From 180 degrees up the faces of the two legs no longer meet, so the setbacks and the deduction
+         * are `Infinity`; the allowance still holds.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its K-factor
+         * @returns The bend's sizes in model units
+         * @group bends
+         * @shortname bend sizes
+         * @drawable false
+         * @example
+         * ```typescript
+         * const sizes = bitbybit.engineering.sheetMetal.bends.bendSizes({ thickness: 1.5, innerRadius: 1.5, angle: 90, kFactor: 0.44 });
+         * const straightPart = 40 - sizes.outsideSetback;
+         * ```
+         */
+        bendSizes(inputs: Inputs.Engineering.BendSizesDto): BendSizes;
+        /**
+         * Works out the K-factor a bend allowance implies, so a shop's table of allowances can be used
+         * where a K-factor is asked for.
+         *
+         * A result outside 0 to 1 means the allowance does not fit a bend of this radius and thickness.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its allowance
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname k-factor of allowance
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.kFactorOfAllowance({ thickness: 2, innerRadius: 2, angle: 90, allowance: 4.4 });
+         * ```
+         */
+        kFactorOfAllowance(inputs: Inputs.Engineering.KFactorOfAllowanceDto): number;
+        /**
+         * Works out the K-factor a bend deduction implies, so a shop's table of deductions can be used
+         * where a K-factor is asked for.
+         *
+         * The angle stays below 180 degrees, where the outer faces still meet. A result outside 0 to 1
+         * means the deduction does not fit a bend of this radius and thickness.
+         * @param inputs - The sheet's thickness, the bend's inner radius and angle, and its deduction
+         * @returns The K-factor, as a share of the thickness
+         * @group k-factor
+         * @shortname k-factor of deduction
+         * @drawable false
+         * @example
+         * ```typescript
+         * const kFactor = bitbybit.engineering.sheetMetal.bends.kFactorOfDeduction({ thickness: 2, innerRadius: 2, angle: 90, deduction: 3.6 });
+         * ```
+         */
+        kFactorOfDeduction(inputs: Inputs.Engineering.KFactorOfDeductionDto): number;
+        /**
+         * Works out how far a jog rises across the sheet: two equal bends that turn back to the first
+         * direction with no straight run between them.
+         *
+         * A jog that should rise less than this cannot be made with these bends.
+         * @param inputs - The sheet's thickness and each bend's inner radius and angle
+         * @returns The smallest rise, in model units
+         * @group jogs
+         * @shortname jog rise
+         * @drawable false
+         * @example
+         * ```typescript
+         * const rise = bitbybit.engineering.sheetMetal.bends.jogRise({ thickness: 1, innerRadius: 1, angle: 45 });
+         * ```
+         */
+        jogRise(inputs: Inputs.Engineering.JogRiseDto): number;
+        /**
+         * Draws a flange's section square to its edge, from where the sheet is cut back to the free end.
+         *
+         * X runs outward from the edge and Y up from the sheet's inside face, so the sheet lies at X
+         * below 0 and Y from 0 to minus its thickness. Runs shorter than their bends reach are refused.
+         * @param inputs - The sheet's thickness, the first bend and length, the length reference, the position and any further bends
+         * @returns The section's layers as points, its bends, its runs and its free end
+         * @group flanges
+         * @shortname flange section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const section = bitbybit.engineering.sheetMetal.bends.flangeSection({ thickness: 1, innerRadius: 1, angle: 90, length: 20, profile: [{ angle: -90, length: 8 }] });
+         * const outline = [...section.inside, ...section.outside.reverse()];
+         * ```
+         */
+        flangeSection(inputs: Inputs.Engineering.FlangeSectionDto): FlangeSection;
+        /**
+         * Draws a hem's section square to its edge, from where the sheet is cut back to the free end.
+         *
+         * X runs outward from the edge and Y up from the sheet's inside face, as in `flangeSection`.
+         * Layers that would touch stay a tenth of the thickness apart, and a length the style cannot reach
+         * is refused.
+         * @param inputs - The sheet's thickness, the hem's style, direction and position, and the sizes its style takes
+         * @returns The section's layers as points, its folds, its runs and its free end
+         * @group hems
+         * @shortname hem section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const section = bitbybit.engineering.sheetMetal.bends.hemSection({ thickness: 1, style: Bit.Inputs.Engineering.hemStyleEnum.teardrop, radius: 1.5 });
+         * const outline = [...section.inside, ...section.outside.reverse()];
+         * ```
+         */
+        hemSection(inputs: Inputs.Engineering.HemSectionDto): FlangeSection;
+        /**
+         * Draws a fold's section square to its line: its bend, or a jog's two, from the side that stays to
+         * the side that moves.
+         *
+         * X runs across the line toward the side that moves, Y up from the sheet's inside face. Flat
+         * sheet past `from` plus `band` continues from the end. An offset below the jog's rise is refused.
+         * @param inputs - The sheet's thickness, the bend's radius, angle, K-factor and direction, its position and any jog offset
+         * @returns The section's layers as points, its bends and runs, and where the side that moves starts
+         * @group folds
+         * @shortname fold section
+         * @drawable false
+         * @example
+         * ```typescript
+         * const jog = bitbybit.engineering.sheetMetal.bends.foldSection({ thickness: 1, innerRadius: 1, angle: 45, offset: 6 });
+         * const movedStart = jog.end.origin;
+         * ```
+         */
+        foldSection(inputs: Inputs.Engineering.FoldSectionDto): FoldSection;
+    }
+    /**
+     * Sheet metal by its numbers, with no CAD kernel needed: `bends` holds the arithmetic of bends in
+     * formed sheet, from bend allowances and setbacks to the K-factor a shop's table implies and the
+     * section of a flange. Lengths are in model units and angles in degrees.
+     * `occt.fabrication.sheetMetal` builds sheet parts as solids.
+     * @beta
+     */
+    declare class EngineeringSheetMetal {
+        readonly bends: EngineeringBends;
+        constructor();
+    }
+    /**
      * Frames: a frame is a point with three axes at right angles, written as its `origin`, its `normal`
      * (the Z axis) and its `direction` (the X axis), the Y axis following from those two. Frames place
      * things: a shape lands on one, points convert between one and the world, and frame patterns lay
@@ -67304,11 +76959,19 @@ declare namespace Bit {
     declare const RED_OFFSET = 0;
     declare const GREEN_OFFSET = 8;
     declare const BLUE_OFFSET = 4;
+    declare const HEX_LEAD = 16777216;
+    declare const RED_PLACE = 65536;
+    declare const GREEN_PLACE = 256;
     declare function hexChannels(text: string): [
         number,
         number,
         number
     ] | undefined;
+    declare function hexOfChannels(channels: readonly [
+        number,
+        number,
+        number
+    ]): string;
     declare function hslChannels(hue: number, saturation: number, lightness: number): [
         number,
         number,
@@ -67316,7 +76979,94 @@ declare namespace Bit {
     ];
     declare function srgbToLinear(channel: number): number;
     declare function linearToSrgb(channel: number): number;
+    declare const CHANNEL_MAX = 255;
+    declare const PERCENT = 100;
+    declare const RGB_CHANNELS = 3;
+    declare const RGB_WITH_ALPHA = 4;
+    declare const SHORT_HEX_DIGITS = 3;
+    declare const SHORT_HEX_WITH_ALPHA_DIGITS = 4;
+    declare const LONG_HEX_DIGITS = 6;
+    declare const LONG_HEX_WITH_ALPHA_DIGITS = 8;
+    declare const CSS_NAMED_COLORS: ReadonlyMap<string, string>;
+    declare function cssColorHex(text: string): string | undefined;
+    declare const HERMITE_THIRD: number;
+    declare const FIT_SAMPLES = 8;
+    declare const FLATNESS_SHARES: number[];
+    declare const DEEPEST_SPLIT = 18;
+    declare const HALF = 0.5;
     type Point3 = Inputs.Base.Point3;
+    interface CubicPiece {
+        readonly start: Point3;
+        readonly control1: Point3;
+        readonly control2: Point3;
+        readonly end: Point3;
+    }
+    interface PointAndTangent {
+        readonly point: Point3;
+        readonly tangent: Point3;
+    }
+    interface PiecesBounds {
+        readonly min: Point3;
+        readonly max: Point3;
+    }
+    declare const bezierPointAndTangent: (piece: BezierPiece, parameter: number) => PointAndTangent;
+    declare const bezierPoint: (piece: BezierPiece, parameter: number) => Point3;
+    declare const cubicsOfPiece: (piece: BezierPiece, tolerance: number, budget?: WorkBudget) => CubicPiece[];
+    declare const samplesOfPiece: (piece: BezierPiece, tolerance: number, budget?: WorkBudget) => Point3[];
+    declare const bezierPiecesBounds: (pieces: readonly BezierPiece[], tolerance: number, budget?: WorkBudget) => PiecesBounds;
+    declare const QUARTER_TURN: number;
+    declare const BULGE_TURN_SHARE = 4;
+    declare const PIECE_SLACK = 1e-9;
+    declare const LEAST_RELATIVE_TOLERANCE = 1e-9;
+    declare const FRAME_AXES: readonly number[];
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface EllipseFrame {
+        readonly center: Point3;
+        readonly xAxis: Vec3;
+        readonly yAxis: Vec3;
+    }
+    interface ConicArc {
+        readonly frame: EllipseFrame;
+        readonly start: number;
+        readonly sweep: number;
+    }
+    declare const angleWithinTurn: (angle: number, turn: number) => number;
+    declare const ellipseFramePoint: (frame: EllipseFrame, angle: number) => Point3;
+    declare const conicArcOfEllipseArc: (arc: EllipseArc2) => ConicArc;
+    declare const conicArcSamples: (arc: ConicArc, tolerance: number, budget?: WorkBudget) => Point3[];
+    declare const conicArcAsNurbs: (arc: ConicArc) => NurbsCurveForm;
+    declare const bulgeArcOf: (start: Point3, end: Point3, bulge: number) => ConicArc;
+    declare const bulgeOfSweep: (sweep: number) => number;
+    declare const conicArcExtremes: (arc: ConicArc, axes?: readonly number[]) => Point3[];
+    declare const principalArcOf: (arc: ConicArc) => ConicArc;
+    type Point3 = Inputs.Base.Point3;
+    interface NurbsCurveForm {
+        readonly degree: number;
+        readonly points: readonly Point3[];
+        readonly weights: readonly number[];
+        readonly knots: readonly number[];
+    }
+    interface BezierPiece {
+        readonly points: readonly Point3[];
+        readonly weights: readonly number[];
+    }
+    declare const clampedUniformKnots: (pointCount: number, degree: number) => number[];
+    declare const periodicUniformForm: (points: readonly Point3[], weights: readonly number[], degree: number) => NurbsCurveForm;
+    declare const insertKnot: (form: NurbsCurveForm, parameter: number, times?: number) => NurbsCurveForm;
+    declare const clampedForm: (form: NurbsCurveForm) => NurbsCurveForm;
+    declare const bezierPiecesOf: (form: NurbsCurveForm, budget?: WorkBudget) => BezierPiece[];
+    declare const isRationalPiece: (piece: BezierPiece) => boolean;
+    type Point3 = Inputs.Base.Point3;
+    type Homogeneous = [
+        number,
+        number,
+        number,
+        number
+    ];
+    declare const liftedPoint: (point: Point3, weight: number) => Homogeneous;
+    declare const projectedPoint: (point: Homogeneous) => Point3;
+    declare const blendedPoint: (from: Homogeneous, to: Homogeneous, share: number) => Homogeneous;
     declare const expandedKnots: (knots: readonly number[], multiplicities: readonly number[]) => number[];
     declare const knotDomain: (degree: number, knots: readonly number[]) => [
         number,
@@ -67334,133 +77084,663 @@ declare namespace Bit {
     type Point3 = Inputs.Base.Point3;
     declare const refinedSurfaceMesh: (uv: readonly Point2[], positions: readonly Point3[], loops: readonly (readonly number[])[], pointAt: (u: number, v: number) => Point3) => RefinedSurfaceMesh;
     declare function crc32(data: Uint8Array): number;
-    declare class DxfGenerator {
-        private entityHandle;
-        private colorFormat;
-        private acadVersion;
-        /**
-         * Generate a complete DXF file content from path-based entities
-         */
-        generateDxf(dxfInputs: Inputs.IO.DxfModelDto): string;
-        private generateHeader;
-        private unitHeader;
-        private generateTables;
-        private generateLineTypeTable;
-        private generateStyleTable;
-        private generateVportTable;
-        private generateViewTable;
-        private generateUcsTable;
-        private generateAppidTable;
-        private generateDimstyleTable;
-        private generateBlocks;
-        private generateLayerTable;
-        private generateEntities;
-        private generateSegmentEntity;
-        private isLineSegment;
-        private isArcSegment;
-        private isCircleSegment;
-        private isPolylineSegment;
-        private isSplineSegment;
-        private generateLineEntity;
-        private generateCircleEntity;
-        private generateArcEntity;
-        private generatePolylineEntity;
-        private generateSplineEntity;
-        private isClosedPolyline;
-        private getNextHandle;
-        private convertColorToDxf;
-        private rgbToAciColorIndex;
+    declare const writerBudgetOf: (parts: readonly DrawingPart[]) => WorkBudget;
+    declare const ARROW_WIDTH_SHARE: number;
+    declare const TEXT_GAP_SHARE: number;
+    declare const EXTENSION_GAP_SHARE: number;
+    declare const EXTENSION_OVERSHOOT_SHARE: number;
+    declare const ARROWS_INSIDE_ROOM: number;
+    declare const ARROW_TAIL_SHARE: number;
+    declare const ARC_TOLERANCE_SHARE: number;
+    declare const MOST_DECIMAL_PLACES = 15;
+    declare const TOLERANCE_DECIMAL_PLACES = 6;
+    declare const UPRIGHT_SLACK = 1e-9;
+    declare const DIAMETER_SIGN = "\u2300";
+    declare const RADIUS_SIGN = "R";
+    declare const DEGREE_SIGN = "\u00B0";
+    declare const PLUS_MINUS_SIGN = "\u00B1";
+    declare const dimensionExtentOf: (dimension: Resolved.IO.DrawingDimensionDto) => Inputs.IO.DrawingExtentDto;
+    declare const dimensionPictureOf: (dimension: Resolved.IO.DrawingDimensionDto) => Inputs.IO.DrawingDimensionPictureDto;
+    type Point2 = Inputs.Base.Point2;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    declare const ocsAxesOf: (normal: Vec3) => FrameAxes;
+    declare const circleArcOf: (segment: DrawingCircle | DrawingArc) => ConicArc;
+    declare const ellipseArcOf: (segment: DrawingEllipse) => ConicArc;
+    declare const pointsMeet: (a: Point2 | undefined, b: Point2) => boolean;
+    declare const meetsReversed: (end: Point2 | undefined, start: Point2, finish: Point2) => boolean;
+    declare const polylineSpans: (polyline: DrawingPolyline) => number;
+    declare const polylineSpanEnd: (polyline: DrawingPolyline, span: number) => Point3;
+    declare const bulgeArcOfSpan: (polyline: DrawingPolyline, span: number) => ConicArc | undefined;
+    declare const segmentSamples: (segment: DrawingSpline | DrawingEllipse, tolerance: number, budget?: WorkBudget) => readonly Point3[];
+    declare const drawingBounds: (parts: readonly DrawingPart[], tolerance: number, budget?: WorkBudget) => DrawingBounds | undefined;
+    declare const drawingSize: (bounds: DrawingBounds | undefined, axes?: number) => number;
+    declare const patternUnitOf: (bounds: DrawingBounds | undefined) => number;
+    type Point2 = Inputs.Base.Point2;
+    type Segment2 = Inputs.Base.Segment2;
+    declare const hatchOutlinesOf: (hatch: DrawingHatch, tolerance: number, budget?: WorkBudget) => Point2[][];
+    declare const clippedHatchLinesOf: (hatch: DrawingHatch, tolerance: number, property: string, budget?: WorkBudget) => Segment2[];
+    declare const hatchFamiliesOf: (hatch: DrawingHatch) => DrawingHatchFamily[];
+    declare const hatchLinesOf: (hatch: DrawingHatch, tolerance: number, property: string, budget?: WorkBudget) => Segment2[];
+    declare const drawingLoopsOf: (paths: readonly DrawingPath[], tolerance: number, budget?: WorkBudget) => DrawingLoop[];
+    declare const isDrawable: (value: unknown) => value is number;
+    declare const finiteNumber: (value: unknown, property: string) => number;
+    declare const positiveNumber: (value: unknown, property: string) => number;
+    declare const segmentKindOf: (segment: unknown) => DrawingSegment["kind"] | undefined;
+    declare const drawingPathOf: (path: Inputs.IO.DrawingPathDto | undefined, property: string) => DrawingPath;
+    declare const drawingTextOf: (text: unknown, property: string) => DrawingText;
+    declare const drawingHatchOf: (hatch: unknown, property: string) => DrawingHatch;
+    declare const drawingPartsOf: (parts: readonly unknown[] | undefined, property: string) => DrawingPart[];
+    declare const scaledDrawingParts: (parts: readonly unknown[] | undefined, factor: unknown, property: string) => Inputs.IO.DrawingPartDto[];
+    type Point3 = Inputs.Base.Point3;
+    declare const textInked: (text: DrawingText) => boolean;
+    declare const textStartOf: (text: DrawingText) => Point3;
+    declare const textEndOf: (text: DrawingText) => Point3;
+    declare const textCornersOf: (text: DrawingText) => Point3[];
+    declare const textStrokesOf: (text: DrawingText) => Point3[][];
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface DrawingLine {
+        readonly kind: "line";
+        readonly start: Point3;
+        readonly end: Point3;
     }
-    declare const DXF_FIRST_ENTITY_HANDLE = 256;
+    interface DrawingCircle {
+        readonly kind: "circle";
+        readonly center: Point3;
+        readonly radius: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingArc {
+        readonly kind: "arc";
+        readonly center: Point3;
+        readonly radius: number;
+        readonly startAngle: number;
+        readonly endAngle: number;
+        readonly startDegrees: number;
+        readonly endDegrees: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingPolyline {
+        readonly kind: "polyline";
+        readonly points: readonly Point3[];
+        readonly bulges: readonly number[];
+        readonly closed: boolean;
+        readonly planar: boolean;
+    }
+    interface DrawingEllipse {
+        readonly kind: "ellipse";
+        readonly center: Point3;
+        readonly majorAxis: Vec3;
+        readonly ratio: number;
+        readonly start: number;
+        readonly end: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingSpline {
+        readonly kind: "spline";
+        readonly curve: NurbsCurveForm;
+    }
+    type DrawingSegment = DrawingLine | DrawingCircle | DrawingArc | DrawingPolyline | DrawingEllipse | DrawingSpline;
+    interface DrawingPath {
+        readonly segments: readonly DrawingSegment[];
+    }
+    type DrawingTextAnchor = "start" | "middle" | "end";
+    interface DrawingText {
+        readonly value: string;
+        readonly position: Point3;
+        readonly height: number;
+        readonly anchor: DrawingTextAnchor;
+        readonly rotation: number;
+        readonly rotationDegrees: number;
+        readonly widthFactor: number;
+        readonly width: number;
+    }
+    interface DrawingHatch {
+        readonly boundaries: readonly DrawingPath[];
+        readonly pattern: Inputs.IO.hatchPatternEnum;
+        readonly angle: number;
+        readonly spacing: number;
+    }
+    interface DrawingHatchFamily {
+        readonly turn: HatchFamilyTurn;
+        readonly angle: number;
+        readonly direction: Inputs.Base.Point2;
+        readonly across: Inputs.Base.Point2;
+        readonly phase: number;
+    }
+    interface DrawingLoop {
+        readonly points: readonly Inputs.Base.Point2[];
+        readonly bulges: readonly number[];
+    }
+    interface DrawingPart {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+        readonly lineWeight: number | undefined;
+        readonly paths: readonly DrawingPath[];
+        readonly texts: readonly DrawingText[];
+        readonly hatches: readonly DrawingHatch[];
+    }
+    interface DrawingBounds {
+        readonly min: Point3;
+        readonly max: Point3;
+    }
+    interface DrawingDimension {
+        readonly kind: Inputs.IO.dimensionKindEnum;
+        readonly start: Inputs.Base.Point2;
+        readonly end: Inputs.Base.Point2;
+        readonly direction: Inputs.Base.Vector2 | undefined;
+        readonly offset: number;
+        readonly sweep: number;
+        readonly text: string;
+        readonly textHeight: number;
+        readonly arrowLength: number;
+    }
+    interface DimensionLayout {
+        readonly lines: Inputs.Base.Point2[][];
+        readonly fills: Inputs.Base.Point2[][];
+        readonly text: DrawingText;
+    }
+    interface DimensionLine {
+        readonly from: Inputs.Base.Point2;
+        readonly to: Inputs.Base.Point2;
+        readonly arrowAtFrom: boolean;
+    }
+    interface TextInk {
+        readonly low: number;
+        readonly high: number;
+    }
+    declare const SAME_POINT = 1e-10;
+    declare const PERPENDICULAR_COSINE = 1e-9;
+    declare const FULL_TURN_DEGREES = 360;
+    declare const QUARTER_TURN_DEGREES = 90;
+    declare const ARBITRARY_AXIS_LIMIT: number;
+    declare const FORBIDDEN_LAYER_CHARACTERS: RegExp;
+    declare const FIRST_PRINTABLE_CODE = 32;
+    declare const DEFAULT_LAYER = "0";
+    declare const POINT_SIZES: number[];
+    declare const DEFAULT_SPLINE_DEGREE = 3;
+    declare const HIGHEST_SPLINE_DEGREE = 25;
+    declare const LARGEST_NUMBER = 1e+100;
+    declare const LEAST_WEIGHT = 1e-100;
+    declare const PATTERN_UNIT_SHARE: number;
+    declare const LEAST_TOLERANCE_SHARE = 0.000001;
+    declare const PLAN_AXES = 2;
+    declare const SPACE_AXES = 3;
+    declare const WRITER_WORK_PER_NUMBER: number;
+    declare const WRITER_WORK_FLOOR: number;
+    declare const WRITER_WORK_CEILING: number;
+    declare const NUMBERS_PER_PART = 1;
+    declare const NUMBERS_PER_TEXT = 8;
+    declare const NUMBERS_PER_CHARACTER = 64;
+    declare const NUMBERS_PER_HATCH = 4;
+    declare const LONGEST_TEXT = 2000;
+    declare const CONTROL_CHARACTER: RegExp;
+    declare const JOIN_DISTANCE = 1e-9;
+    declare const MOST_HATCH_LINES = 200000;
+    declare const LEAST_LOOP_CORNERS = 3;
+    type HatchFamilyTurn = 0 | typeof QUARTER_TURN_DEGREES;
+    declare const HATCH_FAMILIES: Readonly<Record<string, readonly (readonly [
+        HatchFamilyTurn,
+        number
+    ])[]>>;
+    declare const ANCHOR_SHARES: Readonly<Record<"start" | "middle" | "end", number>>;
+    declare const TEXT_ANCHORS: ReadonlySet<string>;
+    declare const NUMBERS_PER_VERTEX = 4;
+    declare const NUMBERS_PER_CURVE: Readonly<Record<"line" | "circle" | "arc" | "ellipse", number>>;
+    interface LineTypePattern {
+        readonly name: string;
+        readonly description: string;
+        readonly elements: readonly number[];
+    }
+    declare const LINE_TYPE_PATTERNS: Readonly<Record<string, LineTypePattern>>;
+    declare const dxfTextValue: (value: string) => string;
+    declare const writeText: (context: DxfEntityContext, text: DrawingText, style: DxfEntityStyle) => void;
+    declare const writeHatch: (context: DxfEntityContext, hatch: DrawingHatch, style: DxfEntityStyle, property: string) => void;
+    type Rgb = readonly [
+        number,
+        number,
+        number
+    ];
+    declare const ACI_PALETTE: readonly Rgb[];
+    declare const nearestAciIndex: (hex: string) => number;
+    declare const trueColorOf: (hex: string) => number;
+    interface DxfEntityStyle {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum | undefined;
+        readonly lineWeight: number | undefined;
+    }
+    interface DxfEntityContext {
+        readonly text: DxfText;
+        readonly version: DxfVersion;
+        readonly owner: string;
+        readonly colorFormat: "aci" | "truecolor";
+        readonly curveTolerance: number;
+        readonly measurement: DxfMeasurement;
+    }
+    declare const isModern: (context: DxfEntityContext) => boolean;
+    declare const openEntity: (context: DxfEntityContext, kind: string, style: DxfEntityStyle, owner?: string) => string;
+    declare const writeSegment: (context: DxfEntityContext, segment: DrawingSegment, style: DxfEntityStyle) => void;
+    declare const dxfTextOf: (data: unknown, property: string) => string;
+    declare class DxfGenerator {
+        generateDxf(model: Resolved.IO.DxfModelDto): string;
+    }
+    declare const planarTurnOf: (map: FrameAxes) => PlanarTurn | undefined;
+    declare const plainDxfText: (value: string) => string;
+    declare const readTextOf: (record: DxfEntityRecord) => ReadText | string | undefined;
+    declare const placedText: (text: ReadText, turn: PlanarTurn, map: FrameAxes) => ReadText;
+    declare const readHatchOf: (record: DxfEntityRecord, measurement: DxfMeasurement) => ReadHatch | string | undefined;
+    declare const placedHatch: (hatch: ReadHatch, turn: PlanarTurn, map: FrameAxes, isPlaced: boolean) => ReadHatch;
+    type DxfSegment = Inputs.IO.DrawingPathDto["segments"][number];
+    declare const conicSegmentDto: (conic: ReadConic) => DxfSegment | undefined;
+    declare const drawingDtoOf: (drawing: ReadDrawing) => Inputs.IO.DxfDrawingDto;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface PrincipalConic {
+        readonly center: Point3;
+        readonly normal: Vec3;
+        readonly major: Vec3;
+        readonly minor: number;
+        readonly start: number;
+        readonly end: number;
+    }
+    declare const translation: (offset: Vec3) => FrameAxes;
+    declare const scaling: (x: number, y: number, z: number) => FrameAxes;
+    declare const rotationAboutZ: (radians: number) => FrameAxes;
+    declare const positiveConic: (conic: ReadConic) => ReadConic;
+    declare const polylineSegments: (polyline: ReadPolyline) => ReadSegment[];
+    declare const mappedSegments: (map: FrameAxes, segment: ReadSegment) => ReadSegment[];
+    declare const principalConicOf: (conic: ReadConic) => PrincipalConic | undefined;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    declare const segmentWork: (segment: ReadSegment) => number;
+    declare const recordPointOf: (record: DxfEntityRecord, codes: readonly number[], fallback?: Point3) => Point3;
+    declare const recordNormalOf: (record: DxfEntityRecord) => Vec3;
+    declare const readSegmentsOf: (record: DxfEntityRecord) => OwnSegments;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface DxfGroup {
+        readonly code: number;
+        readonly value: string;
+        readonly line: number;
+    }
+    interface DxfEntityRecord {
+        readonly type: string;
+        readonly groups: readonly DxfGroup[];
+        readonly vertices: readonly DxfEntityRecord[];
+    }
+    interface ReadLine {
+        readonly kind: "line";
+        readonly start: Point3;
+        readonly end: Point3;
+    }
+    interface ReadConic {
+        readonly kind: "conic";
+        readonly center: Point3;
+        readonly xAxis: Vec3;
+        readonly yAxis: Vec3;
+        readonly start: number;
+        readonly sweep: number;
+    }
+    interface ReadPolyline {
+        readonly kind: "polyline";
+        readonly points: readonly Point3[];
+        readonly bulges: readonly number[];
+        readonly closed: boolean;
+        readonly normal: Vec3;
+    }
+    interface ReadSpline {
+        readonly kind: "spline";
+        readonly curve: NurbsCurveForm;
+    }
+    interface ReadFitSpline {
+        readonly kind: "fit";
+        readonly points: readonly Point3[];
+        readonly startTangent: Vec3 | undefined;
+        readonly endTangent: Vec3 | undefined;
+        readonly closed: boolean;
+    }
+    type ReadSegment = ReadLine | ReadConic | ReadPolyline | ReadSpline | ReadFitSpline;
+    interface OwnSegments {
+        readonly segments: readonly ReadSegment[];
+        readonly work: number;
+        readonly flaw: string | undefined;
+        readonly skipped: string | undefined;
+    }
+    interface ReadStyle {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+    }
+    interface PlanarTurn {
+        readonly scale: number;
+        readonly rotation: number;
+    }
+    interface ReadText {
+        readonly value: string;
+        readonly position: Point3;
+        readonly height: number;
+        readonly anchor: "start" | "middle" | "end";
+        readonly rotation: number;
+        readonly widthFactor: number;
+    }
+    interface ReadHatch {
+        readonly boundaries: readonly (readonly ReadSegment[])[];
+        readonly pattern: Inputs.IO.hatchPatternEnum;
+        readonly angle: number;
+        readonly spacing: number;
+        readonly simplified: boolean;
+    }
+    interface ReadEntity {
+        readonly style: ReadStyle;
+        readonly segments: readonly ReadSegment[];
+        readonly text?: ReadText;
+        readonly hatch?: ReadHatch;
+    }
+    interface ReadLayer {
+        readonly name: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+        readonly hidden: boolean;
+    }
+    interface ReadDrawing {
+        readonly version: string;
+        readonly unit: Inputs.Base.unitOfLengthEnum | undefined;
+        readonly layers: readonly ReadLayer[];
+        readonly entities: readonly ReadEntity[];
+        readonly warnings: readonly string[];
+    }
+    declare const BINARY_SENTINEL = "AutoCAD Binary DXF";
+    declare const QUOTED_LENGTH = 40;
+    declare const MAX_INSERT_DEPTH = 16;
+    declare const INSERT_WORK_PER_CHARACTER = 16;
+    declare const INSERT_WORK_FLOOR = 500000;
+    declare const INSERT_WORK_CEILING = 1000000;
+    declare const ENTITY_WORK = 2;
+    declare const COPY_WORK = 1;
+    declare const LINE_WORK = 2;
+    declare const CONIC_WORK = 2;
+    declare const MAX_SPLINE_DEGREE = 25;
+    declare const MAX_FIT_POINTS = 10000;
+    declare const MAX_LISTED_NAMES = 5;
+    declare const PAPER_SPACE = "1";
+    declare const FROZEN_FLAG = 1;
+    declare const XREF_FLAGS: number;
+    declare const PERIODIC_FLAG = 2;
+    declare const POLYFACE_FLAG = 64;
+    declare const MESH_FLAG = 16;
+    declare const SPLINE_FRAME_VERTEX_FLAG = 16;
+    declare const BY_BLOCK = 0;
+    declare const BY_LAYER = 256;
+    declare const BLACK = "#000000";
+    declare const BYTE = 255;
+    declare const RED_SHIFT = 16;
+    declare const GREEN_SHIFT = 8;
+    declare const DEGREES_PER_TURN = 360;
+    declare const SAME_SCALE = 1e-9;
+    declare const UNIT_CODES: ReadonlyMap<number, Inputs.Base.unitOfLengthEnum>;
+    declare const IMPERIAL_UNIT_CODES: ReadonlySet<number>;
+    declare const UNIT_NAMES: ReadonlyMap<number, string>;
+    declare const DRAWN_ENTITIES: Set<string>;
+    declare const Y_OFFSET = 10;
+    declare const Z_OFFSET = 20;
+    declare const GROUP: {
+        readonly name: 2;
+        readonly variable: 9;
+        readonly x: 10;
+        readonly y: 20;
+        readonly elevationZ: 30;
+        readonly otherX: 11;
+        readonly fitX: 11;
+        readonly startTangentX: 12;
+        readonly endTangentX: 13;
+        readonly controlX: 10;
+        readonly radius: 40;
+        readonly ratio: 40;
+        readonly knot: 40;
+        readonly weight: 41;
+        readonly startParameter: 41;
+        readonly endParameter: 42;
+        readonly bulge: 42;
+        readonly scaleX: 41;
+        readonly scaleY: 42;
+        readonly scaleZ: 43;
+        readonly columnStep: 44;
+        readonly rowStep: 45;
+        readonly startAngle: 50;
+        readonly rotation: 50;
+        readonly endAngle: 51;
+        readonly lineType: 6;
+        readonly layer: 8;
+        readonly color: 62;
+        readonly trueColor: 420;
+        readonly flags: 70;
+        readonly columns: 70;
+        readonly degree: 71;
+        readonly rows: 71;
+        readonly elevation: 38;
+        readonly space: 67;
+    };
+    declare const ANNOTATED_ENTITIES: Set<string>;
+    declare const ANNOTATION_GROUP: {
+        readonly text: 1;
+        readonly otherY: 21;
+        readonly height: 40;
+        readonly widthFactor: 41;
+        readonly patternScale: 41;
+        readonly edgeWeight: 42;
+        readonly baseX: 43;
+        readonly baseY: 44;
+        readonly offsetX: 45;
+        readonly offsetY: 46;
+        readonly dash: 49;
+        readonly patternAngle: 52;
+        readonly lineAngle: 53;
+        readonly solid: 70;
+        readonly justified: 72;
+        readonly edgeType: 72;
+        readonly hasBulge: 72;
+        readonly verticalJustified: 73;
+        readonly counterclockwise: 73;
+        readonly rational: 73;
+        readonly closedLoop: 73;
+        readonly periodic: 74;
+        readonly lineCount: 78;
+        readonly dashCount: 79;
+        readonly loopCount: 91;
+        readonly loopFlags: 92;
+        readonly vertexCount: 93;
+        readonly edgeDegree: 94;
+        readonly knotCount: 95;
+        readonly pointCount: 96;
+        readonly sources: 97;
+        readonly fitCount: 97;
+        readonly owner: 330;
+    };
+    declare const TEXT_JUSTIFIED: {
+        readonly left: 0;
+        readonly center: 1;
+        readonly right: 2;
+        readonly aligned: 3;
+        readonly middle: 4;
+        readonly fit: 5;
+    };
+    declare const TEXT_VERTICAL: {
+        readonly baseline: 0;
+        readonly bottom: 1;
+        readonly middle: 2;
+        readonly top: 3;
+    };
+    declare const MIDDLE_DROP_SHARE = 0.5;
+    declare const HATCH_EDGE: {
+        readonly line: 1;
+        readonly arc: 2;
+        readonly ellipse: 3;
+        readonly spline: 4;
+    };
+    declare const HATCH_POLYLINE_FLAG = 2;
+    declare const TEXT_CODES: RegExp;
+    declare const TEXT_CONTROLS: RegExp;
+    declare const SAME_TURN = 1e-9;
+    declare const SAME_ANGLE_DEGREES = 0.000001;
+    declare const readDxfDrawing: (text: string, includeHidden: boolean, annotated?: boolean) => ReadDrawing;
+    type DxfVersion = "AC1009" | "AC1015";
+    type DxfMeasurement = "imperial" | "metric";
+    declare const dxfMeasurementOf: (unit: string | undefined) => DxfMeasurement;
+    interface DxfLayerRow {
+        readonly name: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+    }
+    interface DxfLayout {
+        readonly version: DxfVersion;
+        readonly colorFormat: "aci" | "truecolor";
+        readonly unit: string | undefined;
+        readonly bounds: DrawingBounds | undefined;
+        readonly layers: readonly DxfLayerRow[];
+        readonly lineTypes: readonly Inputs.IO.lineTypeEnum[];
+        readonly patternUnit: number;
+    }
+    interface DxfOwners {
+        readonly modelSpace: string;
+        readonly paperSpace: string;
+    }
+    declare const writeHeader: (text: DxfText, layout: DxfLayout) => number | undefined;
+    declare const writeClasses: (text: DxfText, layout: DxfLayout) => void;
+    declare const writeTables: (text: DxfText, layout: DxfLayout) => DxfOwners;
+    declare const writeBlocks: (text: DxfText, layout: DxfLayout, owners: DxfOwners) => void;
+    declare const writeObjects: (text: DxfText, layout: DxfLayout) => void;
+    interface DxfTextLimit {
+        readonly budget: WorkBudget;
+        readonly property: string;
+    }
+    declare const realText: (value: number) => string;
+    declare const encodedText: (value: string) => string;
+    declare class DxfText {
+        private readonly limit;
+        private readonly pieces;
+        private readonly encodedNames;
+        private handle;
+        constructor(firstHandle: number, limit?: DxfTextLimit);
+        get budget(): WorkBudget;
+        refuseWhenSpent(): void;
+        pair(code: string, value: string): void;
+        real(code: string, value: number): void;
+        point(codes: readonly [
+            number,
+            number,
+            number
+        ], point: readonly [
+            number,
+            number,
+            number
+        ]): void;
+        name(code: string, value: string): void;
+        nextHandle(): string;
+        peekHandle(): string;
+        reserve(code: string): number;
+        fill(slot: number, value: string): void;
+        joined(): string;
+        private tooLarge;
+    }
+    declare const dxfGroupsOf: (text: string) => DxfGroup[];
+    declare const recordsOf: (groups: readonly DxfGroup[]) => DxfEntityRecord[];
+    declare const numberIn: (group: DxfGroup) => number;
+    declare const valueOf: (record: DxfEntityRecord, code: number) => string | undefined;
+    declare const textOf: (record: DxfEntityRecord, code: number, fallback?: string) => string;
+    declare const numberOf: (record: DxfEntityRecord, code: number, fallback: number) => number;
+    declare const numbersOf: (record: DxfEntityRecord, code: number) => number[];
+    declare const decodedText: (value: string) => string;
+    declare const sectionsOf: (groups: readonly DxfGroup[]) => Map<string, DxfGroup[]>;
+    declare const headerGroupOf: (header: readonly DxfGroup[], name: string) => DxfGroup | undefined;
+    declare const DXF_FIRST_HANDLE = 32;
     declare const DXF_INSUNITS: Readonly<Record<string, string>>;
     declare const DXF_IMPERIAL_MEASUREMENT = "0";
     declare const DXF_METRIC_MEASUREMENT = "1";
-    declare class Dxf {
-        private dxfGenerator;
-        /**
-         * Creates a line segment definition for DXF export (pass-through for validation).
-         * Example: start=[0,0], end=[10,5] → DXF line segment from origin to [10,5]
-         * @param inputs Line segment definition
-         * @returns Line segment DTO
-         * @group dxf
-         * @shortname line segment
-         * @drawable false
-         */
-        lineSegment(inputs: Inputs.IO.DxfLineSegmentDto): Inputs.IO.DxfLineSegmentDto;
-        /**
-         * Creates an arc segment definition for DXF export (curved path between two points).
-         * Example: center=[5,5], radius=5, startAngle=0°, endAngle=90° → quarter circle arc
-         * @param inputs Arc segment definition
-         * @returns Arc segment DTO
-         * @group dxf
-         * @shortname arc segment
-         * @drawable false
-         */
-        arcSegment(inputs: Inputs.IO.DxfArcSegmentDto): Inputs.IO.DxfArcSegmentDto;
-        /**
-         * Creates a circle segment definition for DXF export (closed circular path).
-         * Example: center=[10,10], radius=5 → full circle with diameter 10 centered at [10,10]
-         * @param inputs Circle segment definition
-         * @returns Circle segment DTO
-         * @group dxf
-         * @shortname circle segment
-         * @drawable false
-         */
-        circleSegment(inputs: Inputs.IO.DxfCircleSegmentDto): Inputs.IO.DxfCircleSegmentDto;
-        /**
-         * Creates a polyline segment definition for DXF export (connected line segments through points).
-         * Example: points=[[0,0], [5,0], [5,5], [0,5]] → rectangular polyline path
-         * @param inputs Polyline segment definition
-         * @returns Polyline segment DTO
-         * @group dxf
-         * @shortname polyline segment
-         * @drawable false
-         */
-        polylineSegment(inputs: Inputs.IO.DxfPolylineSegmentDto): Inputs.IO.DxfPolylineSegmentDto;
-        /**
-         * Creates a spline segment definition for DXF export (smooth curve through control points).
-         * Example: controlPoints=[[0,0], [5,10], [10,0]] → smooth curved path through points
-         * @param inputs Spline segment definition
-         * @returns Spline segment DTO
-         * @group dxf
-         * @shortname spline segment
-         * @drawable false
-         */
-        splineSegment(inputs: Inputs.IO.DxfSplineSegmentDto): Inputs.IO.DxfSplineSegmentDto;
-        /**
-         * Creates a path from multiple segments (combines lines, arcs, circles, polylines, splines).
-         * Similar to OCCT wires - segments are connected to form a continuous or multi-part path.
-         * Example: segments=[lineSegment, arcSegment, polylineSegment] → combined path entity
-         * @param inputs Path definition with segments
-         * @returns Path DTO
-         * @group dxf
-         * @shortname path
-         * @drawable false
-         */
-        path(inputs: Inputs.IO.DxfPathDto): Inputs.IO.DxfPathDto;
-        /**
-         * Creates a paths part with layer and color assignment for DXF organization.
-         * Groups multiple paths into a single layer with consistent styling.
-         * Example: paths=[path1, path2], layer="Outlines", color=red → grouped geometry
-         * @param inputs Paths part definition
-         * @returns Paths part DTO
-         * @group dxf
-         * @shortname paths part
-         * @drawable false
-         */
-        pathsPart(inputs: Inputs.IO.DxfPathsPartDto): Inputs.IO.DxfPathsPartDto;
-        /**
-         * Generates a complete DXF file from paths parts (exports 2D CAD drawing format).
-         * Supports lines, arcs, circles, polylines, and splines organized in layered paths.
-         * Example: model with 3 parts on different layers → valid DXF file string for CAD software
-         * @param inputs DXF model definition
-         * @returns DXF file content as string
-         * @group dxf
-         * @shortname dxf create
-         * @drawable false
-         */
-        dxfCreate(inputs: Inputs.IO.DxfModelDto): string;
-    }
+    declare const DXF_HIGHEST_ASCII = 126;
+    declare const DXF_HEX_WIDTH = 4;
+    declare const DXF_VIEW_MARGIN = 1.1;
+    declare const DXF_VIEW_ASPECT = 1.5;
+    declare const DXF_KNOT_TOLERANCE = "0.0000001";
+    declare const DXF_FIXED_COLORS: readonly (readonly [
+        number,
+        number,
+        number
+    ])[];
+    declare const DXF_SHADES: number[];
+    declare const DXF_GRAYS: number[];
+    declare const DXF_HUE_STEP_DEGREES = 15;
+    declare const DXF_PURE_HUE_LIGHTNESS = 0.5;
+    declare const DXF_HUES = 24;
+    declare const DXF_PASTEL_SHARE: number;
+    declare const DXF_WHITE_OR_BLACK = 7;
+    declare const DXF_TRUE_COLOR_RED = 65536;
+    declare const DXF_TRUE_COLOR_GREEN = 256;
+    declare const DXF_LENS_LENGTH = 50;
+    declare const DXF_HEX_RADIX = 16;
+    declare const DXF_TURN_SLACK = 1e-9;
+    declare const DXF_POINT_CODES: readonly [
+        10,
+        20,
+        30
+    ];
+    declare const DXF_OTHER_POINT_CODES: readonly [
+        11,
+        21,
+        31
+    ];
+    declare const DXF_EXTRUSION_CODES: readonly [
+        210,
+        220,
+        230
+    ];
+    declare const DXF_VIEW_CENTER_CODES: readonly [
+        12,
+        22,
+        32
+    ];
+    declare const DXF_SNAP_BASE_CODES: readonly [
+        13,
+        23,
+        33
+    ];
+    declare const DXF_SNAP_SPACING_CODES: readonly [
+        14,
+        24,
+        34
+    ];
+    declare const DXF_GRID_SPACING_CODES: readonly [
+        15,
+        25,
+        35
+    ];
+    declare const DXF_VIEW_DIRECTION_CODES: readonly [
+        16,
+        26,
+        36
+    ];
+    declare const DXF_VIEW_TARGET_CODES: readonly [
+        17,
+        27,
+        37
+    ];
+    declare const DXF_CLOSED_FLAG = 1;
+    declare const DXF_RATIONAL_FLAG = 4;
+    declare const DXF_POLYLINE_3D_FLAG = 8;
+    declare const DXF_MAX_NAME_LENGTH = 255;
+    declare const DXF_LINE_WEIGHTS: number[];
+    declare const DXF_LINE_WEIGHTS_PER_MILLIMETRE = 100;
+    declare const DXF_TEXT_STYLE = "Standard";
+    declare const DXF_CODED_BACKSLASH = "\\U+005C";
+    declare const DXF_CHARACTER_CODE_START: RegExp;
+    declare const DXF_FIT_JUSTIFICATION = "5";
+    declare const DXF_POLYLINE_BOUNDARY = "3";
+    declare const DXF_HATCH_NAMES: Readonly<Record<string, string>>;
+    declare const DXF_HATCH_NATIVE_ANGLE = 45;
+    declare const DXF_HATCH_NATIVE_SPACING: Readonly<Record<DxfMeasurement, Readonly<Record<string, number>>>>;
+    declare const bytesOfData: (data: unknown) => Uint8Array | undefined;
     declare const GLB_MAGIC = 1179937895;
     declare const GLB_VERSION = 2;
     declare const GLB_HEADER_SIZE = 12;
@@ -67473,6 +77753,7 @@ declare namespace Bit {
     declare const GLB_JSON_PADDING = 32;
     declare const GLB_SCALE_NODE_NAME = "unit scale";
     declare function glbWithRootScale(glb: Uint8Array, scale: number): Uint8Array;
+    declare function pointOnGround(x: number, y: number, coordinateSystem: Base.coordinateSystemEnum | undefined): Base.Point3;
     declare const GZIP_MAGIC_FIRST = 31;
     declare const GZIP_MAGIC_SECOND = 139;
     declare const GZIP_DEFLATE_METHOD = 8;
@@ -67541,6 +77822,406 @@ declare namespace Bit {
     declare const STORED_LENGTH_BYTES = 2;
     declare function huffmanTable(lengths: ArrayLike<number>): HuffmanTable;
     declare function inflateRaw(data: Uint8Array, expectedSize?: number, limit?: number): Uint8Array;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum.leftHanded, zUp: boolean): Base.TransformMatrix;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: true): Base.TransformMatrix;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): Base.TransformMatrix | undefined;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum.leftHanded, zUp: boolean): Base.TransformMatrix;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: true): Base.TransformMatrix;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): Base.TransformMatrix | undefined;
+    declare function stlAxesInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): StlAxes;
+    declare function stlAxesInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): StlAxes;
+    type StlAxis = readonly [
+        source: 0 | 1 | 2,
+        negated: boolean
+    ];
+    interface StlAxes {
+        readonly x: StlAxis;
+        readonly y: StlAxis;
+        readonly z: StlAxis;
+        readonly mirrors: boolean;
+    }
+    declare const BINARY_HEADER_BYTES = 80;
+    declare const BINARY_COUNT_BYTES = 4;
+    declare const BINARY_TRIANGLE_BYTES = 50;
+    declare const BINARY_POINT_BYTES = 12;
+    declare const BINARY_NUMBER_BYTES = 4;
+    declare const COMPONENTS_OF_A_POINT = 3;
+    declare const POINTS_OF_A_FACET = 4;
+    declare const SECOND_VERTEX_SLOT = 2;
+    declare const THIRD_VERTEX_SLOT = 3;
+    declare const CORNERS_OF_A_TRIANGLE = 3;
+    declare const NUMBERS_OF_A_TRIANGLE = 9;
+    declare function stlOfTriangles(parts: readonly ArrayLike<number>[]): Uint8Array<ArrayBuffer>;
+    declare function stlWithAxes(bytes: Uint8Array, axes: StlAxes): Uint8Array<ArrayBuffer>;
+    interface CssDeclaration {
+        property: string;
+        value: string;
+        important: boolean;
+    }
+    type AttributeOperator = "" | "=" | "~=" | "|=" | "^=" | "$=" | "*=";
+    type Combinator = "descendant" | "child";
+    interface AttributeTest {
+        name: string;
+        operator: AttributeOperator;
+        value: string;
+    }
+    interface CompoundSelector {
+        tag?: string;
+        id?: string;
+        classes: string[];
+        attributes: AttributeTest[];
+    }
+    interface ComplexSelector {
+        compounds: CompoundSelector[];
+        combinators: Combinator[];
+    }
+    interface CssRule {
+        selector: ComplexSelector;
+        specificity: number;
+        order: number;
+        declarations: CssDeclaration[];
+    }
+    interface Stylesheet {
+        rules: CssRule[];
+        unsupported: string[];
+    }
+    interface CssMatch {
+        declaration: CssDeclaration;
+        specificity: number;
+        order: number;
+    }
+    type CssMatches = Map<XmlNode, CssMatch[]>;
+    interface CssMatching {
+        matches: CssMatches;
+        exhausted: boolean;
+    }
+    declare function parseDeclarations(text: string | undefined): CssDeclaration[];
+    declare function parseStylesheets(texts: string[], properties: ReadonlySet<string>): Stylesheet;
+    declare function matchStylesheet(root: XmlNode, sheet: Stylesheet, budget: WorkBudget): CssMatching;
+    declare const lineTypeOfDashes: (dashes: readonly number[], patternUnit: () => number | undefined) => Inputs.IO.lineTypeEnum | undefined;
+    type ViewBox = [
+        number,
+        number,
+        number,
+        number
+    ];
+    interface DocumentFrame {
+        viewBox?: ViewBox;
+        width?: number;
+        height?: number;
+        pageTransform: AffineMatrix2;
+        pageInverse: AffineMatrix2;
+        contentViewport: ViewportSize;
+        millimetresPerUserUnit: number;
+    }
+    type AxisAlignment = "min" | "mid" | "max";
+    interface AspectRatio {
+        stretch: boolean;
+        x: AxisAlignment;
+        y: AxisAlignment;
+        slice: boolean;
+    }
+    declare function parseViewBox(text: string | undefined): ViewBox | undefined;
+    declare function parseAspectRatio(preserveAspectRatio: string | undefined): AspectRatio;
+    declare function fittedViewBox(box: ViewBox, width: number, height: number, aspect: AspectRatio): AffineMatrix2;
+    declare function viewBoxTransform(box: ViewBox, width: number, height: number, preserveAspectRatio: string | undefined): AffineMatrix2;
+    declare function documentFrame(root: XmlNode): DocumentFrame;
+    declare function remembered<K, V>(known: Map<K, V>, key: K, read: (key: K) => V): V;
+    interface NormalizeOptions {
+        unit?: `${Base.unitOfLengthEnum}` | undefined;
+    }
+    declare function normalizeSvg(svg: string, options?: NormalizeOptions): SvgScene;
+    interface ViewportSize {
+        width: number;
+        height: number;
+    }
+    type LengthAxis = "x" | "y" | "other";
+    interface SvgLength {
+        value: number;
+        unit: string;
+    }
+    declare const NO_VIEWPORT: ViewportSize;
+    declare function millimetresPerPixel(): number;
+    declare function percentReference(viewport: ViewportSize, axis: LengthAxis): number;
+    declare function readLength(text: string): SvgLength | undefined;
+    declare function pixelsOf(length: SvgLength, viewport: ViewportSize, axis: LengthAxis): number;
+    declare function lengthInPixels(text: string | undefined, viewport: ViewportSize, axis: LengthAxis): number | undefined;
+    declare const ARGUMENTS_PER_PATH_COMMAND: ReadonlyMap<string, number>;
+    declare const ARC_COMMAND = "a";
+    declare const MOVE_COMMAND = "m";
+    declare const ARC_FLAG_ARGUMENTS: ReadonlySet<number>;
+    declare const CUBIC_END_ARGUMENT = 4;
+    declare const ARC_END_ARGUMENT = 5;
+    declare const QUADRATIC_TO_CUBIC_SHARE: number;
+    declare const QUARTER_TURN: number;
+    type Point2 = Inputs.Base.Point2;
+    type Read = readonly [
+        number,
+        number
+    ];
+    declare const svgNumberAt: (text: string, at: number) => Read | undefined;
+    declare const scanSvgNumbers: (text: string | undefined) => ScannedSvgNumbers;
+    declare const parseSvgPathData: (d: string) => SvgSubpath[];
+    declare const svgSubpathPoints: (subpath: SvgSubpath, perCurve: number, perQuarterTurn: number) => Point2[];
+    type Point2 = Inputs.Base.Point2;
+    interface SvgLineSegment {
+        type: "line";
+        to: Point2;
+    }
+    interface SvgQuadSegment {
+        type: "quad";
+        c: Point2;
+        to: Point2;
+    }
+    interface SvgCubicSegment {
+        type: "cubic";
+        c1: Point2;
+        c2: Point2;
+        to: Point2;
+    }
+    interface SvgArcSegment extends EllipseArc2 {
+        type: "arc";
+        to: Point2;
+    }
+    type SvgSegment = SvgLineSegment | SvgQuadSegment | SvgCubicSegment | SvgArcSegment;
+    interface SvgSubpath {
+        start: Point2;
+        segments: SvgSegment[];
+        closed: boolean;
+    }
+    interface ScannedSvgNumbers {
+        numbers: number[];
+        malformed: boolean;
+    }
+    declare const PIXELS_PER_INCH = 96;
+    declare const POINTS_PER_INCH = 72;
+    declare const PICAS_PER_INCH = 6;
+    declare const FONT_SIZE_PIXELS = 16;
+    declare const EX_PER_EM = 0.5;
+    declare const PERCENT = 100;
+    declare const COLOR_PARTS_WITH_ALPHA = 4;
+    declare const MAX_XML_NESTING = 256;
+    declare const ENTITY_EXPANSION_FLOOR = 65536;
+    declare const ENTITY_EXPANSION_PER_INPUT_CHARACTER = 8;
+    declare const ENTITY_EXPANSION_CEILING = 134217728;
+    declare const LAST_CODE_POINT = 1114111;
+    declare const REPLACEMENT_CHARACTER = "\uFFFD";
+    declare const MAX_WALK_DEPTH = 512;
+    declare const MAX_USE_DEPTH = 16;
+    declare const MAX_VISITED_ELEMENTS = 500000;
+    declare const SEGMENTS_PER_INPUT_CHARACTER = 2;
+    declare const SEGMENT_FLOOR = 25000;
+    declare const SEGMENT_CEILING = 120000;
+    declare const MAX_LISTED_SELECTORS = 5;
+    declare const MAX_LISTED_TAGS = 5;
+    declare const MAX_DASH_VALUES = 64;
+    declare const MAX_AT_RULE_NESTING = 32;
+    declare const SELECTOR_MATCH_STEPS_PER_INPUT_CHARACTER = 64;
+    declare const SELECTOR_MATCH_STEP_FLOOR = 2000000;
+    declare const SELECTOR_MATCH_STEP_CEILING = 64000000;
+    declare const STEPS_PER_ANCESTOR_TABLE = 8;
+    declare const STEPS_PER_MATCHED_DECLARATION = 8;
+    declare const SPECIFICITY_ID = 1000000;
+    declare const SPECIFICITY_CLASS = 1000;
+    declare const SPECIFICITY_TYPE = 1;
+    declare const MATRIX_ARGUMENTS = 6;
+    declare const ROTATE_ABOUT_POINT_ARGUMENTS = 3;
+    declare const HEX_RADIX = 16;
+    declare const DECIMAL_RADIX = 10;
+    declare const FULL_TURN: number;
+    declare const SAME_CONIC_SHARE = 0.000001;
+    declare const NUMBER_PRECISION_SLACK = 0.00001;
+    declare const LEAST_ARC_SWEEP = 1e-9;
+    declare const POINT_NOISE_SHARE = 1e-12;
+    declare const DASH_MATCH_SHARE = 0.001;
+    declare const LAYER_STAND_IN = "_";
+    declare const UNREAD_PAINT = "#000000";
+    declare const HIGH_SURROGATE_AT_END: RegExp;
+    interface SvgReadingOptions {
+        readonly unit: Inputs.Base.unitOfLengthEnum | undefined;
+        readonly includeInvisible: boolean;
+    }
+    declare const readSvgDrawing: (svg: string, options: SvgReadingOptions) => Inputs.IO.SvgDrawingDto;
+    /**
+     * Presentation metadata resolved for an element through the style cascade.
+     * Values are normalized but kept close to SVG semantics so callers can use them
+     * directly (e.g. colour a 3D shape by `fill`, or use `strokeWidth` as extrusion
+     * or ribbon thickness, the "strength" of a stroke).
+     */
+    interface SvgStyle {
+        /** Resolved fill colour (e.g. "#ff0000", "none"), or undefined if not set. */
+        fill?: string;
+        /** Resolved stroke colour, or undefined if not set. */
+        stroke?: string;
+        /** Stroke width in the root's user units, scaled by the element's transforms. */
+        strokeWidth?: number;
+        /** Dash and gap lengths of a dashed stroke, scaled as `strokeWidth` is; an odd list is repeated once, as SVG draws it. Left out for a solid stroke. */
+        strokeDashArray?: number[];
+        /** Opacity in [0,1], multiplied down from every ancestor that sets one. */
+        opacity?: number;
+        fillOpacity?: number;
+        strokeOpacity?: number;
+        /** SVG fill rule that governs how holes are determined. */
+        fillRule?: "nonzero" | "evenodd";
+        /** True when the element or an ancestor has display:none, or the element resolves to visibility:hidden. */
+        hidden?: boolean;
+    }
+    /** A single drawable SVG element, normalized to subpaths + resolved style. */
+    interface SvgElement {
+        /** SVG tag name: "path" | "rect" | "circle" | "ellipse" | "line" | "polyline" | "polygon". */
+        tag: string;
+        /** `id` attribute, if any. */
+        id?: string;
+        /** `class` attribute, verbatim, if any. */
+        className?: string;
+        /** The Inkscape layer the element is drawn on: the label, else the id, of the nearest enclosing group Inkscape marks as a layer. */
+        layer?: string;
+        /** Resolved presentation style. */
+        style: SvgStyle;
+        /** Geometry as subpaths in SVG user space (transforms already baked in). */
+        subpaths: SvgSubpath[];
+    }
+    /** The whole parsed document reduced to drawable elements + frame info. */
+    interface SvgScene {
+        elements: SvgElement[];
+        /** viewBox as [minX, minY, width, height] if present. */
+        viewBox?: [
+            number,
+            number,
+            number,
+            number
+        ];
+        /** The page's width and height in CSS pixels, 96 to the inch, when both are known, from `width` and `height` or from the view box. */
+        width?: number;
+        height?: number;
+        /** Millimetres one root user unit stands for horizontally, from the page size and the view box. */
+        millimetresPerUserUnit?: number;
+        /** Non-fatal issues encountered while parsing (unsupported features, etc.). */
+        warnings: string[];
+    }
+    type LengthOf = (name: string, axis: LengthAxis) => number | undefined;
+    declare function lengthsIn(attrs: XmlAttributes, viewport: ViewportSize): LengthOf;
+    declare function shapeToSubpaths(tag: string, attrs: XmlAttributes, lengthOf?: LengthOf): SvgSubpath[];
+    type Point2 = Inputs.Base.Point2;
+    interface SvgLineMove {
+        readonly kind: "L";
+        readonly to: Point2;
+    }
+    interface SvgArcMove {
+        readonly kind: "A";
+        readonly radiusX: number;
+        readonly radiusY: number;
+        readonly rotation: number;
+        readonly large: boolean;
+        readonly counterclockwise: boolean;
+        readonly to: Point2;
+    }
+    interface SvgQuadraticMove {
+        readonly kind: "Q";
+        readonly control: Point2;
+        readonly to: Point2;
+    }
+    interface SvgCubicMove {
+        readonly kind: "C";
+        readonly control1: Point2;
+        readonly control2: Point2;
+        readonly to: Point2;
+    }
+    type SvgMove = SvgLineMove | SvgArcMove | SvgQuadraticMove | SvgCubicMove;
+    interface SvgStroke {
+        readonly start: Point2;
+        readonly moves: readonly SvgMove[];
+        readonly closed: boolean;
+    }
+    declare const strokeOf: (segment: DrawingSegment, tolerance: number, budget?: WorkBudget, cubicsOnly?: boolean) => SvgStroke;
+    declare const reversedStroke: (stroke: SvgStroke) => SvgStroke;
+    declare const strokeEnd: (stroke: SvgStroke) => Point2;
+    type StyleProps = Record<string, string>;
+    interface StyleState {
+        props: StyleProps;
+        opacity: number;
+        opacitySet: boolean;
+        displayNone: boolean;
+    }
+    interface StyleReadings {
+        opacity: (text: string | undefined) => number | undefined;
+        length: (text: string | undefined) => SvgLength | undefined;
+        dashes: (text: string | undefined) => readonly SvgLength[] | undefined;
+        paintsNothing: (paint: string) => boolean;
+    }
+    declare const STYLE_PROPERTIES: ReadonlySet<string>;
+    declare const INITIAL_STYLE: StyleState;
+    declare const isKeyword: (value: string | undefined, keyword: string) => boolean;
+    declare function specifiedValues(node: XmlNode, css: CssMatches): StyleProps;
+    declare function parseOpacity(value: string): number | undefined;
+    declare function computeStyle(specified: StyleProps, parent: StyleState, readings: StyleReadings): StyleState;
+    declare function toSvgStyle(state: StyleState, viewport: ViewportSize, strokeScale: number, readings: StyleReadings): SvgStyle;
+    declare function styleReadings(): StyleReadings;
+    declare function fillsArea(style: SvgStyle, readings?: StyleReadings): boolean;
+    interface ParsedTransform {
+        matrix: AffineMatrix2;
+        malformed: boolean;
+    }
+    declare function parseTransformList(value: string | undefined | null): ParsedTransform;
+    declare function parseTransform(value: string | undefined | null): AffineMatrix2;
+    declare function transformSegment(m: AffineMatrix2, seg: SvgSegment): SvgSegment;
+    declare function transformSubpath(m: AffineMatrix2, sp: SvgSubpath): SvgSubpath;
+    interface SvgDocumentOptions {
+        readonly unit: string | undefined;
+        readonly strokeWidth: number | undefined;
+        readonly margin: number | undefined;
+        readonly lineTypeScale: number | undefined;
+        readonly tolerance: number;
+        readonly property: string;
+    }
+    interface SvgPathOptions {
+        readonly flipY: boolean;
+        readonly cubicsOnly: boolean;
+        readonly tolerance: number;
+        readonly property: string;
+    }
+    declare const svgNumber: (value: number) => string;
+    declare const pathDataOf: (path: DrawingPath, options: SvgPathOptions) => string;
+    declare const svgDocumentOf: (parts: readonly DrawingPart[], options: SvgDocumentOptions) => string;
+    type XmlAttributes = Record<string, string>;
+    interface XmlNode {
+        tag: string;
+        prefix: string;
+        namespace?: string;
+        attrs: XmlAttributes;
+        attrNamespaces?: XmlAttributes;
+        children: XmlNode[];
+        text?: string;
+    }
+    declare function parseXml(input: string): XmlNode | undefined;
+    declare const QUADRATIC_DEGREE = 2;
+    declare const CUBIC_DEGREE = 3;
+    declare const SVG_ARC_PIECE: number;
+    declare const EDGE_ON_SHARE = 1e-12;
+    declare const SVG_DECIMALS = 6;
+    declare const TRAILING_FRACTION_ZEROS: RegExp;
+    declare const LEAST_VIEW_SPAN: number;
+    declare const STROKE_SHARE: number;
+    declare const MARGIN_SHARE: number;
+    declare const SVG_UNITS: Readonly<Record<string, readonly [
+        string,
+        number
+    ]>>;
+    declare const ID_UNSAFE: RegExp;
+    declare const PATH_COLOR = "#000000";
+    declare const PATTERN_ID_RADIX = 16;
+    declare const PATTERN_ID_DIGITS = 8;
+    declare class WorkBudget {
+        readonly capacity: number;
+        private used;
+        constructor(capacity: number);
+        static forInput(inputSize: number, perUnit: number, floor: number, ceiling?: number): WorkBudget;
+        get spent(): number;
+        get remaining(): number;
+        get exhausted(): boolean;
+        spend(units: number): boolean;
+        affords(units: number): boolean;
+    }
     declare const CRC32_POLYNOMIAL = 3988292384;
     declare const CRC32_ALL_ONES = 4294967295;
     declare const BYTE_MASK = 255;
@@ -67590,12 +78271,37 @@ declare namespace Bit {
     declare function zipStoredParts<T>(records: readonly ZipStoredRecord<T>[], modified?: Date): (Uint8Array<ArrayBuffer> | T)[];
     declare function zipStored(files: readonly ZipFile[], modified?: Date): Uint8Array<ArrayBuffer>;
     declare function zipStoredBlob(files: readonly ZipFile[], modified?: Date): Blob;
+    type AffineMatrix2 = readonly [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ];
+    declare const AFFINE_IDENTITY2: AffineMatrix2;
+    declare const affineProduct2: (first: AffineMatrix2, second: AffineMatrix2) => AffineMatrix2;
+    declare const affinePoint2: (matrix: AffineMatrix2, point: Base.Point2) => Base.Point2;
+    declare const affineTranslation2: (x: number, y: number) => AffineMatrix2;
+    declare const affineScaling2: (x: number, y: number) => AffineMatrix2;
+    declare const affineAreaScale2: (matrix: AffineMatrix2) => number;
     type Point2 = Inputs.Base.Point2;
     type Point3 = Inputs.Base.Point3;
     declare const arcThroughThreePoints: (start: Point3, middle: Point3, end: Point3) => ThreePointArc | undefined;
     declare const pointsOnArc: (arc: ThreePointArc, start: Point3, end: Point3, segments: number) => Point3[];
     declare const pointOnCubic2: (from: Point2, control1: Point2, control2: Point2, to: Point2, t: number) => Point2;
     declare const pointOnCubic3: (from: Point3, control1: Point3, control2: Point3, to: Point3, t: number) => Point3;
+    type Point2 = Inputs.Base.Point2;
+    interface EllipseArc2 {
+        center: Point2;
+        rx: number;
+        ry: number;
+        xAxisRotation: number;
+        startAngle: number;
+        deltaAngle: number;
+    }
+    declare const ellipseArcOfEndpoints2: (from: Point2, to: Point2, radiusX: number, radiusY: number, xAxisRotation: number, largeArc: boolean, sweep: boolean) => EllipseArc2 | undefined;
+    declare const affineEllipseArc2: (matrix: AffineMatrix2, arc: EllipseArc2) => EllipseArc2;
     type Vec3 = Inputs.Base.Vector3;
     /**
      * The sine below which two directions count as parallel wherever a frame is squared: a direction
@@ -67604,7 +78310,9 @@ declare namespace Bit {
     declare const PARALLEL_SINE = 1e-9;
     /**
      * A frame as the four vectors the maths reads: the origin and three unit axes at right angles,
-     * with `y` the cross product of `z` and `x`.
+     * with `y` the cross product of `z` and `x`. `vectorToWorld`, `pointToWorld` and `composeAxes`
+     * also map by axes of any length and angle, such as a scaled block insert's; the `ToLocal`
+     * functions and `relativeAxes` undo only unit axes at right angles.
      */
     interface FrameAxes {
         readonly origin: Vec3;
@@ -67650,6 +78358,7 @@ declare namespace Bit {
     declare const snappedLength: (value: number, from: UnitOfLength, to: UnitOfLength) => number;
     declare const tableLength: (value: number, from: UnitOfLength, table: UnitOfLength) => number;
     declare function lengthsConverted<T extends Readonly<Record<K, number>>, K extends keyof T>(record: T, fields: readonly K[], from: UnitOfLength, to: UnitOfLength): T;
+    declare function filledLoopTriangles(positions: ArrayLike<number>, loops: readonly (readonly number[])[], rule: FillRule2): number[];
     declare const RIGID_TOLERANCE = 1e-7;
     declare const LINEAR_COLUMN_STARTS: readonly [
         0,
@@ -67683,10 +78392,63 @@ declare namespace Bit {
     declare const transportedAxes: (points: readonly Point3[], tangents: readonly Vec3[], first: Vec3) => Vec3[];
     declare const sweepMatrices: (points: readonly Point3[], tangents: readonly Vec3[], xAxes: readonly Vec3[]) => Inputs.Base.TransformMatrix[];
     declare const roundedPath3: (points: readonly Point3[], radius: number, segmentsFor: (sweep: number) => number) => Point3[];
+    declare const NESTING_BOX_MARGIN = 0.01;
+    declare const INTERIOR_SCANLINES: number[];
+    declare const COINCIDENT_AREA_SHARE = 1e-9;
+    declare const SWEEP_CANDIDATES_PER_PAIR = 1000;
+    declare const SWEEP_STEPS_PER_BOX = 20;
+    declare const SWEEP_STEPS_PER_CANDIDATE = 2;
+    type Point2 = Inputs.Base.Point2;
+    type FillRule2 = "nonzero" | "evenOdd";
+    interface Box2 {
+        min: Point2;
+        max: Point2;
+    }
+    interface NestingOutline2 {
+        points: Point2[];
+        area: number;
+        box: Box2;
+        inner?: Point2;
+    }
+    interface FilledRegion2 {
+        outer: number;
+        holes: number[];
+    }
+    declare const boxOf2: (points: readonly Point2[]) => Box2;
+    declare const boxesOverlap2: (a: Box2, b: Box2) => boolean;
+    declare const interiorPoint2: (points: readonly Point2[], box?: Box2) => Point2 | undefined;
+    declare const nestingOutlineOf2: (points: Point2[]) => NestingOutline2;
+    declare function overlappingBoxPairs2(boxes: readonly Box2[]): [
+        number,
+        number
+    ][];
+    declare function overlappingBoxPairs2(boxes: readonly Box2[], most: number, budget?: WorkBudget): [
+        number,
+        number
+    ][] | undefined;
+    declare const segmentsCross2: (p1: Point2, p2: Point2, q1: Point2, q2: Point2) => boolean;
+    declare function outlinesCross2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[]): boolean;
+    declare function outlinesCross2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[], budget: WorkBudget): boolean | undefined;
+    declare function nestedOutlines2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[]): number[][];
+    declare function nestedOutlines2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[], budget: WorkBudget): number[][] | undefined;
+    declare const filledRegions2: (outlines: readonly NestingOutline2[], ancestors: readonly (readonly number[])[], rule: FillRule2) => FilledRegion2[];
     type Point2 = Inputs.Base.Point2;
     declare const signedArea2: (points: readonly Point2[]) => number;
     declare const wound2: (points: readonly Point2[], counterClockwise: boolean) => Point2[];
     declare const isInsidePolygon2: (point: Point2, outline: readonly Point2[]) => boolean;
+    declare const clippedByLine2: (points: readonly Point2[], point: Point2, direction: Inputs.Base.Vector2, keepLeft: boolean) => Point2[];
     declare const perimeter2: (points: readonly Point2[]) => number;
     declare const roundedCorners2: (points: readonly Point2[], radii: readonly number[], segmentsFor: (sweep: number) => number) => Point2[];
     declare const GIMBAL_SINE: number;
@@ -67759,6 +78521,7 @@ declare namespace Bit {
     declare const length3: (a: Vec3) => number;
     declare const between3: (a: Vec3, b: Vec3, share: number) => Vec3;
     declare const distance3: (a: Vec3, b: Vec3) => number;
+    declare const distanceToSegment3: (point: Vec3, start: Vec3, end: Vec3) => number;
     interface ThreePointArc {
         readonly center: Inputs.Base.Point3;
         readonly x: Inputs.Base.Vector3;
@@ -67869,6 +78632,42 @@ declare namespace Bit {
         readonly nodes?: readonly GltfNode[];
     }
     type UnitOfLength = `${Inputs.Base.unitOfLengthEnum}`;
+    type StrokePoint = readonly [
+        number,
+        number
+    ];
+    interface StrokeGlyph {
+        readonly advance: number;
+        readonly strokes: readonly (readonly StrokePoint[])[];
+    }
+    interface StrokeFontMarks {
+        readonly height: number;
+        readonly above: Readonly<Record<number, readonly (number | undefined)[]>>;
+        readonly below: Readonly<Record<number, readonly (number | undefined)[]>>;
+    }
+    interface StrokeOverlay {
+        readonly base: number;
+        readonly strokes: readonly (number | undefined)[];
+    }
+    interface StrokeFontLetters {
+        readonly height: number;
+        readonly overlaid: Readonly<Record<number, StrokeOverlay>>;
+        readonly drawn: Readonly<Record<number, readonly (number | undefined)[]>>;
+    }
+    interface StrokeComposition {
+        readonly base: number;
+        readonly above: number | undefined;
+        readonly below: number | undefined;
+    }
+    interface StrokeFontInk {
+        readonly lowest: number;
+        readonly highest: number;
+    }
+    interface StrokeFontFacts {
+        readonly lowest: number;
+        readonly highest: number;
+        readonly glyphs: Map<number, StrokeGlyph>;
+    }
     declare const signedVolumeOf: (positions: ArrayLike<number>, indices: ArrayLike<number>, start?: number, end?: number) => number;
     /**
      * Smooth normals for a mesh that arrives without them: each point takes the sum of the normals of
@@ -67945,14 +78744,599 @@ declare namespace Bit {
     declare function pointOnTree(tree: TriangleTree): Vec | undefined;
     declare function treesNested(first: TriangleTree, second: TriangleTree): boolean;
     declare function pointsOnTree(tree: TriangleTree, most: number): Vec[];
+    declare function sharedBoxVolume(a: TreeBox, b: TreeBox): number;
     declare function treeBox(tree: TriangleTree): TreeBox | undefined;
+    declare function strokeGlyph(font: VectorFont, code: number): StrokeGlyph;
+    declare function strokeFontInk(font: VectorFont): StrokeFontInk;
+    declare function strokeTextAdvance(font: VectorFont, text: string): number;
+    declare function strokeTextStrokes(font: VectorFont, text: string): StrokePoint[][];
+    declare const STROKE_LETTERS: StrokeFontLetters;
+    declare const UNKNOWN_GLYPH = 63;
+    declare const FIRST_COMPOSED = 128;
+    declare const LAST_UNIT = 65535;
+    declare const MOST_UNITS = 3;
+    declare const SOFT_DOTTED: ReadonlySet<number>;
+    declare const SOFT_DOT_FLOOR = 15;
+    declare const MARK_GAP = 1.25;
+    declare const MARK_RISE = 4;
+    declare const LEAST_RISE_SHARE = 0.25;
+    declare const FULL_MARK_ADVANCE = 10;
+    declare const BASELINE_REACH = 1;
+    declare const OGONEK = 808;
+    declare const STROKE_MARKS: StrokeFontMarks;
     /**
-     * Reading and writing files: exporting geometry to the supported formats, importing it back, and
-     * the download and upload helpers that move files between the browser and the user's machine.
+     * Builds drawings as data, for any file format: segments of every kind, paths joined from segments,
+     * and parts that put paths on a layer with a color and a line type. `io.dxf.dxfCreate` writes the
+     * parts as DXF and `io.svg.svgCreate` as SVG; `svgToDxf` and `dxfToSvg` convert one file into the
+     * other through these parts.
+     */
+    declare class Drawing {
+        private readonly dxfOf;
+        private readonly svgOf;
+        constructor(dxfOf: () => Dxf, svgOf: () => Svg);
+        /**
+         * Makes a straight segment of a drawing path, from `start` to `end`.
+         * @param inputs - The start and the end point
+         * @returns The line segment
+         * @group drawing
+         * @shortname line segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const edge = bitbybit.io.drawing.lineSegment({ start: [0, 0], end: [40, 0] });
+         * ```
+         */
+        lineSegment(inputs: Inputs.IO.DrawingLineSegmentDto): Inputs.IO.DrawingLineSegmentDto;
+        /**
+         * Makes a circular arc of a drawing path, running counterclockwise about its `center` from
+         * `startAngle` to `endAngle`, in degrees, in the XY plane unless a `normal` tilts it.
+         * @param inputs - The center, the radius, the start and end angles and the plane's normal
+         * @returns The arc segment
+         * @group drawing
+         * @shortname arc segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const corner = bitbybit.io.drawing.arcSegment({ center: [0, 0], radius: 10, startAngle: 0, endAngle: 90 });
+         * ```
+         */
+        arcSegment(inputs: Inputs.IO.DrawingArcSegmentDto): Inputs.IO.DrawingArcSegmentDto;
+        /**
+         * Makes a whole circle of a drawing path from its `center` and `radius`, in the XY plane unless a
+         * `normal` tilts it.
+         * @param inputs - The center, the radius and the plane's normal
+         * @returns The circle segment
+         * @group drawing
+         * @shortname circle segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const hole = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * ```
+         */
+        circleSegment(inputs: Inputs.IO.DrawingCircleSegmentDto): Inputs.IO.DrawingCircleSegmentDto;
+        /**
+         * Makes connected straight segments through `points`, which `bulges` can bend into arcs;
+         * `closed` joins the last point back to the first.
+         * @param inputs - The points, whether the polyline is closed, and the bulges
+         * @returns The polyline segment
+         * @group drawing
+         * @shortname polyline segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const slot = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [30, 0], [30, 10], [0, 10]], closed: true, bulges: [0, 1, 0, 1] });
+         * ```
+         */
+        polylineSegment(inputs: Inputs.IO.DrawingPolylineSegmentDto): Inputs.IO.DrawingPolylineSegmentDto;
+        /**
+         * Makes a B-spline or NURBS curve of a drawing path from its control points and degree, with
+         * its knots and weights when they are given.
+         * @param inputs - The control points, the degree, whether it is closed, the knots and the weights
+         * @returns The spline segment
+         * @group drawing
+         * @shortname spline segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const wave = bitbybit.io.drawing.splineSegment({ controlPoints: [[0, 0], [10, 8], [20, -8], [30, 0]], degree: 3 });
+         * ```
+         */
+        splineSegment(inputs: Inputs.IO.DrawingSplineSegmentDto): Inputs.IO.DrawingSplineSegmentDto;
+        /**
+         * Makes an ellipse, or an arc of one, for a drawing path.
+         *
+         * The ellipse is given by its center, the vector to the end of its major axis and the minor to
+         * major ratio; parameters in radians pick the arc, running counterclockwise about the normal.
+         * @param inputs - The center, the major axis, the ratio, the start and end parameters and the plane's normal
+         * @returns The ellipse segment
+         * @group drawing
+         * @shortname ellipse segment
+         * @drawable false
+         * @example
+         * ```typescript
+         * const lens = bitbybit.io.drawing.ellipseSegment({ center: [0, 0], majorAxis: [20, 0], ratio: 0.5, startParameter: 0, endParameter: Math.PI });
+         * ```
+         */
+        ellipseSegment(inputs: Inputs.IO.DrawingEllipseSegmentDto): Inputs.IO.DrawingEllipseSegmentDto;
+        /**
+         * Joins segments into one path, drawn in order like the edges of a wire; segments that meet
+         * are drawn as one stroke in SVG.
+         * @param inputs - The segments, in order
+         * @returns The path
+         * @group drawing
+         * @shortname path
+         * @drawable false
+         * @example
+         * ```typescript
+         * const edge = bitbybit.io.drawing.lineSegment({ start: [0, 0], end: [40, 0] });
+         * const corner = bitbybit.io.drawing.arcSegment({ center: [40, 10], radius: 10, startAngle: 270, endAngle: 360 });
+         * const outline = bitbybit.io.drawing.path({ segments: [edge, corner] });
+         * ```
+         */
+        path(inputs: Inputs.IO.DrawingPathDto): Inputs.IO.DrawingPathDto;
+        /**
+         * Puts paths on a named layer with a color and a line type, making one part of a drawing.
+         *
+         * A drawing may hold several parts; `io.dxf.dxfCreate` writes them as DXF and `io.svg.svgCreate`
+         * as SVG.
+         * @param inputs - The layer name, the color, the paths and the line type
+         * @returns The part
+         * @group drawing
+         * @shortname part
+         * @drawable false
+         * @example
+         * ```typescript
+         * const square = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const cut = bitbybit.io.drawing.part({ layer: "cut", color: "#ff0000", paths: [{ segments: [square] }] });
+         * ```
+         */
+        part(inputs: Inputs.IO.DrawingPartDto): Inputs.IO.DrawingPartDto;
+        /**
+         * Scales drawing parts about the origin, returning new parts and leaving the given ones unchanged.
+         *
+         * Points, radii, axes, text heights, hatch spacings and line weights are multiplied by `factor`;
+         * angles, bulges, knots and weights stay. Scale before writing with `io.dxf.dxfCreate` or
+         * `io.svg.svgCreate`: their `unit` labels the drawing and never scales it. A factor not above 0
+         * throws.
+         * @param inputs - The parts and the factor
+         * @returns New parts, scaled
+         * @group drawing
+         * @shortname scale parts
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const plate = bitbybit.io.drawing.part({ layer: "cut", paths: [{ segments: [{ center: [0, 0], radius: 25.4 }] }], lineWeight: 0.5 });
+         * const inches = bitbybit.io.drawing.scaleParts({ parts: [plate], factor: 1 / 25.4 });
+         * const dxf = bitbybit.io.dxf.dxfCreate({ dxfPathsParts: inches, unit: Bit.Inputs.Base.unitOfLengthEnum.inch });
+         * ```
+         */
+        scaleParts(inputs: Inputs.IO.DrawingScalePartsDto): Inputs.IO.DrawingPartDto[];
+        /**
+         * Makes a line of text for a drawing part's `texts`, in the single-line stroke font.
+         *
+         * The text is placed by a point on its baseline; `anchor` says whether that point is its start,
+         * middle or end, `rotation` turns it and `widthFactor` narrows or widens its letters.
+         * @param inputs - The text, its position and height, its anchor, its angle and its width factor
+         * @returns The text
+         * @group drawing
+         * @shortname text
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const title = bitbybit.io.drawing.text({ text: "BRACKET", position: [20, 10], height: 5 });
+         * const notes = bitbybit.io.drawing.part({ layer: "text", paths: [], texts: [title], lineWeight: 0.35 });
+         * ```
+         */
+        text(inputs: Inputs.IO.DrawingTextDto): Inputs.IO.DrawingTextDto;
+        /**
+         * Makes a hatched region for a drawing part's `hatches`: what the boundaries enclose, filled with
+         * a pattern of lines or with solid ink.
+         *
+         * A boundary inside another cuts a hole, and a boundary whose ends do not meet is closed by a
+         * straight line.
+         * @param inputs - The boundary paths, the pattern, and the angle and spacing of its lines
+         * @returns The hatch
+         * @group drawing
+         * @shortname hatch
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const outline = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const bore = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * const cut = bitbybit.io.drawing.hatch({ boundaries: [{ segments: [outline] }, { segments: [bore] }], angle: 45, spacing: 3 });
+         * const section = bitbybit.io.drawing.part({ layer: "hatch", paths: [], hatches: [cut], lineWeight: 0.18 });
+         * ```
+         */
+        hatch(inputs: Inputs.IO.DrawingHatchDto): Inputs.IO.DrawingHatchDto;
+        /**
+         * Gives the lines of a hatch's pattern, each from side to side of the box around its
+         * boundaries, for a renderer that draws them itself and clips them to the region.
+         *
+         * The lines stand where `io.svg.svgCreate` and `io.dxf.dxfCreate` put them, each whole. `solid`
+         * gives none, and a spacing too fine for the region throws.
+         * @param inputs - The boundary paths, the pattern, and the angle and spacing of its lines
+         * @returns The lines, each a start and an end point
+         * @group drawing
+         * @shortname hatch lines
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const outline = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const lines = bitbybit.io.drawing.hatchLines({ boundaries: [{ segments: [outline] }], angle: 45, spacing: 3 });
+         * ```
+         */
+        hatchLines(inputs: Inputs.IO.DrawingHatchDto): Inputs.Base.Segment2[];
+        /**
+         * Gives the lines of a hatch's pattern clipped to its region, for a renderer that draws them
+         * itself.
+         *
+         * Inside follows the even-odd rule over every boundary, as `io.svg.svgCreate` fills a hatch, and
+         * curves are followed within `tolerance`. The lines stand where `hatchLines` puts them. `solid`
+         * gives none; a spacing too fine for the region throws.
+         * @param inputs - The boundary paths, the pattern, the angle and spacing of its lines, and the tolerance for curves
+         * @returns The pieces of the lines inside the region, each a start and an end point
+         * @group drawing
+         * @shortname clipped hatch lines
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const outline = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const bore = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * const lines = bitbybit.io.drawing.clippedHatchLines({ boundaries: [{ segments: [outline] }, { segments: [bore] }], angle: 45, spacing: 3, tolerance: 0.01 });
+         * ```
+         */
+        clippedHatchLines(inputs: Inputs.IO.DrawingHatchRegionDto): Inputs.Base.Segment2[];
+        /**
+         * Gives the outlines of a hatch's region as closed loops of points, curves followed within
+         * `tolerance`, for a renderer that fills the region itself.
+         *
+         * Each loop lists every corner once. Fill them under the even-odd rule, as
+         * `mesh.triangulateLoops` does, to keep the holes open.
+         * Example: a circle of radius 5 at tolerance 0.01 -> one loop of 50 points
+         * @param inputs - The boundary paths and the tolerance for curves; the pattern, angle and spacing play no part
+         * @returns The loops, each a list of points
+         * @group drawing
+         * @shortname hatch outlines
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const outline = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const bore = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * const loops = bitbybit.io.drawing.hatchOutlines({ boundaries: [{ segments: [outline] }, { segments: [bore] }], tolerance: 0.01 });
+         * ```
+         */
+        hatchOutlines(inputs: Inputs.IO.DrawingHatchRegionDto): Inputs.Base.Point2[][];
+        /**
+         * Measures a drawing text: its length along the baseline, and how far the font's ink reaches
+         * above and below it.
+         *
+         * The width is what `io.svg.svgCreate` draws and `io.dxf.dxfCreate` fits the text to; the
+         * position is not needed to measure it. A text that is not one line throws.
+         * Example: 'I' at height 21 -> width 8, above 25, below 7
+         * @param inputs - The text with its height and width factor
+         * @returns The width, and the reach of the font's ink above and below the baseline
+         * @group drawing
+         * @shortname text size
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const size = bitbybit.io.drawing.textSize({ text: "SECTION A-A", position: [0, 0], height: 3.5 });
+         * const cellWidth = size.width + 2;
+         * ```
+         */
+        textSize(inputs: Inputs.IO.DrawingTextDto): Inputs.IO.DrawingTextSizeDto;
+        /**
+         * Draws a drawing text as the strokes of its letters, each a list of points in the drawing's
+         * coordinates, placed, turned and narrowed as the text says.
+         *
+         * These are the strokes `io.svg.svgCreate` writes. A text that is not one line throws.
+         * Example: 'I' at height 21 from [10, 20] -> one stroke, [[14, 41, 0], [14, 20, 0]]
+         * @param inputs - The text, its position and height, its anchor, its angle and its width factor
+         * @returns The strokes, each a list of points
+         * @group drawing
+         * @shortname text strokes
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const strokes = bitbybit.io.drawing.textStrokes({ text: "A-A", position: [0, 0], height: 5, anchor: "middle" });
+         * ```
+         */
+        textStrokes(inputs: Inputs.IO.DrawingTextDto): Inputs.Base.Point3[][];
+        /**
+         * Draws a dimension in the drawing's plane: its dimension line or arc, its extension lines, filled
+         * arrowheads touching them, and its value in the stroke font.
+         *
+         * The text reads from left to right or from bottom to top, past the line's end when the line is
+         * too short for it; arrows go outside a span too short for them.
+         * @param inputs - What the dimension measures, its points, its tolerance and the size of its text and arrows
+         * @returns The lines, the arrowheads to fill, the text as strokes and as a drawing text, and the box they fill
+         * @group drawing
+         * @shortname dimension picture
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const picture = bitbybit.io.drawing.dimensionPicture({ kind: Bit.Inputs.IO.dimensionKindEnum.linear, start: [0, 0], end: [60, 0], offset: 12, upperTolerance: 0.1, lowerTolerance: 0.1 });
+         * const edges = bitbybit.io.drawing.part({ layer: "dimensions", paths: [...picture.lines, ...picture.textStrokes].map(points => ({ segments: [{ points }] })) });
+         * ```
+         */
+        dimensionPicture(inputs: Inputs.IO.DrawingDimensionDto): Inputs.IO.DrawingDimensionPictureDto;
+        /**
+         * Measures the box a dimension's picture fills, the box `dimensionPicture` gives, without drawing
+         * the letters.
+         *
+         * The box holds the whole height the stroke font's letters may reach, so a layout can make room
+         * before drawing.
+         * Example: a linear dimension from [0, 0] to [60, 0] at offset 12 -> min [0, 0.875], max [60, 17.04]
+         * @param inputs - What the dimension measures, its points, its tolerance and the size of its text and arrows
+         * @returns The lowest and highest corners of the box
+         * @group drawing
+         * @shortname dimension extent
+         * @drawable false
+         * @beta
+         * @example
+         * ```typescript
+         * const box = bitbybit.io.drawing.dimensionExtent({ kind: Bit.Inputs.IO.dimensionKindEnum.diameter, start: [0, 0], end: [5, 0] });
+         * const width = box.max[0] - box.min[0];
+         * ```
+         */
+        dimensionExtent(inputs: Inputs.IO.DrawingDimensionDto): Inputs.IO.DrawingExtentDto;
+        /**
+         * Converts an SVG file into a DXF file, reading it as `io.svg.svgRead` does and writing it as
+         * `io.dxf.dxfCreate` does.
+         *
+         * Inkscape layers, stroke colors and dash patterns become DXF layers, colors and line types, and
+         * curves stay exact. With `unit` the drawing is read at true size and the DXF states that unit. A
+         * drawing too large to write throws.
+         * @param inputs - The SVG text, the unit, whether hidden elements are written, and the DXF's color format, version and curve tolerance
+         * @returns The DXF text and the reading's warnings
+         * @group convert
+         * @shortname svg to dxf
+         * @drawable false
+         * @example
+         * ```typescript
+         * const converted = bitbybit.io.drawing.svgToDxf({ svg: svgText, unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre });
+         * const drawing = bitbybit.io.dxf.dxfRead({ dxf: converted.dxf });
+         * ```
+         */
+        svgToDxf(inputs: Inputs.IO.SvgToDxfDto): Inputs.IO.SvgToDxfResultDto;
+        /**
+         * Converts a DXF file into an SVG file, reading it as `io.dxf.dxfRead` does and writing it as
+         * `io.svg.svgCreate` does.
+         *
+         * Layers become Inkscape layers and the SVG takes its true size from the unit the DXF states.
+         * Splines given only by fit points are left out and named in `warnings`; a drawing too large to
+         * write throws.
+         * @param inputs - The DXF file as text or bytes, whether hidden layers are written, and the SVG's line width, border and curve tolerance
+         * @returns The SVG text and the reading's warnings
+         * @group convert
+         * @shortname dxf to svg
+         * @drawable false
+         * @example
+         * ```typescript
+         * const converted = bitbybit.io.drawing.dxfToSvg({ dxf: dxfText, includeHiddenLayers: true });
+         * const drawing = bitbybit.io.svg.svgRead({ svg: converted.svg });
+         * ```
+         */
+        dxfToSvg(inputs: Inputs.IO.DxfToSvgDto): Inputs.IO.DxfToSvgResultDto;
+    }
+    /**
+     * Writes a drawing as a DXF file and reads a DXF file back into one. The drawing itself is built with
+     * `io.drawing`; the builders here are its former DXF-named copies.
+     */
+    declare class Dxf {
+        private readonly dxfGenerator;
+        /**
+         * Makes a straight segment for a drawing, under its former DXF name.
+         * @param inputs - The line segment definition
+         * @returns The line segment
+         * @group dxf
+         * @shortname line segment
+         * @drawable false
+         * @deprecated Use `io.drawing.lineSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        lineSegment(inputs: Inputs.IO.DxfLineSegmentDto): Inputs.IO.DxfLineSegmentDto;
+        /**
+         * Makes a circular arc for a drawing, under its former DXF name.
+         * @param inputs - The arc segment definition
+         * @returns The arc segment
+         * @group dxf
+         * @shortname arc segment
+         * @drawable false
+         * @deprecated Use `io.drawing.arcSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        arcSegment(inputs: Inputs.IO.DxfArcSegmentDto): Inputs.IO.DxfArcSegmentDto;
+        /**
+         * Makes a whole circle for a drawing, under its former DXF name.
+         * @param inputs - The circle segment definition
+         * @returns The circle segment
+         * @group dxf
+         * @shortname circle segment
+         * @drawable false
+         * @deprecated Use `io.drawing.circleSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        circleSegment(inputs: Inputs.IO.DxfCircleSegmentDto): Inputs.IO.DxfCircleSegmentDto;
+        /**
+         * Makes connected straight segments for a drawing, under its former DXF name.
+         * @param inputs - The polyline segment definition
+         * @returns The polyline segment
+         * @group dxf
+         * @shortname polyline segment
+         * @drawable false
+         * @deprecated Use `io.drawing.polylineSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        polylineSegment(inputs: Inputs.IO.DxfPolylineSegmentDto): Inputs.IO.DxfPolylineSegmentDto;
+        /**
+         * Makes a B-spline or NURBS curve for a drawing, under its former DXF name.
+         * @param inputs - The spline segment definition
+         * @returns The spline segment
+         * @group dxf
+         * @shortname spline segment
+         * @drawable false
+         * @deprecated Use `io.drawing.splineSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        splineSegment(inputs: Inputs.IO.DxfSplineSegmentDto): Inputs.IO.DxfSplineSegmentDto;
+        /**
+         * Makes an ellipse or an arc of one for a drawing, under its former DXF name.
+         * @param inputs - The ellipse segment definition
+         * @returns The ellipse segment
+         * @group dxf
+         * @shortname ellipse segment
+         * @drawable false
+         * @deprecated Use `io.drawing.ellipseSegment`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        ellipseSegment(inputs: Inputs.IO.DxfEllipseSegmentDto): Inputs.IO.DxfEllipseSegmentDto;
+        /**
+         * Makes a path joined from segments for a drawing, under its former DXF name.
+         * @param inputs - The path definition
+         * @returns The path
+         * @group dxf
+         * @shortname path
+         * @drawable false
+         * @deprecated Use `io.drawing.path`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        path(inputs: Inputs.IO.DxfPathDto): Inputs.IO.DxfPathDto;
+        /**
+         * Makes a part of a drawing on one layer for a drawing, under its former DXF name.
+         * @param inputs - The paths part definition
+         * @returns The paths part
+         * @group dxf
+         * @shortname paths part
+         * @drawable false
+         * @deprecated Use `io.drawing.part`, the same builder under the drawing's own name; this one is
+         * removed in the next major version.
+         */
+        pathsPart(inputs: Inputs.IO.DxfPathsPartDto): Inputs.IO.DxfPathsPartDto;
+        /**
+         * Writes a DXF file from path parts, each on its layer with its color and line type.
+         *
+         * `AC1015` keeps every curve exact. `AC1009` (R12) writes splines and ellipses as polylines
+         * within `curveTolerance`, never finer than a millionth of the drawing. Points off one Z make a
+         * 3D polyline; a drawing too large to write throws.
+         * @param inputs DXF model definition
+         * @returns DXF file content as string
+         * @group dxf
+         * @shortname dxf create
+         * @drawable false
+         * @example
+         * ```typescript
+         * const outline = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const hole = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * const part = bitbybit.io.drawing.part({ layer: "cut", color: "#ff0000", paths: [{ segments: [outline] }, { segments: [hole] }] });
+         * const dxf = bitbybit.io.dxf.dxfCreate({ dxfPathsParts: [part], unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre });
+         * ```
+         */
+        dxfCreate(inputs: Inputs.IO.DxfModelDto): string;
+        /**
+         * Reads a DXF file into path parts by layer, color and line type, the model `dxfCreate` writes.
+         *
+         * Lines, arcs, circles, ellipses, polylines and splines are read exactly, block inserts
+         * expanded, with single-line texts and hatches. Multi-line text and dimensions are named in
+         * `warnings`; `occt.io.loadDxf` reads splines given only by fit points.
+         * @param inputs - The DXF file, as text or bytes, and whether hidden layers are read
+         * @returns The drawing's parts, unit, version and warnings
+         * @group dxf
+         * @shortname dxf read
+         * @drawable false
+         * @example
+         * ```typescript
+         * const drawing = bitbybit.io.dxf.dxfRead({ dxf: dxfText });
+         * const svg = bitbybit.io.svg.svgCreate({ parts: drawing.parts, unit: drawing.unit });
+         * ```
+         */
+        dxfRead(inputs: Inputs.IO.DxfReadDto): Inputs.IO.DxfDrawingDto;
+    }
+    /**
+     * Drawings as data, with no kernel: `drawing` builds one from segments, paths and layered parts and
+     * converts SVG files to DXF and back, `dxf` writes it as a DXF file and reads one back, and `svg` does
+     * the same for SVG.
      */
     declare class IoBitByBit {
+        drawing: Drawing;
         dxf: Dxf;
+        svg: Svg;
         constructor();
+    }
+    /**
+     * Writes SVG drawings from the same path parts DXF files are made of: lines, arcs, circles, bulged
+     * polylines, splines and ellipses, kept exact wherever SVG can draw them, with texts drawn as the
+     * strokes of their letters and hatches filled with patterns. Reads SVG files back into those parts,
+     * by layer, color and line type.
+     */
+    declare class Svg {
+        /**
+         * Writes an SVG file from path parts, each layer an Inkscape layer.
+         *
+         * Arcs, circles, ellipses and bulges stay exact arcs, unweighted splines up to degree 3 exact
+         * Beziers, others cubics within `tolerance`. Texts become letter strokes, hatches patterned
+         * regions. Y points up, Z is dropped and `unit` gives the true size. A drawing too large to
+         * write throws.
+         * @param inputs - The path parts with their texts, hatches and line weights, the unit, the line width, the border, the dash scale and the curve tolerance
+         * @returns The SVG file as text
+         * @group svg
+         * @shortname svg create
+         * @drawable false
+         * @example
+         * ```typescript
+         * const square = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [40, 0], [40, 30], [0, 30]], closed: true });
+         * const hole = bitbybit.io.drawing.circleSegment({ center: [20, 15], radius: 6 });
+         * const part = bitbybit.io.drawing.part({ layer: "cut", color: "#ff0000", paths: [{ segments: [square] }, { segments: [hole] }] });
+         * const svg = bitbybit.io.svg.svgCreate({ parts: [part], unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre });
+         * ```
+         */
+        svgCreate(inputs: Inputs.IO.SvgModelDto): string;
+        /**
+         * Writes one drawing path as SVG path data, the text of a `path` element's `d` attribute.
+         *
+         * Segments that meet are drawn as one stroke, reversed where a segment ends where the stroke is,
+         * and a stroke that returns to its start is closed. Curves stay exact as in `svgCreate`, or with
+         * `cubicsOnly` become cubic Beziers within `tolerance`.
+         * @param inputs - The path, whether Y is negated, the curve tolerance and whether only cubics are written
+         * @returns SVG path data
+         * @group svg
+         * @shortname path data
+         * @drawable false
+         * @example
+         * ```typescript
+         * const slot = bitbybit.io.drawing.polylineSegment({ points: [[0, 0], [30, 0], [30, 10], [0, 10]], closed: true, bulges: [0, 1, 0, 1] });
+         * const data = bitbybit.io.svg.pathData({ path: { segments: [slot] }, flipY: false });
+         * ```
+         */
+        pathData(inputs: Inputs.IO.SvgPathDataDto): string;
+        /**
+         * Reads an SVG file into path parts by layer, color and line type.
+         *
+         * Lines, arcs and Bezier curves are read exactly, transforms applied, Y up. Inkscape
+         * layers are layers, each stroke color (else fill) a color, each dash pattern a line type. Text
+         * and images are left out, named in `warnings`; `svgCreate`'s texts and hatches return as paths.
+         * @param inputs - The SVG text, the unit to read it in and whether hidden elements are read
+         * @returns The drawing's parts, unit, view box and warnings
+         * @group svg
+         * @shortname svg read
+         * @drawable false
+         * @example
+         * ```typescript
+         * const drawing = bitbybit.io.svg.svgRead({ svg: svgText, unit: Bit.Inputs.Base.unitOfLengthEnum.millimetre });
+         * const dxf = bitbybit.io.dxf.dxfCreate({ dxfPathsParts: drawing.parts, unit: drawing.unit });
+         * ```
+         */
+        svgRead(inputs: Inputs.IO.SvgReadDto): Inputs.IO.SvgDrawingDto;
     }
     /**
      * Straight lines between two points, held as plain objects of the form `{ start, end }`, and the
@@ -67998,6 +79382,23 @@ declare namespace Bit {
          * @drawable false
          */
         length(inputs: Inputs.Line.LineDto): number;
+        /**
+         * Measures how far a point lies from a line, to the nearest point between its start and end.
+         *
+         * A point beside the line is measured square to it, and one past either end to that end. A line
+         * whose ends meet is measured to that one point.
+         * @param inputs - The line and the point
+         * @returns Distance in model units
+         * @group get
+         * @shortname distance to point
+         * @drawable false
+         * @example
+         * ```typescript
+         * const beside = bitbybit.line.distanceToPoint({ line: { start: [0, 0, 0], end: [10, 0, 0] }, point: [4, 3, 0] });
+         * const pastTheEnd = bitbybit.line.distanceToPoint({ line: { start: [0, 0, 0], end: [10, 0, 0] }, point: [13, 4, 0] });
+         * ```
+         */
+        distanceToPoint(inputs: Inputs.Line.LinePointDistanceDto): number;
         /**
          * Swaps the start and end of a line, so it runs the other way.
          *
@@ -69862,6 +81263,25 @@ declare namespace Bit {
          */
         triangulatePolygon(inputs: Inputs.Mesh.PolygonWithHolesDto): Inputs.Base.Mesh3;
         /**
+         * Fills closed loops lying in one plane with triangles, as letters are filled.
+         *
+         * Outlines and holes come from how the loops nest, in any order or direction; under the default
+         * even-odd rule the middle of an `O` stays open.
+         * Example: a 4 by 4 square around a 2 by 2 square -> a ring of area 12
+         * @param inputs - The loops and the fill rule
+         * @returns The triangles, each three points
+         * @group polygon
+         * @shortname triangulate loops
+         * @drawable false
+         * @example
+         * ```typescript
+         * const outer = [[-2, -2, 0], [2, -2, 0], [2, 2, 0], [-2, 2, 0]];
+         * const inner = [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
+         * const ring = bitbybit.mesh.triangulateLoops({ loops: [outer, inner], fillRule: Bit.Inputs.Base.loopFillRuleEnum.evenOdd });
+         * ```
+         */
+        triangulateLoops(inputs: Inputs.Mesh.TriangulateLoopsDto): Inputs.Base.Mesh3;
+        /**
          * Measures the volume a closed triangle mesh encloses, with a sign: positive when its triangles
          * face outwards by the right-hand rule, negative when they all face inwards.
          *
@@ -70060,7 +81480,9 @@ declare namespace Bit {
         private readonly transforms;
         private readonly vector;
         private readonly lists;
-        constructor(geometryHelper: GeometryHelper, transforms: Transforms, vector: Vector, lists: Lists);
+        private readonly settings;
+        constructor(geometryHelper: GeometryHelper, transforms: Transforms, vector: Vector, lists: Lists, settings?: () => BitbybitSettings);
+        private onGround;
         /**
          * Applies a transformation matrix, or a list of them in order, to one point.
          *
@@ -71001,6 +82423,23 @@ declare namespace Bit {
          */
         roundCorners2d(inputs: Inputs.Polyline.RoundPolygon2Dto): Inputs.Base.Point2[];
         /**
+         * Cuts a flat outline by a line and keeps the part on one side of it.
+         *
+         * The left side, looking along `direction`, is kept, or the right when `keepLeft` is false. An
+         * outline crossing the line more than twice comes back joined along it.
+         * Example: [[0,0], [4,0], [4,4], [0,4]], line [2,0] along [0,1] -> [[0,0], [2,0], [2,4], [0,4]]
+         * @param inputs - The outline, a point on the line, its direction and the side to keep
+         * @returns The kept part's corners, in the outline's order
+         * @group polygon 2d
+         * @shortname clip by line 2d
+         * @drawable false
+         * @example
+         * ```typescript
+         * const leftHalf = bitbybit.polyline.clipByLine2d({ points: [[0, 0], [4, 0], [4, 4], [0, 4]], point: [2, 0], direction: [0, 1] });
+         * ```
+         */
+        clipByLine2d(inputs: Inputs.Polyline.ClipPolygonByLine2Dto): Inputs.Base.Point2[];
+        /**
          * Finds the direction a path heads in at each of its points.
          *
          * At an inner point it bisects the segments either side; at the ends it follows the end
@@ -71088,6 +82527,8 @@ declare namespace Bit {
      * @beta
      */
     declare class Recipes {
+        private readonly settings;
+        constructor(settings?: () => BitbybitSettings);
         /**
          * Checks a value against the recipe format and lists what is wrong with it: steps that refer
          * forward or out of range, ranges outside their buffers, coordinates that are not finite or
@@ -71166,7 +82607,8 @@ declare namespace Bit {
      */
     declare class TextBitByBit {
         private readonly point;
-        constructor(point: Point);
+        private readonly settings;
+        constructor(point: Point, settings?: () => BitbybitSettings);
         /**
          * Passes a text through unchanged, so a value can be given a name and reused.
          *
@@ -71641,9 +83083,9 @@ declare namespace Bit {
         /**
          * Draws one character as line paths with a simple stroke font.
          *
-         * The paths lie flat on the XZ plane, scaled so the character is `height` tall, and are
-         * returned with the character's width and height. An unknown character is drawn as a question
-         * mark.
+         * The paths lie flat on the XZ plane, the character `height` tall, and come with its width and
+         * height. Accented Latin letters are drawn with their marks, other unknown characters as a
+         * question mark.
          * Example: 'A' at height 10 -> the strokes of an A, 10 units tall
          * @param inputs - The character, its height and its offsets
          * @returns The character's width, height and stroke paths as lists of points
@@ -71679,6 +83121,7 @@ declare namespace Bit {
          * ```
          */
         vectorText(inputs: Inputs.Text.VectorTextDto): Models.Text.VectorTextData[];
+        private onGround;
         private vectorParamsChar;
         private translateLine;
     }
@@ -72749,7 +84192,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const file = await bitbybit.asset.getFile({ fileName: "part.step" });
-         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, adjustZtoY: true });
+         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * ```
          */
         getFile(inputs: Inputs.Asset.GetAssetDto): Promise<File>;
@@ -72818,7 +84261,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const file = await bitbybit.asset.fetchFile({ url: "https://example.com/models/part.step" });
-         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, adjustZtoY: true });
+         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * ```
          */
         fetchFile(inputs: Inputs.Asset.FetchDto): Promise<File>;
@@ -73556,7 +84999,7 @@ declare namespace Bit {
     /**
      * Reading and writing CAD files with OCCT: everything `io` offers on the kernel, plus loaders that
      * take a STEP or IGES file as a File object or as its text and give back a shape. Files are Z-up by
-     * convention, so `adjustZtoY` turns the loaded shape to this library's Y-up unless it is set false.
+     * convention, so `upAxis` turns the loaded shape to this library's Y-up unless it is set to `keep`.
      */
     declare class OCCTWIO extends OCCTIO {
         readonly occWorkerManager: OCCTWorkerManager;
@@ -73565,7 +85008,7 @@ declare namespace Bit {
          * Reads a STEP or IGES file, given as a File, into one shape.
          *
          * The file's extension decides the kind: `.step`, `.stp` are STEP, `.iges`, `.igs` are IGES.
-         * `adjustZtoY` turns the file's Z-up into Y-up, and the shape comes back in `unit`, scaled from
+         * `upAxis` turns the file's Z-up into Y-up, and the shape comes back in `unit`, scaled from
          * the file's own. A file that cannot be read gives undefined.
          * @param inputs - The file, the axis adjustment and the unit
          * @returns The loaded shape
@@ -73574,7 +85017,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const file = await bitbybit.asset.getFile({ fileName: "part.step" });
-         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, adjustZtoY: true });
+         * const shape = await bitbybit.occt.io.loadSTEPorIGES({ assetFile: file, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * await bitbybit.draw.drawAnyAsync({ entity: shape });
          * ```
          */
@@ -73583,7 +85026,7 @@ declare namespace Bit {
          * Reads a STEP or IGES file, given as its text, into one shape; `fileType` says which of the
          * two formats the text is in.
          *
-         * `adjustZtoY` turns the file's Z-up into Y-up, and the shape comes back in `unit`, scaled from
+         * `upAxis` turns the file's Z-up into Y-up, and the shape comes back in `unit`, scaled from
          * the file's own. Text that cannot be read gives undefined.
          * @param inputs - The file text, its format, the axis adjustment and the unit
          * @returns The loaded shape
@@ -73592,7 +85035,7 @@ declare namespace Bit {
          * @example
          * ```typescript
          * const text = await bitbybit.asset.fetchText({ url: "https://example.com/models/part.step" });
-         * const shape = await bitbybit.occt.io.loadSTEPorIGESFromText({ text, fileType: Bit.Inputs.OCCT.fileTypeEnum.step, adjustZtoY: true });
+         * const shape = await bitbybit.occt.io.loadSTEPorIGESFromText({ text, fileType: Bit.Inputs.OCCT.fileTypeEnum.step, upAxis: Bit.Inputs.Base.upAxisConversionEnum.zUpToYUp });
          * ```
          */
         loadSTEPorIGESFromText(inputs: Inputs.OCCT.ImportStepIgesFromTextDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
@@ -75177,6 +86620,7 @@ declare namespace Bit {
         readonly frame: Frame;
         readonly engineering: Engineering;
         readonly recipes: Recipes;
+        readonly io: IoBitByBit;
         readonly line: Line;
         readonly polyline: Polyline;
         readonly occt: OCCTW & OCCT;

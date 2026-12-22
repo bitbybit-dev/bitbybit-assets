@@ -377,6 +377,19 @@ declare namespace Bit {
                 metre = "m",
                 inch = "in"
             }
+            enum coordinateSystemEnum {
+                leftHanded = "leftHanded",
+                rightHanded = "rightHanded"
+            }
+            enum upAxisConversionEnum {
+                keep = "keep",
+                zUpToYUp = "zUpToYUp",
+                yUpToZUp = "yUpToZUp"
+            }
+            enum loopFillRuleEnum {
+                evenOdd = "evenOdd",
+                nonZero = "nonZero"
+            }
             enum colorMapStrategyEnum {
                 firstColorForAll = "firstColorForAll",
                 lastColorRemainder = "lastColorRemainder",
@@ -1342,22 +1355,25 @@ declare namespace Bit {
                 minSharpAngle?: number | undefined;
             }
             class BuildRecipeDto {
-                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean);
+                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, upAxis?: Base.upAxisConversionEnum);
                 recipe: Base.Recipe;
                 circularSegments?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 emptyWhenFailed?: boolean | undefined;
             }
             class RecipeSurfaceMeshesDto {
-                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean);
+                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 recipe: Base.Recipe;
                 roots?: number[] | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
             }
             class BuildRecipeMeshesDto {
-                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, minSharpAngle?: number);
+                constructor(recipe?: Base.Recipe, circularSegments?: number, adjustZtoY?: boolean, emptyWhenFailed?: boolean, minSharpAngle?: number, upAxis?: Base.upAxisConversionEnum);
                 recipe: Base.Recipe;
                 circularSegments?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 emptyWhenFailed?: boolean | undefined;
                 minSharpAngle?: number | undefined;
@@ -1959,9 +1975,10 @@ declare namespace Bit {
                 elements?: string[] | undefined;
             }
             class GeometryToShapesDto<T> {
-                constructor(model?: T, elements?: string[], adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number);
+                constructor(model?: T, elements?: string[], adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number, upAxis?: Base.upAxisConversionEnum);
                 model: T;
                 elements?: string[] | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 emptyWhenFailed?: boolean | undefined;
                 facetedMeshes?: boolean | undefined;
@@ -2045,7 +2062,7 @@ declare namespace Bit {
             };
             type TDocStdDocumentPointer = {
                 hash: number;
-                type: "occ-entity";
+                type: "occ-document";
             };
             type TopoDSShapePointer = TopoDSVertexPointer | TopoDSEdgePointer | TopoDSWirePointer | TopoDSFacePointer | TopoDSShellPointer | TopoDSSolidPointer | TopoDSCompoundPointer;
             enum joinTypeEnum {
@@ -2248,6 +2265,180 @@ declare namespace Bit {
             enum sectionKeepEnum {
                 behindAll = "behindAll",
                 behindAny = "behindAny"
+            }
+            enum sheetMetalPlateSideEnum {
+                back = "back",
+                front = "front",
+                centered = "centered"
+            }
+            enum sheetMetalContourSideEnum {
+                left = "left",
+                right = "right",
+                centered = "centered"
+            }
+            enum sheetMetalLoftSideEnum {
+                inside = "inside",
+                outside = "outside",
+                centered = "centered"
+            }
+            enum sheetMetalLoftMethodEnum {
+                bent = "bent",
+                formed = "formed"
+            }
+            enum sheetMetalBendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            enum sheetMetalLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            enum sheetMetalFlangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            enum sheetMetalReliefEnum {
+                rectangular = "rectangular",
+                obround = "obround",
+                tear = "tear",
+                none = "none"
+            }
+            enum sheetMetalCornerReliefEnum {
+                bendRegion = "bendRegion",
+                circular = "circular",
+                square = "square"
+            }
+            enum sheetMetalHemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            enum sheetMetalHemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            enum sheetMetalFoldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
+            }
+            enum sheetMetalFixedSideEnum {
+                left = "left",
+                right = "right"
+            }
+            enum sheetMetalTaperFromEnum {
+                tangent = "tangent",
+                edge = "edge"
+            }
+            enum sheetMetalClosureEnum {
+                overlap = "overlap",
+                underlap = "underlap",
+                butt = "butt"
+            }
+            enum sheetMetalCornerKindEnum {
+                all = "all",
+                convex = "convex",
+                concave = "concave"
+            }
+            enum sheetMetalCornerStyleEnum {
+                round = "round",
+                bevel = "bevel"
+            }
+            enum sheetMetalFormEnum {
+                dimple = "dimple",
+                louver = "louver",
+                bridge = "bridge",
+                extrudedHole = "extrudedHole",
+                emboss = "emboss",
+                bead = "bead"
+            }
+            enum sheetMetalBendTableValueEnum {
+                kFactor = "kFactor",
+                allowance = "allowance",
+                deduction = "deduction"
+            }
+            enum sheetMetalBendLineEnum {
+                insideTangents = "insideTangents",
+                outsideTangents = "outsideTangents",
+                insideCenter = "insideCenter",
+                outsideCenter = "outsideCenter"
+            }
+            enum voronoiCells2dOutputEnum {
+                faces = "faces",
+                edges = "edges"
+            }
+            enum voronoiCells3dOutputEnum {
+                solids = "solids",
+                faces = "faces",
+                edges = "edges"
+            }
+            enum voronoiDelaunayOutputEnum {
+                edges = "edges",
+                triangles = "triangles"
+            }
+            enum voronoiOutsideSeedsEnum {
+                refuse = "refuse",
+                drop = "drop"
+            }
+            enum voronoiCoincidentSeedsEnum {
+                refuse = "refuse",
+                merge = "merge"
+            }
+            enum voronoiShrinkEnum {
+                scale = "scale",
+                inset = "inset"
+            }
+            enum voronoiFalloffEnum {
+                linear = "linear",
+                smooth = "smooth",
+                inverse = "inverse",
+                exponential = "exponential"
+            }
+            enum voronoiCombineEnum {
+                max = "max",
+                min = "min",
+                sum = "sum",
+                mean = "mean"
+            }
+            enum voronoiAffectorModeEnum {
+                auto = "auto",
+                region = "region",
+                surface = "surface"
+            }
+            enum voronoiSeedMethodEnum {
+                random = "random",
+                grid = "grid",
+                poisson = "poisson"
+            }
+            enum voronoiBeamBuildEnum {
+                solids = "solids",
+                graph = "graph"
+            }
+            enum voronoiWallEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            enum voronoiWindowsEnum {
+                none = "none",
+                scale = "scale",
+                inset = "inset"
+            }
+            enum planarThickenSideEnum {
+                inward = "inward",
+                normal = "normal",
+                reversed = "reversed"
+            }
+            enum planarThickenOutputEnum {
+                solid = "solid",
+                pieces = "pieces"
+            }
+            enum planarThickenCuttingHolesEnum {
+                refuse = "refuse",
+                close = "close"
             }
             interface FaceColorGroups {
                 [color: string]: number[];
@@ -3425,6 +3616,15 @@ declare namespace Bit {
                 joinType?: joinTypeEnum | undefined;
                 removeIntEdges?: boolean | undefined;
             }
+            class ThickenPlanarShellDto<T> {
+                constructor(shape?: T, thickness?: number, thicknesses?: number[], side?: planarThickenSideEnum, output?: planarThickenOutputEnum, cuttingHoles?: planarThickenCuttingHolesEnum);
+                shape: T;
+                thickness?: number | undefined;
+                thicknesses?: number[] | undefined;
+                side?: planarThickenSideEnum | undefined;
+                output?: planarThickenOutputEnum | undefined;
+                cuttingHoles?: planarThickenCuttingHolesEnum | undefined;
+            }
             class TransformDto<T> {
                 constructor(shape?: T, translation?: Base.Vector3, rotationAxis?: Base.Vector3, rotationAngle?: number, scaleFactor?: number);
                 shape: T;
@@ -3791,12 +3991,13 @@ declare namespace Bit {
                 internal?: boolean | undefined;
             }
             class ShapeToMeshDto<T> {
-                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number);
+                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 precision?: number | undefined;
                 angularDeflection?: number | undefined;
                 relativeDeflection?: boolean | undefined;
                 precisionShare?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 computeMetadata?: boolean | undefined;
                 keepMeshData?: boolean | undefined;
@@ -3808,9 +4009,10 @@ declare namespace Bit {
                 draftDirection?: Base.Vector3 | undefined;
             }
             class ShapeFacesToPolygonPointsDto<T> {
-                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, reversedPoints?: boolean);
+                constructor(shape?: T, precision?: number, adjustYtoZ?: boolean, reversedPoints?: boolean, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 precision?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 reversedPoints?: boolean | undefined;
             }
@@ -3820,12 +4022,13 @@ declare namespace Bit {
                 precision?: number | undefined;
             }
             class ShapesToMeshesDto<T> {
-                constructor(shapes?: T[], precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number);
+                constructor(shapes?: T[], precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, isoCurvesU?: number, isoCurvesV?: number, surfaceAnalysis?: surfaceAnalysisEnum, draftDirection?: Base.Vector3, angularDeflection?: number, relativeDeflection?: boolean, precisionShare?: number, upAxis?: Base.upAxisConversionEnum);
                 shapes: T[];
                 precision?: number | undefined;
                 angularDeflection?: number | undefined;
                 relativeDeflection?: boolean | undefined;
                 precisionShare?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 computeMetadata?: boolean | undefined;
                 keepMeshData?: boolean | undefined;
@@ -3837,11 +4040,12 @@ declare namespace Bit {
                 draftDirection?: Base.Vector3 | undefined;
             }
             class DocToMeshDto<U> {
-                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean);
+                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean, upAxis?: Base.upAxisConversionEnum);
                 document: U;
                 precision?: number | undefined;
                 angularDeflection?: number | undefined;
                 relativeDeflection?: boolean | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 computeMetadata?: boolean | undefined;
                 keepMeshData?: boolean | undefined;
@@ -3849,11 +4053,12 @@ declare namespace Bit {
                 forceFaceDeflection?: boolean | undefined;
             }
             class DocToMeshesDto<U> {
-                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean);
+                constructor(document?: U, precision?: number, adjustYtoZ?: boolean, computeMetadata?: boolean, keepMeshData?: boolean, allowQualityDecrease?: boolean, forceFaceDeflection?: boolean, angularDeflection?: number, relativeDeflection?: boolean, upAxis?: Base.upAxisConversionEnum);
                 document: U;
                 precision?: number | undefined;
                 angularDeflection?: number | undefined;
                 relativeDeflection?: boolean | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 computeMetadata?: boolean | undefined;
                 keepMeshData?: boolean | undefined;
@@ -3861,64 +4066,89 @@ declare namespace Bit {
                 forceFaceDeflection?: boolean | undefined;
             }
             class SaveStepDto<T> {
-                constructor(shape?: T, fileName?: string, adjustYtoZ?: boolean, tryDownload?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(shape?: T, fileName?: string, adjustYtoZ?: boolean, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 fileName?: string | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 fromRightHanded?: boolean | undefined;
                 tryDownload?: boolean | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
             }
             class SaveStlDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, binary?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, binary?: boolean, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 fileName?: string | undefined;
                 precision?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 tryDownload?: boolean | undefined;
                 binary?: boolean | undefined;
             }
             class ShapeToDxfPathsDto<T> {
-                constructor(shape?: T, angularDeflection?: number, curvatureDeflection?: number, minimumOfPoints?: number, uTolerance?: number, minimumLength?: number);
+                constructor(shape?: T, angularDeflection?: number, curvatureDeflection?: number, minimumOfPoints?: number, uTolerance?: number, minimumLength?: number, exactCurves?: boolean);
                 shape: T;
                 angularDeflection?: number | undefined;
                 curvatureDeflection?: number | undefined;
                 minimumOfPoints?: number | undefined;
                 uTolerance?: number | undefined;
                 minimumLength?: number | undefined;
+                exactCurves?: boolean | undefined;
             }
             class DxfPathsWithLayerDto {
-                constructor(paths?: IO.DxfPathDto[], layer?: string, color?: Base.Color);
-                paths: IO.DxfPathDto[];
+                constructor(paths?: IO.DrawingPathDto[], layer?: string, color?: Base.Color, lineType?: IO.lineTypeEnum);
+                paths: IO.DrawingPathDto[];
                 layer?: string | undefined;
                 color?: Base.Color | undefined;
+                lineType?: IO.lineTypeEnum | undefined;
             }
             class DxfPathsPartsListDto {
-                constructor(pathsParts?: IO.DxfPathsPartDto[], colorFormat?: dxfColorFormatEnum, acadVersion?: dxfAcadVersionEnum, tryDownload?: boolean, unit?: Base.unitOfLengthEnum);
-                pathsParts: IO.DxfPathsPartDto[];
+                constructor(pathsParts?: IO.DrawingPartDto[], colorFormat?: dxfColorFormatEnum, acadVersion?: dxfAcadVersionEnum, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, curveTolerance?: number);
+                pathsParts: IO.DrawingPartDto[];
                 colorFormat?: dxfColorFormatEnum | undefined;
                 acadVersion?: dxfAcadVersionEnum | undefined;
+                curveTolerance?: number | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
                 fileName?: string | undefined;
                 tryDownload?: boolean | undefined;
             }
+            class SvgLayerDto<T> {
+                constructor(shapes?: T[], layer?: string, color?: Base.Color, lineType?: IO.lineTypeEnum);
+                shapes: T[];
+                layer?: string | undefined;
+                color?: Base.Color | undefined;
+                lineType?: IO.lineTypeEnum | undefined;
+            }
+            class SvgLayersDto<T> {
+                constructor(layers?: SvgLayerDto<T>[], unit?: Base.unitOfLengthEnum, strokeWidth?: number, margin?: number, tolerance?: number, fileName?: string, tryDownload?: boolean);
+                layers: SvgLayerDto<T>[];
+                unit?: Base.unitOfLengthEnum | undefined;
+                strokeWidth?: number | undefined;
+                margin?: number | undefined;
+                tolerance?: number | undefined;
+                fileName?: string | undefined;
+                tryDownload?: boolean | undefined;
+            }
             class ImportStepIgesFromTextDto {
-                constructor(text?: string, fileType?: fileTypeEnum, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(text?: string, fileType?: fileTypeEnum, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 text: string;
                 fileType?: fileTypeEnum | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
             }
             class ImportStepIgesDto {
-                constructor(assetFile?: File, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(assetFile?: File, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 assetFile: File;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
             }
             class LoadStepOrIgesDto {
-                constructor(filetext?: string | ArrayBuffer, fileName?: string, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum);
+                constructor(filetext?: string | ArrayBuffer, fileName?: string, adjustZtoY?: boolean, unit?: Base.unitOfLengthEnum, upAxis?: Base.upAxisConversionEnum);
                 filetext: string | ArrayBuffer;
                 fileName?: string | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
             }
@@ -3988,6 +4218,7 @@ declare namespace Bit {
                 nodeNameFormat?: gltfNameFormatEnum | undefined;
                 meshNameFormat?: gltfNameFormatEnum | undefined;
                 transformFormat?: gltfTransformFormatEnum | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 scale?: number | undefined;
             }
@@ -4059,24 +4290,43 @@ declare namespace Bit {
                 name?: string | undefined;
                 colorRgba?: Base.ColorRGBA | undefined;
             }
-            class SetDocLabelColorDto<T> {
-                constructor(document?: T, label?: string, r?: number, g?: number, b?: number, a?: number);
+            abstract class SetDocLabelColorSharedDto<T> {
                 document: T;
-                label: string;
                 r?: number | undefined;
                 g?: number | undefined;
                 b?: number | undefined;
                 a?: number | undefined;
             }
-            class SetDocLabelNameDto<T> {
-                constructor(document?: T, label?: string, name?: string);
+            class SetDocLabelColorDto<T> extends SetDocLabelColorSharedDto<T> {
+                constructor(document?: T, label?: string, r?: number, g?: number, b?: number, a?: number);
+                label: string;
+            }
+            class SetDocLabelColorsDto<T> extends SetDocLabelColorSharedDto<T> {
+                constructor(document?: T, labels?: string[], r?: number, g?: number, b?: number, a?: number);
+                labels: string[];
+            }
+            abstract class SetDocLabelNameSharedDto<T> {
                 document: T;
+            }
+            class SetDocLabelNameDto<T> extends SetDocLabelNameSharedDto<T> {
+                constructor(document?: T, label?: string, name?: string);
                 label: string;
                 name?: string | undefined;
+            }
+            class SetDocLabelNamesDto<T> extends SetDocLabelNameSharedDto<T> {
+                constructor(document?: T, labels?: string[], names?: string[]);
+                labels: string[];
+                names: string[];
             }
             class DocumentQueryDto<T> {
                 constructor(document?: T);
                 document: T;
+            }
+            class DocumentAnnotationsDto<T> {
+                constructor(document?: T, deflection?: number, upAxis?: Base.upAxisConversionEnum);
+                document: T;
+                deflection?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
             }
             class DocumentLabelQueryDto<T> {
                 constructor(document?: T, label?: string);
@@ -4120,6 +4370,94 @@ declare namespace Bit {
                 dracoQuantizeColorBits?: number | undefined;
                 dracoQuantizeGenericBits?: number | undefined;
                 dracoUnifiedQuantization?: boolean | undefined;
+            }
+            enum pmiShapeKindEnum {
+                part = "part",
+                face = "face",
+                edge = "edge",
+                vertex = "vertex"
+            }
+            enum pmiDimensionTypeEnum {
+                linearDistance = "Location_LinearDistance",
+                angle = "Location_Angular",
+                diameter = "Size_Diameter",
+                radius = "Size_Radius",
+                curveLength = "Size_CurveLength"
+            }
+            enum pmiToleranceTypeEnum {
+                flatness = "Flatness",
+                circularity = "CircularityOrRoundness",
+                cylindricity = "Cylindricity",
+                profileOfSurface = "ProfileOfSurface",
+                perpendicularity = "Perpendicularity",
+                parallelism = "Parallelism",
+                position = "Position"
+            }
+            enum pmiMaterialConditionEnum {
+                none = "none",
+                maximum = "maximum",
+                least = "least"
+            }
+            class PmiShapeDto {
+                constructor(part?: string, kind?: pmiShapeKindEnum, index?: number);
+                part: string;
+                kind?: pmiShapeKindEnum | undefined;
+                index?: number | undefined;
+            }
+            class PmiPresentationDto {
+                constructor(plane?: Base.Frame, textPoint?: Base.Point3, lines?: Base.Point3[][], fills?: Base.Point3[][], name?: string);
+                plane?: Base.Frame | undefined;
+                textPoint?: Base.Point3 | undefined;
+                lines?: Base.Point3[][] | undefined;
+                fills?: Base.Point3[][] | undefined;
+                name?: string | undefined;
+            }
+            class PmiDimensionDto {
+                constructor(type?: pmiDimensionTypeEnum, value?: number, shapeRefs?: PmiShapeDto[], otherShapeRefs?: PmiShapeDto[], upperTolerance?: number, lowerTolerance?: number, name?: string, start?: Base.Point3, end?: Base.Point3, normal?: Base.Vector3, direction?: Base.Vector3, offset?: number, textHeight?: number, decimalPlaces?: number, presentation?: PmiPresentationDto);
+                type?: pmiDimensionTypeEnum | undefined;
+                value: number;
+                shapeRefs: PmiShapeDto[];
+                otherShapeRefs?: PmiShapeDto[] | undefined;
+                upperTolerance?: number | undefined;
+                lowerTolerance?: number | undefined;
+                name?: string | undefined;
+                start?: Base.Point3 | undefined;
+                end?: Base.Point3 | undefined;
+                normal?: Base.Vector3 | undefined;
+                direction?: Base.Vector3 | undefined;
+                offset?: number | undefined;
+                textHeight?: number | undefined;
+                decimalPlaces?: number | undefined;
+                presentation?: PmiPresentationDto | undefined;
+            }
+            class PmiDatumDto {
+                constructor(letter?: string, shapeRefs?: PmiShapeDto[], name?: string, presentation?: PmiPresentationDto);
+                letter?: string | undefined;
+                shapeRefs: PmiShapeDto[];
+                name?: string | undefined;
+                presentation?: PmiPresentationDto | undefined;
+            }
+            class PmiToleranceDto {
+                constructor(type?: pmiToleranceTypeEnum, value?: number, shapeRefs?: PmiShapeDto[], datumLetters?: string[], diameterZone?: boolean, material?: pmiMaterialConditionEnum, name?: string, presentation?: PmiPresentationDto);
+                type?: pmiToleranceTypeEnum | undefined;
+                value: number;
+                shapeRefs: PmiShapeDto[];
+                datumLetters?: string[] | undefined;
+                diameterZone?: boolean | undefined;
+                material?: pmiMaterialConditionEnum | undefined;
+                name?: string | undefined;
+                presentation?: PmiPresentationDto | undefined;
+            }
+            class AddDocumentPmiDto<T> {
+                constructor(document?: T, dimensions?: PmiDimensionDto[], datums?: PmiDatumDto[], tolerances?: PmiToleranceDto[]);
+                document: T;
+                dimensions?: PmiDimensionDto[] | undefined;
+                datums?: PmiDatumDto[] | undefined;
+                tolerances?: PmiToleranceDto[] | undefined;
+            }
+            class RemoveDocumentPmiDto<T> {
+                constructor(document?: T);
+                document: T;
             }
             class CompoundShapesDto<T> {
                 constructor(shapes?: T[]);
@@ -4482,7 +4820,7 @@ declare namespace Bit {
                 origin?: Base.Point3 | undefined;
             }
             class LoadSVGDto {
-                constructor(svg?: string, faceStrategy?: svgFaceStrategyEnum, makeRibbons?: boolean, includeInvisible?: boolean, joinSegments?: boolean, tolerance?: number, scale?: number, flipY?: boolean, alignment?: Base.basicAlignmentEnum, direction?: Base.Vector3, center?: Base.Point3);
+                constructor(svg?: string, faceStrategy?: svgFaceStrategyEnum, makeRibbons?: boolean, includeInvisible?: boolean, joinSegments?: boolean, tolerance?: number, scale?: number, flipY?: boolean, alignment?: Base.basicAlignmentEnum, direction?: Base.Vector3, center?: Base.Point3, unit?: Base.unitOfLengthEnum, keepOrigin?: boolean);
                 svg?: string | undefined;
                 faceStrategy?: svgFaceStrategyEnum | undefined;
                 makeRibbons?: boolean | undefined;
@@ -4494,6 +4832,8 @@ declare namespace Bit {
                 alignment?: Base.basicAlignmentEnum | undefined;
                 direction?: Base.Vector3 | undefined;
                 center?: Base.Point3 | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                keepOrigin?: boolean | undefined;
             }
             class SVGShape<T> {
                 shape: T;
@@ -4515,6 +4855,9 @@ declare namespace Bit {
                     number,
                     number
                 ] | undefined;
+                documentWidth?: number | undefined;
+                documentHeight?: number | undefined;
+                millimetresPerUserUnit?: number | undefined;
                 warnings: string[];
             }
             enum strokeCapEnum {
@@ -4994,13 +5337,24 @@ declare namespace Bit {
                 frames: Base.Frame[];
                 keep?: sectionKeepEnum | undefined;
             }
+            class HatchedSectionByFrameDto<T> {
+                constructor(shapes?: T[], frame?: Base.Frame, pattern?: IO.hatchPatternEnum, angle?: number, spacing?: number, neighbourAngles?: boolean, curveTolerance?: number, tolerance?: number);
+                shapes: T[];
+                frame: Base.Frame;
+                pattern?: IO.hatchPatternEnum | undefined;
+                angle?: number | undefined;
+                spacing?: number | undefined;
+                neighbourAngles?: boolean | undefined;
+                curveTolerance?: number | undefined;
+                tolerance?: number | undefined;
+            }
             class SplitFaceByWiresDto<T, U> {
                 constructor(shape?: T, wires?: U[]);
                 shape: T;
                 wires: U[];
             }
             class HiddenLinesDto<T> {
-                constructor(shape?: T, frame?: Base.Frame, exact?: boolean, smoothEdges?: boolean, hiddenEdges?: boolean, focus?: number, precision?: number);
+                constructor(shape?: T, frame?: Base.Frame, exact?: boolean, smoothEdges?: boolean, hiddenEdges?: boolean, focus?: number, precision?: number, tidy?: boolean);
                 shape: T;
                 frame: Base.Frame;
                 exact?: boolean | undefined;
@@ -5008,6 +5362,7 @@ declare namespace Bit {
                 hiddenEdges?: boolean | undefined;
                 focus?: number | undefined;
                 precision?: number | undefined;
+                tidy?: boolean | undefined;
             }
             class HolesDto<T> {
                 constructor(shape?: T, frames?: Base.Frame[], diameter?: number, depth?: number, tipAngle?: number);
@@ -5097,9 +5452,10 @@ declare namespace Bit {
                 nonManifold?: boolean | undefined;
             }
             class LoadStlDto {
-                constructor(stlData?: string | ArrayBuffer | Uint8Array | File | Blob, asFaces?: boolean, adjustZtoY?: boolean);
+                constructor(stlData?: string | ArrayBuffer | Uint8Array | File | Blob, asFaces?: boolean, adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 stlData: string | ArrayBuffer | Uint8Array | File | Blob;
                 asFaces?: boolean | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
             }
             class LoadBrepDto {
@@ -5124,19 +5480,41 @@ declare namespace Bit {
                 constructor(brepData?: ArrayBuffer | Uint8Array | File | Blob);
                 brepData: ArrayBuffer | Uint8Array | File | Blob;
             }
+            class LoadDxfDto {
+                constructor(dxf?: string | File | Blob, makeFaces?: boolean, joinTolerance?: number, includeHiddenLayers?: boolean, unit?: Base.unitOfLengthEnum);
+                dxf: string | File | Blob;
+                makeFaces?: boolean | undefined;
+                joinTolerance?: number | undefined;
+                includeHiddenLayers?: boolean | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            class DxfShapePart<T> {
+                layer: string;
+                color: string;
+                lineType: IO.lineTypeEnum;
+                shape: T;
+            }
+            class DxfShapesResult<T> {
+                parts: DxfShapePart<T>[];
+                unit?: Base.unitOfLengthEnum | undefined;
+                version: string;
+                warnings: string[];
+            }
             class SaveObjDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 fileName?: string | undefined;
                 precision?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 tryDownload?: boolean | undefined;
             }
             class SavePlyDto<T> {
-                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean);
+                constructor(shape?: T, fileName?: string, precision?: number, adjustYtoZ?: boolean, tryDownload?: boolean, upAxis?: Base.upAxisConversionEnum);
                 shape: T;
                 fileName?: string | undefined;
                 precision?: number | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustYtoZ?: boolean | undefined;
                 tryDownload?: boolean | undefined;
             }
@@ -5147,6 +5525,17 @@ declare namespace Bit {
                 drawHidden?: boolean | undefined;
                 precision?: number | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
+                fileName?: string | undefined;
+                tryDownload?: boolean | undefined;
+            }
+            class SaveDxfDto<T> {
+                constructor(shape?: T, frame?: Base.Frame, drawHidden?: boolean, precision?: number, fileName?: string, tryDownload?: boolean, unit?: Base.unitOfLengthEnum, acadVersion?: dxfAcadVersionEnum);
+                shape: T;
+                frame: Base.Frame;
+                drawHidden?: boolean | undefined;
+                precision?: number | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                acadVersion?: dxfAcadVersionEnum | undefined;
                 fileName?: string | undefined;
                 tryDownload?: boolean | undefined;
             }
@@ -5209,13 +5598,21 @@ declare namespace Bit {
                 nudge?: boolean | undefined;
             }
             class DesignClashesDto {
-                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number);
+                constructor(document?: Models.OCCT.DesignDocument, documents?: Models.OCCT.DesignDocument[], configuration?: string, parameters?: Record<string, number | string | boolean>, assets?: Record<string, string | Uint8Array | ArrayBuffer>, clearance?: number, minimumVolume?: number, allowed?: [
+                    string,
+                    string
+                ][]);
                 document: Models.OCCT.DesignDocument;
                 documents?: Models.OCCT.DesignDocument[] | undefined;
                 configuration?: string | undefined;
                 parameters?: Record<string, number | string | boolean> | undefined;
                 assets?: Record<string, string | Uint8Array | ArrayBuffer> | undefined;
                 clearance?: number | undefined;
+                minimumVolume?: number | undefined;
+                allowed?: [
+                    string,
+                    string
+                ][] | undefined;
             }
             class DesignFromStepDto {
                 constructor(step?: string | Uint8Array | ArrayBuffer, name?: string, seed?: string, folder?: string, unit?: Base.unitOfLengthEnum);
@@ -5233,8 +5630,9 @@ declare namespace Bit {
                 tolerance?: number | undefined;
             }
             class BuildRecipeDto {
-                constructor(recipe?: Base.Recipe, adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number);
+                constructor(recipe?: Base.Recipe, adjustZtoY?: boolean, emptyWhenFailed?: boolean, facetedMeshes?: boolean, maxTriangles?: number, upAxis?: Base.upAxisConversionEnum);
                 recipe: Base.Recipe;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
                 emptyWhenFailed?: boolean | undefined;
                 facetedMeshes?: boolean | undefined;
@@ -5370,12 +5768,32 @@ declare namespace Bit {
             class IsoSocketHeadCapScrewDto extends IsoScrewSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
+            class IsoFlatHeadScrewDto extends IsoFastenerSharedDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+            }
             class IsoHexBoltDto extends IsoScrewSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
                 fullyThreaded?: boolean | undefined;
             }
+            class IsoFlangeBoltDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                fullyThreaded?: boolean | undefined;
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                frame?: Base.Frame | undefined;
+            }
             class IsoHexNutDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            class IsoFlangeNutDto {
+                constructor(size?: Engineering.isoThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                size?: Engineering.isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+                frame?: Base.Frame | undefined;
             }
             class IsoWasherDto extends IsoFastenerSharedDto {
                 constructor(size?: Engineering.isoThreadSizeEnum, chamfered?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
@@ -5434,11 +5852,24 @@ declare namespace Bit {
             class AnsiSocketHeadCapScrewDto extends AnsiScrewSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
+            class AnsiFlatHeadScrewDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                series?: Engineering.ansiThreadSeriesEnum | undefined;
+                length?: number | undefined;
+                modelledThread?: boolean | undefined;
+            }
             class AnsiHexBoltDto extends AnsiScrewSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
                 fullyThreaded?: boolean | undefined;
             }
+            class AnsiFlangeBoltDto extends AnsiScrewSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, length?: number, fullyThreaded?: boolean, modelledThread?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+                fullyThreaded?: boolean | undefined;
+            }
             class AnsiHexNutDto extends AnsiFastenerSharedDto {
+                constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
+            }
+            class AnsiFlangeNutDto extends AnsiFastenerSharedDto {
                 constructor(size?: Engineering.ansiThreadSizeEnum, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
             }
             class AnsiWasherDto extends AnsiFastenerSharedDto {
@@ -5598,14 +6029,488 @@ declare namespace Bit {
                 constructor(shape?: T, size?: Engineering.ansiThreadSizeEnum, series?: Engineering.ansiThreadSeriesEnum, threadsPerInch?: number, length?: number, internal?: boolean, unit?: Base.unitOfLengthEnum, frame?: Base.Frame);
                 shape: T;
             }
+            class SheetMetalBendTableRowDto {
+                constructor(thickness?: number, radius?: number, angle?: number, gives?: sheetMetalBendTableValueEnum, value?: number);
+                thickness?: number | undefined;
+                radius?: number | undefined;
+                angle?: number | undefined;
+                gives?: sheetMetalBendTableValueEnum | undefined;
+                value?: number | undefined;
+            }
+            class SheetMetalFlangeSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                angle?: number | undefined;
+                length?: number | undefined;
+                bendRadius?: number | undefined;
+            }
+            abstract class SheetMetalStartSharedDto {
+                constructor(bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                bendTable?: SheetMetalBendTableRowDto[] | undefined;
+                relief?: sheetMetalReliefEnum | undefined;
+                reliefWidth?: number | undefined;
+                reliefDepth?: number | undefined;
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                cornerReliefSize?: number | undefined;
+                minimumFlange?: number | undefined;
+                minimumRadius?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalPlateDto<F> extends SheetMetalStartSharedDto {
+                constructor(face?: F, thickness?: number, side?: sheetMetalPlateSideEnum, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                face: F;
+                thickness?: number | undefined;
+                side?: sheetMetalPlateSideEnum | undefined;
+            }
+            class SheetMetalContourDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, direction?: Base.Vector3, length?: number, thickness?: number, side?: sheetMetalContourSideEnum, symmetric?: boolean, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                profile: W;
+                direction?: Base.Vector3 | undefined;
+                length?: number | undefined;
+                thickness?: number | undefined;
+                side?: sheetMetalContourSideEnum | undefined;
+                symmetric?: boolean | undefined;
+            }
+            class SheetMetalLoftDto<W> extends SheetMetalStartSharedDto {
+                constructor(first?: W, second?: W, thickness?: number, side?: sheetMetalLoftSideEnum, method?: sheetMetalLoftMethodEnum, facetsPerBend?: number, gap?: number, filletRadius?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                first: W;
+                second: W;
+                thickness?: number | undefined;
+                side?: sheetMetalLoftSideEnum | undefined;
+                method?: sheetMetalLoftMethodEnum | undefined;
+                facetsPerBend?: number | undefined;
+                gap?: number | undefined;
+                filletRadius?: number | undefined;
+            }
+            class SheetMetalSweepDto<W> extends SheetMetalStartSharedDto {
+                constructor(profile?: W, path?: W, thickness?: number, side?: sheetMetalContourSideEnum, gap?: number, bendRadius?: number, kFactor?: number, bendTable?: SheetMetalBendTableRowDto[], relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, minimumFlange?: number, minimumRadius?: number, name?: string);
+                profile: W;
+                path: W;
+                thickness?: number | undefined;
+                side?: sheetMetalContourSideEnum | undefined;
+                gap?: number | undefined;
+            }
+            class SheetMetalFlangeDto<T, F, E, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, extentStart?: number, extentEnd?: number, startSideAngle?: number, startSideOffset?: number, endSideAngle?: number, endSideOffset?: number, taperFrom?: sheetMetalTaperFromEnum, profile?: SheetMetalFlangeSegmentDto[], outline?: W, bendRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                edge: E;
+                angle?: number | undefined;
+                length?: number | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                position?: sheetMetalFlangePositionEnum | undefined;
+                extentStart?: number | undefined;
+                extentEnd?: number | undefined;
+                startSideAngle?: number | undefined;
+                startSideOffset?: number | undefined;
+                endSideAngle?: number | undefined;
+                endSideOffset?: number | undefined;
+                taperFrom?: sheetMetalTaperFromEnum | undefined;
+                profile?: SheetMetalFlangeSegmentDto[] | undefined;
+                outline?: W | undefined;
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                relief?: sheetMetalReliefEnum | undefined;
+                reliefWidth?: number | undefined;
+                reliefDepth?: number | undefined;
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                startCornerReliefSize?: number | undefined;
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                endCornerReliefSize?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalFlangesDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edges?: E[], angle?: number, length?: number, direction?: sheetMetalBendDirectionEnum, lengthReference?: sheetMetalLengthReferenceEnum, position?: sheetMetalFlangePositionEnum, gap?: number, cornerRelief?: sheetMetalCornerReliefEnum, cornerReliefSize?: number, bendRadius?: number, kFactor?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                edges: E[];
+                angle?: number | undefined;
+                length?: number | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                lengthReference?: sheetMetalLengthReferenceEnum | undefined;
+                position?: sheetMetalFlangePositionEnum | undefined;
+                gap?: number | undefined;
+                cornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                cornerReliefSize?: number | undefined;
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalHemDto<T, F, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, edge?: E, style?: sheetMetalHemStyleEnum, length?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalHemPositionEnum, gap?: number, radius?: number, angle?: number, extentStart?: number, extentEnd?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, startCornerRelief?: sheetMetalCornerReliefEnum, startCornerReliefSize?: number, endCornerRelief?: sheetMetalCornerReliefEnum, endCornerReliefSize?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                edge: E;
+                style?: sheetMetalHemStyleEnum | undefined;
+                length?: number | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                position?: sheetMetalHemPositionEnum | undefined;
+                gap?: number | undefined;
+                radius?: number | undefined;
+                angle?: number | undefined;
+                extentStart?: number | undefined;
+                extentEnd?: number | undefined;
+                kFactor?: number | undefined;
+                relief?: sheetMetalReliefEnum | undefined;
+                reliefWidth?: number | undefined;
+                reliefDepth?: number | undefined;
+                startCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                startCornerReliefSize?: number | undefined;
+                endCornerRelief?: sheetMetalCornerReliefEnum | undefined;
+                endCornerReliefSize?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalBendDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, offset?: number, bendRadius?: number, kFactor?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                from: Base.Point3;
+                to: Base.Point3;
+                angle?: number | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                position?: sheetMetalFoldPositionEnum | undefined;
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                offset?: number | undefined;
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalLanceDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, depth?: number, angle?: number, direction?: sheetMetalBendDirectionEnum, position?: sheetMetalFoldPositionEnum, fixed?: sheetMetalFixedSideEnum, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                from: Base.Point3;
+                to: Base.Point3;
+                depth?: number | undefined;
+                angle?: number | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                position?: sheetMetalFoldPositionEnum | undefined;
+                fixed?: sheetMetalFixedSideEnum | undefined;
+                kerf?: number | undefined;
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalJoinDto<T, F, E> {
+                constructor(first?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEdge?: E, second?: Models.OCCT.SheetPart<T>, secondInsideFace?: F, secondEdge?: E, bendRadius?: number, endRadius?: number, kFactor?: number, relief?: sheetMetalReliefEnum, reliefWidth?: number, reliefDepth?: number, name?: string);
+                first: Models.OCCT.SheetPart<T>;
+                firstInsideFace: F;
+                firstEdge: E;
+                second: Models.OCCT.SheetPart<T>;
+                secondInsideFace: F;
+                secondEdge: E;
+                bendRadius?: number | undefined;
+                endRadius?: number | undefined;
+                kFactor?: number | undefined;
+                relief?: sheetMetalReliefEnum | undefined;
+                reliefWidth?: number | undefined;
+                reliefDepth?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalCloseCornerDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, firstInsideFace?: F, firstEndFace?: F, secondInsideFace?: F, secondEndFace?: F, kind?: sheetMetalClosureEnum, gap?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                firstInsideFace: F;
+                firstEndFace: F;
+                secondInsideFace: F;
+                secondEndFace: F;
+                kind?: sheetMetalClosureEnum | undefined;
+                gap?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalRipDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, from?: Base.Point3, to?: Base.Point3, gap?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                from: Base.Point3;
+                to: Base.Point3;
+                gap?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalRipEdgeDto<T, E> {
+                constructor(part?: Models.OCCT.SheetPart<T>, edge?: E, gap?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                edge: E;
+                gap?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalTabDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, tab?: F);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                tab: F;
+            }
+            class SheetMetalCutDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, profiles?: W[], depth?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                face: F;
+                profiles: W[];
+                depth?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalRoundCornersDto<T, F> {
+                constructor(part?: Models.OCCT.SheetPart<T>, insideFace?: F, size?: number, kind?: sheetMetalCornerKindEnum, style?: sheetMetalCornerStyleEnum, at?: Base.Point3[]);
+                part: Models.OCCT.SheetPart<T>;
+                insideFace: F;
+                size?: number | undefined;
+                kind?: sheetMetalCornerKindEnum | undefined;
+                style?: sheetMetalCornerStyleEnum | undefined;
+                at?: Base.Point3[] | undefined;
+            }
+            class SheetMetalTransformDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, transformation?: Base.TransformMatrix | Base.TransformMatrixes);
+                part: Models.OCCT.SheetPart<T>;
+                transformation: Base.TransformMatrix | Base.TransformMatrixes;
+            }
+            class SheetMetalFormDto<T, F, W> {
+                constructor(part?: Models.OCCT.SheetPart<T>, face?: F, kind?: sheetMetalFormEnum, points?: Base.Point3[], curves?: W[], along?: Base.Vector3, direction?: sheetMetalBendDirectionEnum, length?: number, width?: number, height?: number, depth?: number, diameter?: number, draft?: number, angle?: number, kerf?: number, bendRadius?: number, kFactor?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                face: F;
+                kind?: sheetMetalFormEnum | undefined;
+                points?: Base.Point3[] | undefined;
+                curves?: W[] | undefined;
+                along?: Base.Vector3 | undefined;
+                direction?: sheetMetalBendDirectionEnum | undefined;
+                length?: number | undefined;
+                width?: number | undefined;
+                height?: number | undefined;
+                depth?: number | undefined;
+                diameter?: number | undefined;
+                draft?: number | undefined;
+                angle?: number | undefined;
+                kerf?: number | undefined;
+                bendRadius?: number | undefined;
+                kFactor?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalGussetDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, across?: string, positions?: number[], width?: number, depth?: number, bendRadius?: number, name?: string);
+                part: Models.OCCT.SheetPart<T>;
+                across: string;
+                positions: number[];
+                width?: number | undefined;
+                depth?: number | undefined;
+                bendRadius?: number | undefined;
+                name?: string | undefined;
+            }
+            class SheetMetalPartDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>);
+                part: Models.OCCT.SheetPart<T>;
+            }
+            class SheetMetalRegionDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string);
+                part: Models.OCCT.SheetPart<T>;
+                region: string;
+            }
+            class SheetMetalRoleDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, role?: string);
+                part: Models.OCCT.SheetPart<T>;
+                role: string;
+            }
+            class SheetMetalEdgeNearestDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, point?: Base.Point3);
+                part: Models.OCCT.SheetPart<T>;
+                region: string;
+                point: Base.Point3;
+            }
+            class SheetMetalEdgeTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                part: Models.OCCT.SheetPart<T>;
+                region: string;
+                direction: Base.Vector3;
+            }
+            class SheetMetalEndFaceTowardDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, region?: string, direction?: Base.Vector3);
+                part: Models.OCCT.SheetPart<T>;
+                region: string;
+                direction: Base.Vector3;
+            }
+            class SheetMetalEdgeBetweenDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, first?: string, second?: string);
+                part: Models.OCCT.SheetPart<T>;
+                first: string;
+                second: string;
+            }
+            class SheetMetalColorByKindDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, regionColor?: Base.Color, bendColor?: Base.Color, formedColor?: Base.Color, formColor?: Base.Color, wallColor?: Base.Color, insideColor?: Base.Color, outsideColor?: Base.Color, edgeColor?: Base.Color, tangentEdgeColor?: Base.Color);
+                part: Models.OCCT.SheetPart<T>;
+                regionColor?: Base.Color | undefined;
+                bendColor?: Base.Color | undefined;
+                formedColor?: Base.Color | undefined;
+                formColor?: Base.Color | undefined;
+                wallColor?: Base.Color | undefined;
+                insideColor?: Base.Color | undefined;
+                outsideColor?: Base.Color | undefined;
+                edgeColor?: Base.Color | undefined;
+                tangentEdgeColor?: Base.Color | undefined;
+            }
+            class SheetMetalBendLinesDto<T> {
+                constructor(part?: Models.OCCT.SheetPart<T>, kind?: sheetMetalBendLineEnum, bend?: string, lift?: number);
+                part: Models.OCCT.SheetPart<T>;
+                kind?: sheetMetalBendLineEnum | undefined;
+                bend?: string | undefined;
+                lift?: number | undefined;
+            }
+            class VoronoiCells2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells2dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                face: F;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                output?: voronoiCells2dOutputEnum | undefined;
+                walls?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiCells3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], output?: voronoiCells3dOutputEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                shape: T;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                output?: voronoiCells3dOutputEnum | undefined;
+                walls?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiDelaunay2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], output?: voronoiDelaunayOutputEnum, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                face: F;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                output?: voronoiDelaunayOutputEnum | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiPerforateDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], factors?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, margin?: number, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                face: F;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                factors?: number[] | undefined;
+                shrink?: voronoiShrinkEnum | undefined;
+                scale?: number | undefined;
+                inset?: number | undefined;
+                radius?: number | undefined;
+                margin?: number | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiFrames3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, radius?: number, wall?: voronoiWallEnum, thickness?: number, wallInset?: number, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                shape: T;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                sizes?: number[] | undefined;
+                shrink?: voronoiShrinkEnum | undefined;
+                scale?: number | undefined;
+                inset?: number | undefined;
+                radius?: number | undefined;
+                wall?: voronoiWallEnum | undefined;
+                thickness?: number | undefined;
+                wallInset?: number | undefined;
+                walls?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiBeams2dDto<F> {
+                constructor(face?: F, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                face: F;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                sizes?: number[] | undefined;
+                radius?: number | undefined;
+                sides?: number | undefined;
+                nodeRadius?: number | undefined;
+                build?: voronoiBeamBuildEnum | undefined;
+                walls?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiBeams3dDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], radius?: number, sides?: number, nodeRadius?: number, build?: voronoiBeamBuildEnum, walls?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                shape: T;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                sizes?: number[] | undefined;
+                radius?: number | undefined;
+                sides?: number | undefined;
+                nodeRadius?: number | undefined;
+                build?: voronoiBeamBuildEnum | undefined;
+                walls?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiFoamDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], sizes?: number[], shrink?: voronoiShrinkEnum, scale?: number, inset?: number, skin?: number, windows?: voronoiWindowsEnum, windowScale?: number, windowInset?: number, wallWindows?: boolean, outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                shape: T;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                sizes?: number[] | undefined;
+                shrink?: voronoiShrinkEnum | undefined;
+                scale?: number | undefined;
+                inset?: number | undefined;
+                skin?: number | undefined;
+                windows?: voronoiWindowsEnum | undefined;
+                windowScale?: number | undefined;
+                windowInset?: number | undefined;
+                wallWindows?: boolean | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiCompSolidDto<T> {
+                constructor(shape?: T, seeds?: Base.Point3[], weights?: number[], outsideSeeds?: voronoiOutsideSeedsEnum, coincidentSeeds?: voronoiCoincidentSeedsEnum);
+                shape: T;
+                seeds: Base.Point3[];
+                weights?: number[] | undefined;
+                outsideSeeds?: voronoiOutsideSeedsEnum | undefined;
+                coincidentSeeds?: voronoiCoincidentSeedsEnum | undefined;
+            }
+            class VoronoiAffectorDto<T> {
+                constructor(shape?: T, radius?: number, strength?: number, falloff?: voronoiFalloffEnum, mode?: voronoiAffectorModeEnum);
+                shape: T;
+                radius?: number | undefined;
+                strength?: number | undefined;
+                falloff?: voronoiFalloffEnum | undefined;
+                mode?: voronoiAffectorModeEnum | undefined;
+            }
+            class VoronoiFieldDto<T> {
+                constructor(points?: Base.Point3[], affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum, from?: number, to?: number);
+                points: Base.Point3[];
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                combine?: voronoiCombineEnum | undefined;
+                from?: number | undefined;
+                to?: number | undefined;
+            }
+            abstract class VoronoiSeedsSharedDto<T> {
+                method?: voronoiSeedMethodEnum | undefined;
+                count?: number | undefined;
+                spacing?: number | undefined;
+                jitter?: number | undefined;
+                maxSpacing?: number | undefined;
+                minSpacing?: number | undefined;
+                relax?: number | undefined;
+                seed?: number | undefined;
+                fieldResolution?: number | undefined;
+                affectors?: Models.OCCT.VoronoiAffector<T>[] | undefined;
+                combine?: voronoiCombineEnum | undefined;
+            }
+            class VoronoiSeeds2dDto<F, T> extends VoronoiSeedsSharedDto<T> {
+                constructor(face?: F, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                face: F;
+            }
+            class VoronoiSeeds3dDto<T> extends VoronoiSeedsSharedDto<T> {
+                constructor(shape?: T, method?: voronoiSeedMethodEnum, count?: number, spacing?: number, jitter?: number, maxSpacing?: number, minSpacing?: number, relax?: number, seed?: number, fieldResolution?: number, affectors?: Models.OCCT.VoronoiAffector<T>[], combine?: voronoiCombineEnum);
+                shape: T;
+            }
         }
         declare namespace Draw {
-            type DrawOptions = DrawOcctShapeOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions;
+            type DrawOptions = DrawOcctShapeOptions | DrawOcctSheetOptions | DrawBasicGeometryOptions | DrawManifoldOrCrossSectionOptions | DrawFrameOptions | DrawRecipeMeshesOptions | DrawOcctDocumentOptions | DrawHatchedSectionOptions;
             interface ShapeWithAppearance {
                 shape: Inputs.OCCT.TopoDSShapePointer;
                 appearance?: Models.OCCT.DesignBuiltAppearance | undefined;
             }
-            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
+            type Entity = number[] | Base.Point3 | Base.Line3 | Base.Segment3 | Base.Polyline3 | Base.Frame | Base.VerbCurve | Base.VerbSurface | Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance | Models.OCCT.DesignBuildResult<Inputs.OCCT.TopoDSShapePointer> | Models.OCCT.DesignSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.TDocStdDocumentPointer | Models.OCCT.DocumentAnnotations | Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer> | Inputs.OCCT.DecomposedMeshDto | Inputs.Manifold.ManifoldPointer | Inputs.Manifold.CrossSectionPointer | Inputs.Manifold.DecomposedManifoldMeshDto | Inputs.Manifold.RecipeMeshesDto | Inputs.JSCAD.JSCADEntity | Inputs.Tag.TagDto | CustomGeometryDrawable | number[][] | Base.Point3[] | Base.Line3[] | Base.Segment3[] | Base.Polyline3[] | Base.Frame[] | Base.VerbCurve[] | Base.VerbSurface[] | Inputs.OCCT.TopoDSShapePointer[] | ShapeWithAppearance[] | (Inputs.OCCT.TopoDSShapePointer | ShapeWithAppearance)[] | Inputs.OCCT.DecomposedMeshDto[] | Inputs.Manifold.ManifoldPointer[] | Inputs.Manifold.CrossSectionPointer[] | Inputs.Manifold.DecomposedManifoldMeshDto[] | Inputs.JSCAD.JSCADEntity[] | Inputs.Tag.TagDto[];
             interface BitByBitMeta {
                 type: drawingTypes;
                 options: DrawOptions;
@@ -5698,6 +6603,62 @@ declare namespace Bit {
                 draftDirection?: Base.Vector3 | undefined;
                 analysisMin?: number | undefined;
                 analysisMax?: number | undefined;
+            }
+            class DrawOcctSheetOptions {
+                constructor(regionColour?: Base.Color, bendColour?: Base.Color, formedColour?: Base.Color, formColour?: Base.Color, wallColour?: Base.Color, insideColour?: Base.Color, outsideColour?: Base.Color, edgeColour?: Base.Color, edgeWidth?: number, tangentEdgeColour?: Base.Color, drawBendLines?: boolean, bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum, bendLineColour?: Base.Color, bendLineWidth?: number);
+                regionColour?: Base.Color | undefined;
+                bendColour?: Base.Color | undefined;
+                formedColour?: Base.Color | undefined;
+                formColour?: Base.Color | undefined;
+                wallColour?: Base.Color | undefined;
+                insideColour?: Base.Color | undefined;
+                outsideColour?: Base.Color | undefined;
+                edgeColour?: Base.Color | undefined;
+                edgeWidth?: number | undefined;
+                tangentEdgeColour?: Base.Color | undefined;
+                drawBendLines?: boolean | undefined;
+                bendLineKind?: Inputs.OCCT.sheetMetalBendLineEnum | undefined;
+                bendLineColour?: Base.Color | undefined;
+                bendLineWidth?: number | undefined;
+            }
+            class DrawMeshingOptions {
+                constructor(precision?: number, angularDeflection?: number, relativeDeflection?: boolean, forceFaceDeflection?: boolean, allowQualityDecrease?: boolean);
+                precision?: number | undefined;
+                angularDeflection?: number | undefined;
+                relativeDeflection?: boolean | undefined;
+                forceFaceDeflection?: boolean | undefined;
+                allowQualityDecrease?: boolean | undefined;
+            }
+            class DrawEdgesOptions {
+                constructor(edgeColour?: Base.Color, edgeWidth?: number, edgeOpacity?: number);
+                edgeColour?: Base.Color | undefined;
+                edgeWidth?: number | undefined;
+                edgeOpacity?: number | undefined;
+            }
+            class DrawAnnotationsOptions {
+                constructor(annotationsView?: string, annotationColour?: Base.Color, annotationWidth?: number, annotationsFilled?: boolean);
+                annotationsView?: string | undefined;
+                annotationColour?: Base.Color | undefined;
+                annotationWidth?: number | undefined;
+                annotationsFilled?: boolean | undefined;
+            }
+            class DrawOcctDocumentOptions {
+                constructor(upAxis?: Base.upAxisConversionEnum, meshing?: DrawMeshingOptions, drawEdges?: boolean, edges?: DrawEdgesOptions, drawAnnotations?: boolean, annotations?: DrawAnnotationsOptions);
+                upAxis?: Base.upAxisConversionEnum | undefined;
+                meshing?: DrawMeshingOptions | undefined;
+                drawEdges?: boolean | undefined;
+                edges?: DrawEdgesOptions | undefined;
+                drawAnnotations?: boolean | undefined;
+                annotations?: DrawAnnotationsOptions | undefined;
+            }
+            class DrawHatchedSectionOptions {
+                constructor(precision?: number, faceColour?: Base.Color, drawEdges?: boolean, edges?: DrawEdgesOptions, hatchColour?: Base.Color, hatchWidth?: number);
+                precision?: number | undefined;
+                faceColour?: Base.Color | undefined;
+                drawEdges?: boolean | undefined;
+                edges?: DrawEdgesOptions | undefined;
+                hatchColour?: Base.Color | undefined;
+                hatchWidth?: number | undefined;
             }
             class DrawBasicGeometryOptions {
                 constructor(colours?: string | string[], size?: number, opacity?: number, updatable?: boolean, hidden?: boolean, drawTwoSided?: boolean, backFaceColour?: Base.Color, backFaceOpacity?: number, colorMapStrategy?: Base.colorMapStrategyEnum, arrowSize?: number, arrowAngle?: number);
@@ -5824,7 +6785,10 @@ declare namespace Bit {
                 manifold = "manifold",
                 recipeMeshes = "recipeMeshes",
                 tag = "tag",
-                tags = "tags"
+                tags = "tags",
+                occtDocument = "occtDocument",
+                occtAnnotations = "occtAnnotations",
+                occtHatchedSection = "occtHatchedSection"
             }
         }
         declare namespace PlayCanvasCamera {
@@ -6236,6 +7200,35 @@ declare namespace Bit {
                 b6209 = "6209",
                 b6210 = "6210"
             }
+            enum bendDirectionEnum {
+                up = "up",
+                down = "down"
+            }
+            enum flangeLengthReferenceEnum {
+                outerSharp = "outerSharp",
+                innerSharp = "innerSharp",
+                tangent = "tangent"
+            }
+            enum flangePositionEnum {
+                materialInside = "materialInside",
+                materialOutside = "materialOutside",
+                bendOutside = "bendOutside"
+            }
+            enum hemStyleEnum {
+                closed = "closed",
+                open = "open",
+                teardrop = "teardrop",
+                rolled = "rolled",
+                double = "double"
+            }
+            enum hemPositionEnum {
+                inside = "inside",
+                outside = "outside"
+            }
+            enum foldPositionEnum {
+                centerline = "centerline",
+                bendOutside = "bendOutside"
+            }
             abstract class SpurGearSharedDto {
                 module?: number | undefined;
                 teeth?: number | undefined;
@@ -6378,6 +7371,17 @@ declare namespace Bit {
                 constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 length?: number | undefined;
             }
+            class IsoFlangeBoltSizesDto {
+                constructor(size?: isoThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                length?: number | undefined;
+                size?: isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
+            class IsoFlangeNutSizesDto {
+                constructor(size?: isoThreadSizeEnum, unit?: Base.unitOfLengthEnum);
+                size?: isoThreadSizeEnum | undefined;
+                unit?: Base.unitOfLengthEnum | undefined;
+            }
             class IsoSetScrewSizesDto extends IsoSizeSharedDto {
                 constructor(size?: isoThreadSizeEnum, point?: isoSetScrewPointEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 point?: isoSetScrewPointEnum | undefined;
@@ -6400,6 +7404,10 @@ declare namespace Bit {
                 fit?: clearanceFitEnum | undefined;
             }
             class AnsiHexBoltSizesDto extends AnsiSizeSharedDto {
+                constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
+                length?: number | undefined;
+            }
+            class AnsiFlangeBoltSizesDto extends AnsiSizeSharedDto {
                 constructor(size?: ansiThreadSizeEnum, length?: number, unit?: Base.unitOfLengthEnum);
                 length?: number | undefined;
             }
@@ -6488,6 +7496,94 @@ declare namespace Bit {
                 diameter?: number | undefined;
                 activeCoils?: number | undefined;
                 length?: number | undefined;
+            }
+            class BendSizesDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                kFactor?: number | undefined;
+            }
+            class KFactorOfAllowanceDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, allowance?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                allowance?: number | undefined;
+            }
+            class KFactorOfDeductionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, deduction?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                deduction?: number | undefined;
+            }
+            class JogRiseDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+            }
+            class FlangeSectionSegmentDto {
+                constructor(angle?: number, length?: number, bendRadius?: number);
+                angle?: number | undefined;
+                length?: number | undefined;
+                bendRadius?: number | undefined;
+            }
+            class FlangeSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, direction?: bendDirectionEnum, length?: number, lengthReference?: flangeLengthReferenceEnum, position?: flangePositionEnum, profile?: FlangeSectionSegmentDto[], bendSegments?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                direction?: bendDirectionEnum | undefined;
+                length?: number | undefined;
+                lengthReference?: flangeLengthReferenceEnum | undefined;
+                position?: flangePositionEnum | undefined;
+                profile?: FlangeSectionSegmentDto[] | undefined;
+                bendSegments?: number | undefined;
+            }
+            class HemSectionDto {
+                constructor(thickness?: number, style?: hemStyleEnum, direction?: bendDirectionEnum, position?: hemPositionEnum, length?: number, gap?: number, radius?: number, angle?: number, bendSegments?: number);
+                thickness?: number | undefined;
+                style?: hemStyleEnum | undefined;
+                direction?: bendDirectionEnum | undefined;
+                position?: hemPositionEnum | undefined;
+                length?: number | undefined;
+                gap?: number | undefined;
+                radius?: number | undefined;
+                angle?: number | undefined;
+                bendSegments?: number | undefined;
+            }
+            class FoldSectionDto {
+                constructor(thickness?: number, innerRadius?: number, angle?: number, kFactor?: number, direction?: bendDirectionEnum, position?: foldPositionEnum, offset?: number, bendSegments?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                angle?: number | undefined;
+                kFactor?: number | undefined;
+                direction?: bendDirectionEnum | undefined;
+                position?: foldPositionEnum | undefined;
+                offset?: number | undefined;
+                bendSegments?: number | undefined;
+            }
+            class DinKFactorDto {
+                constructor(thickness?: number, innerRadius?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+            }
+            class DinKFactorOfCompensationDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, compensation?: number);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                openingAngle?: number | undefined;
+                compensation?: number | undefined;
+            }
+            class DinFlangeLengthDto {
+                constructor(thickness?: number, innerRadius?: number, openingAngle?: number, length?: number, lengthReference?: flangeLengthReferenceEnum);
+                thickness?: number | undefined;
+                innerRadius?: number | undefined;
+                openingAngle?: number | undefined;
+                length?: number | undefined;
+                lengthReference?: flangeLengthReferenceEnum | undefined;
             }
         }
         declare namespace Frame {
@@ -6626,51 +7722,230 @@ declare namespace Bit {
             }
         }
         declare namespace IO {
-            class DxfLineSegmentDto {
-                constructor(start?: Base.Point2, end?: Base.Point2);
-                start: Base.Point2;
-                end: Base.Point2;
+            enum lineTypeEnum {
+                continuous = "continuous",
+                dashed = "dashed",
+                hidden = "hidden",
+                center = "center",
+                dotted = "dotted"
             }
-            class DxfArcSegmentDto {
-                constructor(center?: Base.Point2, radius?: number, startAngle?: number, endAngle?: number);
-                center: Base.Point2;
+            enum hatchPatternEnum {
+                solid = "solid",
+                ansi31 = "ansi31",
+                ansi32 = "ansi32",
+                ansi37 = "ansi37"
+            }
+            enum dimensionKindEnum {
+                linear = "linear",
+                diameter = "diameter",
+                radius = "radius",
+                angular = "angular"
+            }
+            class DrawingLineSegmentDto {
+                constructor(start?: Base.Point2 | Base.Point3, end?: Base.Point2 | Base.Point3);
+                start: Base.Point2 | Base.Point3;
+                end: Base.Point2 | Base.Point3;
+            }
+            class DrawingArcSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, radius?: number, startAngle?: number, endAngle?: number, normal?: Base.Vector3);
+                center: Base.Point2 | Base.Point3;
                 radius: number;
                 startAngle: number;
                 endAngle: number;
+                normal?: Base.Vector3 | undefined;
             }
-            class DxfCircleSegmentDto {
-                constructor(center?: Base.Point2, radius?: number);
-                center: Base.Point2;
+            class DrawingCircleSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, radius?: number, normal?: Base.Vector3);
+                center: Base.Point2 | Base.Point3;
                 radius: number;
+                normal?: Base.Vector3 | undefined;
             }
-            class DxfPolylineSegmentDto {
-                constructor(points?: Base.Point2[], closed?: boolean, bulges?: number[]);
-                points: Base.Point2[];
+            class DrawingPolylineSegmentDto {
+                constructor(points?: (Base.Point2 | Base.Point3)[], closed?: boolean, bulges?: number[]);
+                points: (Base.Point2 | Base.Point3)[];
                 closed?: boolean | undefined;
                 bulges?: number[] | undefined;
             }
-            class DxfSplineSegmentDto {
-                constructor(controlPoints?: Base.Point2[], degree?: number, closed?: boolean);
-                controlPoints: Base.Point2[];
+            class DrawingSplineSegmentDto {
+                constructor(controlPoints?: (Base.Point2 | Base.Point3)[], degree?: number, closed?: boolean, knots?: number[], weights?: number[]);
+                controlPoints: (Base.Point2 | Base.Point3)[];
                 degree?: number | undefined;
                 closed?: boolean | undefined;
+                knots?: number[] | undefined;
+                weights?: number[] | undefined;
             }
-            class DxfPathDto {
-                constructor(segments?: (DxfLineSegmentDto | DxfArcSegmentDto | DxfCircleSegmentDto | DxfPolylineSegmentDto | DxfSplineSegmentDto)[]);
-                segments: (DxfLineSegmentDto | DxfArcSegmentDto | DxfCircleSegmentDto | DxfPolylineSegmentDto | DxfSplineSegmentDto)[];
+            class DrawingEllipseSegmentDto {
+                constructor(center?: Base.Point2 | Base.Point3, majorAxis?: Base.Vector2 | Base.Vector3, ratio?: number, startParameter?: number, endParameter?: number, normal?: Base.Vector3);
+                center: Base.Point2 | Base.Point3;
+                majorAxis: Base.Vector2 | Base.Vector3;
+                ratio: number;
+                startParameter?: number | undefined;
+                endParameter?: number | undefined;
+                normal?: Base.Vector3 | undefined;
             }
-            class DxfPathsPartDto {
-                constructor(layer?: string, color?: Base.Color, paths?: DxfPathDto[]);
+            class DrawingPathDto {
+                constructor(segments?: (DrawingLineSegmentDto | DrawingArcSegmentDto | DrawingCircleSegmentDto | DrawingPolylineSegmentDto | DrawingSplineSegmentDto | DrawingEllipseSegmentDto)[]);
+                segments: (DrawingLineSegmentDto | DrawingArcSegmentDto | DrawingCircleSegmentDto | DrawingPolylineSegmentDto | DrawingSplineSegmentDto | DrawingEllipseSegmentDto)[];
+            }
+            class DrawingTextDto {
+                constructor(text?: string, position?: Base.Point2 | Base.Point3, height?: number, anchor?: "start" | "middle" | "end", rotation?: number, widthFactor?: number);
+                text: string;
+                position: Base.Point2 | Base.Point3;
+                height?: number | undefined;
+                anchor?: "start" | "middle" | "end" | undefined;
+                rotation?: number | undefined;
+                widthFactor?: number | undefined;
+            }
+            class DrawingTextSizeDto {
+                width: number;
+                above: number;
+                below: number;
+            }
+            class DrawingHatchDto {
+                constructor(boundaries?: DrawingPathDto[], pattern?: hatchPatternEnum, angle?: number, spacing?: number);
+                boundaries: DrawingPathDto[];
+                pattern?: hatchPatternEnum | undefined;
+                angle?: number | undefined;
+                spacing?: number | undefined;
+            }
+            class DrawingHatchRegionDto {
+                constructor(boundaries?: DrawingPathDto[], pattern?: hatchPatternEnum, angle?: number, spacing?: number, tolerance?: number);
+                boundaries: DrawingPathDto[];
+                pattern?: hatchPatternEnum | undefined;
+                angle?: number | undefined;
+                spacing?: number | undefined;
+                tolerance?: number | undefined;
+            }
+            class DrawingPartDto {
+                constructor(layer?: string, color?: Base.Color, paths?: DrawingPathDto[], lineType?: lineTypeEnum, lineWeight?: number, texts?: DrawingTextDto[], hatches?: DrawingHatchDto[]);
                 layer?: string | undefined;
                 color?: Base.Color | undefined;
-                paths: DxfPathDto[];
+                paths: DrawingPathDto[];
+                lineType?: lineTypeEnum | undefined;
+                lineWeight?: number | undefined;
+                texts?: DrawingTextDto[] | undefined;
+                hatches?: DrawingHatchDto[] | undefined;
+            }
+            class DrawingScalePartsDto {
+                constructor(parts?: DrawingPartDto[], factor?: number);
+                parts: DrawingPartDto[];
+                factor?: number | undefined;
+            }
+            class DrawingDimensionDto {
+                constructor(kind?: dimensionKindEnum, start?: Base.Point2, end?: Base.Point2, direction?: Base.Vector2, offset?: number, angle?: number, value?: number, decimalPlaces?: number, upperTolerance?: number, lowerTolerance?: number, textHeight?: number, arrowLength?: number);
+                kind?: dimensionKindEnum | undefined;
+                start: Base.Point2;
+                end: Base.Point2;
+                direction?: Base.Vector2 | undefined;
+                offset?: number | undefined;
+                angle?: number | undefined;
+                value?: number | undefined;
+                decimalPlaces?: number | undefined;
+                upperTolerance?: number | undefined;
+                lowerTolerance?: number | undefined;
+                textHeight?: number | undefined;
+                arrowLength?: number | undefined;
+            }
+            class DrawingExtentDto {
+                min: Base.Point2;
+                max: Base.Point2;
+            }
+            class DrawingDimensionPictureDto {
+                lines: Base.Point2[][];
+                fills: Base.Point2[][];
+                textStrokes: Base.Point2[][];
+                text: DrawingTextDto;
+                textPoint: Base.Point2;
+                extent: DrawingExtentDto;
+            }
+            class DxfLineSegmentDto extends DrawingLineSegmentDto {
+            }
+            class DxfArcSegmentDto extends DrawingArcSegmentDto {
+            }
+            class DxfCircleSegmentDto extends DrawingCircleSegmentDto {
+            }
+            class DxfPolylineSegmentDto extends DrawingPolylineSegmentDto {
+            }
+            class DxfSplineSegmentDto extends DrawingSplineSegmentDto {
+            }
+            class DxfEllipseSegmentDto extends DrawingEllipseSegmentDto {
+            }
+            class DxfPathDto extends DrawingPathDto {
+            }
+            class DxfPathsPartDto extends DrawingPartDto {
             }
             class DxfModelDto {
-                constructor(dxfPathsParts?: DxfPathsPartDto[], colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", unit?: Base.unitOfLengthEnum);
-                dxfPathsParts: DxfPathsPartDto[];
+                constructor(dxfPathsParts?: DrawingPartDto[], colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", unit?: Base.unitOfLengthEnum, curveTolerance?: number, lineTypeScale?: number);
+                dxfPathsParts: DrawingPartDto[];
                 colorFormat?: "aci" | "truecolor" | undefined;
                 acadVersion?: "AC1009" | "AC1015" | undefined;
                 unit?: Base.unitOfLengthEnum | undefined;
+                curveTolerance?: number | undefined;
+                lineTypeScale?: number | undefined;
+            }
+            class DxfReadDto {
+                constructor(dxf?: string | Uint8Array, includeHiddenLayers?: boolean);
+                dxf: string | Uint8Array;
+                includeHiddenLayers?: boolean | undefined;
+            }
+            class DxfDrawingDto {
+                parts: DrawingPartDto[];
+                unit?: Base.unitOfLengthEnum | undefined;
+                version: string;
+                warnings: string[];
+            }
+            class SvgModelDto {
+                constructor(parts?: DrawingPartDto[], unit?: Base.unitOfLengthEnum, strokeWidth?: number, margin?: number, tolerance?: number, lineTypeScale?: number);
+                parts: DrawingPartDto[];
+                unit?: Base.unitOfLengthEnum | undefined;
+                strokeWidth?: number | undefined;
+                margin?: number | undefined;
+                tolerance?: number | undefined;
+                lineTypeScale?: number | undefined;
+            }
+            class SvgPathDataDto {
+                constructor(path?: DrawingPathDto, flipY?: boolean, tolerance?: number, cubicsOnly?: boolean);
+                path: DrawingPathDto;
+                flipY?: boolean | undefined;
+                tolerance?: number | undefined;
+                cubicsOnly?: boolean | undefined;
+            }
+            class SvgReadDto {
+                constructor(svg?: string, unit?: Base.unitOfLengthEnum, includeInvisible?: boolean);
+                svg: string;
+                unit?: Base.unitOfLengthEnum | undefined;
+                includeInvisible?: boolean | undefined;
+            }
+            class SvgDrawingDto {
+                parts: DrawingPartDto[];
+                unit?: Base.unitOfLengthEnum | undefined;
+                viewBox?: number[] | undefined;
+                warnings: string[];
+            }
+            class SvgToDxfDto {
+                constructor(svg?: string, unit?: Base.unitOfLengthEnum, includeInvisible?: boolean, colorFormat?: "aci" | "truecolor", acadVersion?: "AC1009" | "AC1015", curveTolerance?: number);
+                svg: string;
+                unit?: Base.unitOfLengthEnum | undefined;
+                includeInvisible?: boolean | undefined;
+                colorFormat?: "aci" | "truecolor" | undefined;
+                acadVersion?: "AC1009" | "AC1015" | undefined;
+                curveTolerance?: number | undefined;
+            }
+            class SvgToDxfResultDto {
+                dxf: string;
+                warnings: string[];
+            }
+            class DxfToSvgDto {
+                constructor(dxf?: string | Uint8Array, includeHiddenLayers?: boolean, strokeWidth?: number, margin?: number, tolerance?: number);
+                dxf: string | Uint8Array;
+                includeHiddenLayers?: boolean | undefined;
+                strokeWidth?: number | undefined;
+                margin?: number | undefined;
+                tolerance?: number | undefined;
+            }
+            class DxfToSvgResultDto {
+                svg: string;
+                warnings: string[];
             }
         }
         declare namespace Line {
@@ -6728,6 +8003,11 @@ declare namespace Bit {
                 line2: LinePointsDto;
                 checkSegmentsOnly?: boolean | undefined;
                 tolerance?: number | undefined;
+            }
+            class LinePointDistanceDto {
+                constructor(line?: LinePointsDto, point?: Base.Point3);
+                line: LinePointsDto;
+                point: Base.Point3;
             }
             class PointOnLineDto {
                 constructor(line?: LinePointsDto, param?: number);
@@ -7202,6 +8482,11 @@ declare namespace Bit {
                 points: Base.Point3[];
                 holes?: Base.Point3[][] | undefined;
             }
+            class TriangulateLoopsDto {
+                constructor(loops?: Base.Point3[][], fillRule?: Base.loopFillRuleEnum);
+                loops: Base.Point3[][];
+                fillRule?: Base.loopFillRuleEnum | undefined;
+            }
             class MeshesWithinDto {
                 constructor(mesh1?: Base.Mesh3, mesh2?: Base.Mesh3, distance?: number);
                 mesh1: Base.Mesh3;
@@ -7512,6 +8797,13 @@ declare namespace Bit {
                 radiusList?: number[] | undefined;
                 segments?: number | undefined;
             }
+            class ClipPolygonByLine2Dto {
+                constructor(points?: Base.Point2[], point?: Base.Point2, direction?: Base.Vector2, keepLeft?: boolean);
+                points: Base.Point2[];
+                point: Base.Point2;
+                direction: Base.Vector2;
+                keepLeft?: boolean | undefined;
+            }
             class PolylineTangentsDto {
                 constructor(polyline?: PolylinePropertiesDto, startTangent?: Base.Vector3, endTangent?: Base.Vector3);
                 polyline: PolylinePropertiesDto;
@@ -7536,9 +8828,10 @@ declare namespace Bit {
                 recipe: Base.Recipe;
             }
             class RecipeSurfaceMeshesDto {
-                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean);
+                constructor(recipe?: Base.Recipe, roots?: number[], adjustZtoY?: boolean, upAxis?: Base.upAxisConversionEnum);
                 recipe: Base.Recipe;
                 roots?: number[] | undefined;
+                upAxis?: Base.upAxisConversionEnum | undefined;
                 adjustZtoY?: boolean | undefined;
             }
             class RecipeSourceDto {
@@ -8995,6 +10288,13 @@ declare namespace Bit {
                 connectors: DesignBuiltConnector[];
                 document?: string;
                 parameters: Record<string, number | string>;
+                sheet?: DesignBuiltSheet;
+            }
+            interface DesignBuiltSheet {
+                record: string;
+                thickness: number;
+                bends: number;
+                gauge?: string;
             }
             interface DesignBuiltConnector {
                 id: string;
@@ -9040,6 +10340,7 @@ declare namespace Bit {
                 shape: T;
                 names?: string[][];
                 roles?: Record<string, number[]>;
+                sheet?: string;
             }
             interface DesignPendingScript<T> {
                 id: string;
@@ -9112,6 +10413,11 @@ declare namespace Bit {
                 id: string;
                 name?: DesignLabel;
                 values: Record<string, DesignNumber | boolean | DesignExpression>;
+            }
+            interface DesignFunction extends DesignExtensible {
+                args: string[];
+                expr: string;
+                description?: DesignLabel;
             }
             interface DesignFeatureBase extends DesignExtensible {
                 id: string;
@@ -9375,7 +10681,7 @@ declare namespace Bit {
                 size: DesignText;
                 series?: "UNC" | "UNF";
                 fit?: "close" | "normal" | "loose" | "tapped";
-                head?: "socket";
+                head?: "socket" | "flat";
             }
             interface DesignHoleFeature extends DesignFeatureBase {
                 type: "hole";
@@ -9481,7 +10787,7 @@ declare namespace Bit {
                 params?: Record<string, unknown>;
                 body?: string;
             }
-            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature;
+            type DesignFeature = DesignSketchFeature | DesignExtrudeFeature | DesignRevolveFeature | DesignBooleanFeature | DesignFilletFeature | DesignChamferFeature | DesignLinearPatternFeature | DesignPolarPatternFeature | DesignMirrorFeature | DesignTransformFeature | DesignPushPullFeature | DesignRemoveFacesFeature | DesignSweepFeature | DesignLoftFeature | DesignShellFeature | DesignHoleFeature | DesignBossFeature | DesignPocketFeature | DesignKeywayFeature | DesignFlatFeature | DesignRingGrooveFeature | DesignKnurlFeature | DesignSplineFeature | DesignThreadFeature | DesignImportFeature | DesignOperationFeature | DesignScriptFeature | DesignSheetPlateFeature | DesignSheetContourFeature | DesignSheetLoftFeature | DesignSheetSweepFeature | DesignSheetFlangeFeature | DesignSheetHemFeature | DesignSheetBendFeature | DesignSheetLanceFeature | DesignSheetJoinFeature | DesignSheetCloseCornerFeature | DesignSheetRipFeature | DesignSheetTabFeature | DesignSheetCutFeature | DesignSheetRoundCornersFeature | DesignSheetFormFeature | DesignSheetGussetFeature;
             interface DesignAppearance {
                 color?: DesignText;
                 metallic?: DesignNumber;
@@ -9515,6 +10821,7 @@ declare namespace Bit {
                 standard?: string;
                 appearance?: DesignAppearance;
                 properties?: DesignProperties;
+                sheet?: DesignSheetSettings;
             }
             interface DesignPart extends DesignExtensible {
                 id: string;
@@ -9566,6 +10873,8 @@ declare namespace Bit {
                 apis?: DesignApis;
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
+                sheet?: DesignSheetSettings;
                 features: DesignFeature[];
                 parts?: DesignPart[];
                 materials?: DesignMaterial[];
@@ -9625,6 +10934,13 @@ declare namespace Bit {
                 angle?: DesignNumber;
                 start?: DesignNumber;
             }
+            interface DesignHelicalComponentPattern {
+                axis: DesignAxis;
+                count: DesignNumber;
+                angle: DesignNumber;
+                rise: DesignNumber;
+                start?: DesignNumber;
+            }
             interface DesignLinearComponentPattern {
                 direction: DesignPoint;
                 spacing: DesignNumber;
@@ -9632,6 +10948,8 @@ declare namespace Bit {
             }
             type DesignComponentPattern = {
                 polar: DesignPolarComponentPattern;
+            } | {
+                helical: DesignHelicalComponentPattern;
             } | {
                 linear: DesignLinearComponentPattern;
             };
@@ -9656,6 +10974,7 @@ declare namespace Bit {
                 requires?: string[];
                 parameters?: Record<string, DesignNumber | boolean | DesignParameter>;
                 configurations?: DesignConfiguration[];
+                functions?: Record<string, DesignFunction>;
                 components: DesignComponent[];
                 joints?: DesignJoint[];
                 connectors?: DesignAssemblyConnector[];
@@ -9749,6 +11068,240 @@ declare namespace Bit {
                 frame: Base.Frame;
                 parts: DesignSectionPart<T>[];
                 components?: DesignSectionComponent[];
+            }
+            interface DesignSheetBendTableRow {
+                thickness?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                gives?: "kFactor" | "allowance" | "deduction";
+                value?: DesignNumber;
+            }
+            interface DesignSheetSettings {
+                thickness?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                bendTable?: DesignSheetBendTableRow[];
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+                minimumFlange?: DesignNumber;
+                minimumRadius?: DesignNumber;
+            }
+            interface DesignSheetStartBase extends DesignFeatureBase, DesignSheetSettings {
+                gauge?: DesignText;
+            }
+            interface DesignSheetPlateFeature extends DesignSheetStartBase {
+                type: "sheetPlate";
+                profile: string;
+                side?: "back" | "front" | "centered";
+            }
+            interface DesignSheetContourFeature extends DesignSheetStartBase {
+                type: "sheetContour";
+                profile: string;
+                direction?: DesignPoint;
+                length?: DesignNumber;
+                side?: "left" | "right" | "centered";
+                symmetric?: boolean;
+            }
+            interface DesignSheetLoftFeature extends DesignSheetStartBase {
+                type: "sheetLoft";
+                profiles: [
+                    string,
+                    string
+                ];
+                side?: "inside" | "outside" | "centered";
+                method?: "bent" | "formed";
+                facetsPerBend?: DesignNumber;
+                gap?: DesignNumber;
+                filletRadius?: DesignNumber;
+            }
+            interface DesignSheetSweepFeature extends DesignSheetStartBase {
+                type: "sheetSweep";
+                profile: string;
+                path: string;
+                side?: "left" | "right" | "centered";
+                gap?: DesignNumber;
+            }
+            interface DesignSheetFlangeSegment {
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                bendRadius?: DesignNumber;
+            }
+            interface DesignSheetFlangeFeature extends DesignFeatureBase {
+                type: "sheetFlange";
+                body: string;
+                edges: DesignEdgeReference;
+                angle?: DesignNumber;
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                lengthReference?: "outerSharp" | "innerSharp" | "tangent";
+                position?: "materialInside" | "materialOutside" | "bendOutside";
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                startSideAngle?: DesignNumber;
+                startSideOffset?: DesignNumber;
+                endSideAngle?: DesignNumber;
+                endSideOffset?: DesignNumber;
+                taperFrom?: "tangent" | "edge";
+                profile?: DesignSheetFlangeSegment[];
+                outline?: string;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
+                gap?: DesignNumber;
+                cornerRelief?: "bendRegion" | "circular" | "square";
+                cornerReliefSize?: DesignNumber;
+            }
+            interface DesignSheetHemFeature extends DesignFeatureBase {
+                type: "sheetHem";
+                body: string;
+                edge: DesignEdgeReference;
+                style?: "closed" | "open" | "teardrop" | "rolled" | "double";
+                length?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "inside" | "outside";
+                gap?: DesignNumber;
+                radius?: DesignNumber;
+                angle?: DesignNumber;
+                extentStart?: DesignNumber;
+                extentEnd?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+                startCornerRelief?: "bendRegion" | "circular" | "square";
+                startCornerReliefSize?: DesignNumber;
+                endCornerRelief?: "bendRegion" | "circular" | "square";
+                endCornerReliefSize?: DesignNumber;
+            }
+            interface DesignSheetBendFeature extends DesignFeatureBase {
+                type: "sheetBend";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                offset?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            interface DesignSheetLanceFeature extends DesignFeatureBase {
+                type: "sheetLance";
+                body: string;
+                face: DesignFaceReference;
+                line: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                depth?: DesignNumber;
+                angle?: DesignNumber;
+                direction?: "up" | "down";
+                position?: "centerline" | "bendOutside";
+                fixed?: "left" | "right";
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            interface DesignSheetJoinFeature extends DesignFeatureBase {
+                type: "sheetJoin";
+                body: string;
+                edge: DesignEdgeReference;
+                to: DesignSheetJoinTarget;
+                bendRadius?: DesignNumber;
+                endRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+                relief?: "rectangular" | "obround" | "tear" | "none";
+                reliefWidth?: DesignNumber;
+                reliefDepth?: DesignNumber;
+            }
+            interface DesignSheetJoinTarget {
+                body: string;
+                edge: DesignEdgeReference;
+            }
+            interface DesignSheetCloseCornerFeature extends DesignFeatureBase {
+                type: "sheetCloseCorner";
+                body: string;
+                ends: [
+                    DesignFaceReference,
+                    DesignFaceReference
+                ];
+                kind?: "overlap" | "underlap" | "butt";
+                gap?: DesignNumber;
+            }
+            interface DesignSheetRipFeature extends DesignFeatureBase {
+                type: "sheetRip";
+                body: string;
+                face?: DesignFaceReference;
+                line?: [
+                    DesignPoint,
+                    DesignPoint
+                ];
+                edge?: DesignEdgeReference;
+                gap?: DesignNumber;
+            }
+            interface DesignSheetTabFeature extends DesignFeatureBase {
+                type: "sheetTab";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+            }
+            interface DesignSheetCutFeature extends DesignFeatureBase {
+                type: "sheetCut";
+                body: string;
+                face: DesignFaceReference;
+                profile: string;
+                depth?: DesignNumber;
+            }
+            interface DesignSheetRoundCornersFeature extends DesignFeatureBase {
+                type: "sheetRoundCorners";
+                body: string;
+                face: DesignFaceReference;
+                size?: DesignNumber;
+                kind?: "all" | "convex" | "concave";
+                corners?: (DesignPoint | DesignEdgeReference)[];
+                style?: "round" | "bevel";
+            }
+            interface DesignSheetFormFeature extends DesignFeatureBase {
+                type: "sheetForm";
+                body: string;
+                face: DesignFaceReference;
+                kind?: "dimple" | "louver" | "bridge" | "extrudedHole" | "emboss" | "bead";
+                points?: DesignPoint[];
+                profile?: string;
+                along?: DesignPoint;
+                direction?: "up" | "down";
+                length?: DesignNumber;
+                width?: DesignNumber;
+                height?: DesignNumber;
+                depth?: DesignNumber;
+                diameter?: DesignNumber;
+                draft?: DesignNumber;
+                angle?: DesignNumber;
+                kerf?: DesignNumber;
+                bendRadius?: DesignNumber;
+                kFactor?: DesignNumber;
+            }
+            interface DesignSheetGussetFeature extends DesignFeatureBase {
+                type: "sheetGusset";
+                body: string;
+                across: DesignFaceReference;
+                positions: DesignNumber[];
+                width?: DesignNumber;
+                depth?: DesignNumber;
+                bendRadius?: DesignNumber;
             }
             interface PrincipalFrame {
                 frame: Base.Frame;
@@ -9844,6 +11397,47 @@ declare namespace Bit {
                 shape: T;
                 histories: ShapeHistory[];
             }
+            type DocumentAnnotationKind = "dimension" | "tolerance" | "datum";
+            interface DocumentAnnotations {
+                annotations: DocumentAnnotation[];
+                views: DocumentSavedView[];
+                leftOut: DocumentAnnotationsLeftOut;
+            }
+            interface DocumentAnnotation {
+                label: string;
+                kind: DocumentAnnotationKind;
+                type: string;
+                name: string;
+                value: number;
+                attached: number;
+                product?: number | undefined;
+                instance?: number | undefined;
+                plane?: DocumentAnnotationPlane | undefined;
+                textPoint?: Base.Point3 | undefined;
+                lines: Base.Point3[][];
+                fills: Base.Point3[][];
+                facing?: Base.Vector3 | undefined;
+            }
+            interface DocumentAnnotationPlane {
+                origin: Base.Point3;
+                normal: Base.Vector3;
+                direction: Base.Vector3;
+            }
+            interface DocumentSavedView {
+                label: string;
+                name: string;
+                isParallel: boolean;
+                eye: Base.Point3;
+                direction: Base.Vector3;
+                up: Base.Vector3;
+                width: number;
+                height: number;
+                annotations: string[];
+            }
+            interface DocumentAnnotationsLeftOut {
+                annotations: number;
+                views: number;
+            }
             interface ObjFiles {
                 obj: string;
                 mtl: string;
@@ -9864,6 +11458,8 @@ declare namespace Bit {
                 upperBound?: number | undefined;
                 shapes: string[];
                 otherShapes: string[];
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
+                otherShapeRefs: Inputs.OCCT.PmiShapeDto[];
             }
             interface PmiTolerance {
                 label: string;
@@ -9872,11 +11468,17 @@ declare namespace Bit {
                 value: number;
                 shapes: string[];
                 datums: string[];
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
+                datumLetters: string[];
+                diameterZone: boolean;
+                material: Inputs.OCCT.pmiMaterialConditionEnum;
             }
             interface PmiDatum {
                 label: string;
                 name: string;
                 shapes: string[];
+                letter: string;
+                shapeRefs: Inputs.OCCT.PmiShapeDto[];
             }
             declare class ShapeWithId<U> {
                 id: string;
@@ -9891,6 +11493,24 @@ declare namespace Bit {
                 shape: T;
                 roles: Record<string, number[]>;
                 frames: Record<string, Base.Frame>;
+            }
+            interface PlanarThickenedFace {
+                face: number;
+                thickness: number;
+                mitres: number;
+                squareCuts: number;
+                walls: number;
+                tunnels: number;
+                closedHoles: number[];
+            }
+            interface PlanarThickeningReport {
+                faces: PlanarThickenedFace[];
+                openCorners: number;
+                tolerance: number;
+            }
+            interface ShapeWithPlanarThickeningReport<T> {
+                shape: T;
+                report: PlanarThickeningReport;
             }
             interface ValidityFault {
                 type: OCCT.shapeTypeEnum;
@@ -9923,6 +11543,128 @@ declare namespace Bit {
             interface HiddenLinesResult<T> {
                 visible: T;
                 hidden: T;
+            }
+            interface HiddenLinesByKindResult<T> {
+                sharp: T;
+                outline: T;
+                smooth: T;
+                hiddenSharp: T;
+                hiddenOutline: T;
+                hiddenSmooth: T;
+            }
+            interface HatchedSection<T> {
+                frame: Base.Frame;
+                shapes: HatchedSectionShape<T>[];
+            }
+            interface HatchedSectionShape<T> {
+                angle: number;
+                caps: HatchedSectionCap<T>[];
+            }
+            interface HatchedSectionCap<T> {
+                face: T;
+                lines: T;
+                hatch: IO.DrawingHatchDto;
+            }
+            interface SheetPart<T> extends ShapeWithRoles<T> {
+                shape: T;
+                roles: Record<string, number[]>;
+                frames: Record<string, Base.Frame>;
+                record: string;
+                appearance?: DesignBuiltAppearance;
+            }
+            interface SheetCheckReport {
+                isSheet: boolean;
+                problems: string[];
+                warnings: string[];
+            }
+            interface SheetRecordFaces {
+                inside: number[];
+                outside: number[];
+            }
+            interface SheetRecordRegion {
+                id: string;
+                feature: string;
+                frame: Base.Frame;
+                faces: SheetRecordFaces;
+            }
+            interface SheetRecordAxis {
+                origin: Base.Point3;
+                direction: Base.Vector3;
+            }
+            interface SheetRecordBendFaces {
+                inner: number[];
+                outer: number[];
+                ends: number[];
+            }
+            interface SheetRecordAllowance {
+                kFactor: number;
+            }
+            interface SheetRecordBend {
+                id: string;
+                feature: string;
+                regions: [
+                    string,
+                    string
+                ];
+                axis: SheetRecordAxis;
+                span: [
+                    number,
+                    number
+                ];
+                angle: number;
+                direction: "up" | "down";
+                innerRadius: number;
+                innerRadiusEnd?: number;
+                ends: [
+                    "square" | "helical",
+                    "square" | "helical"
+                ];
+                faces: SheetRecordBendFaces;
+                allowance?: SheetRecordAllowance;
+            }
+            interface SheetRecordSeam {
+                id: string;
+                feature: string;
+                kind: "rip" | "butt" | "overlap" | "underlap";
+                regions: [
+                    string,
+                    string
+                ];
+                gap: number;
+            }
+            interface SheetRecordForm {
+                id: string;
+                feature: string;
+                kind: string;
+                at: Base.Frame;
+                faces: number[];
+            }
+            type SheetRecordSegment = [
+                Base.Point3,
+                Base.Point3
+            ] | [
+                Base.Point3,
+                Base.Point3,
+                Base.Point3
+            ];
+            interface SheetRecordFormed {
+                id: string;
+                feature: string;
+                faces: SheetRecordFaces;
+                profiles: [
+                    SheetRecordSegment[],
+                    SheetRecordSegment[]
+                ];
+            }
+            interface SheetRecord {
+                version: number;
+                thickness: number;
+                settings: Record<string, unknown>;
+                regions: SheetRecordRegion[];
+                bends: SheetRecordBend[];
+                seams: SheetRecordSeam[];
+                forms: SheetRecordForm[];
+                formed?: SheetRecordFormed[];
             }
             interface SketchLineCommand {
                 type: "line";
@@ -10031,6 +11773,125 @@ declare namespace Bit {
                 width: number;
                 height: number;
                 center: Base.Point3;
+            }
+            interface VoronoiFramePiece extends VoronoiPiece {
+                scale?: number;
+                inset?: number;
+                window?: boolean;
+                hollow?: boolean;
+                windows?: number;
+                closedWindows?: number;
+            }
+            interface VoronoiFramesReport extends VoronoiReport<VoronoiCell3d> {
+                pieces: VoronoiFramePiece[];
+            }
+            interface VoronoiBeamPiece extends VoronoiPiece {
+                strut?: number;
+                node?: number;
+                radius: number;
+            }
+            interface VoronoiBeamGraph {
+                nodes: Base.Point3[];
+                struts: [
+                    number,
+                    number
+                ][];
+                radii: number[];
+                nodeRadii: number[];
+            }
+            interface VoronoiBeamsReport<C extends VoronoiCellBase> extends VoronoiReport<C>, VoronoiBeamGraph {
+                pieces: VoronoiBeamPiece[];
+                skippedCurves: number;
+            }
+            type VoronoiBeamsReport2d = VoronoiBeamsReport<VoronoiCell2d>;
+            type VoronoiBeamsReport3d = VoronoiBeamsReport<VoronoiCell3d>;
+            type VoronoiVoidFate = "made" | "closed" | "notInside" | "tooClose" | "noCell";
+            interface VoronoiFoamCell extends VoronoiCell3d {
+                void: number | null;
+                voidFate: VoronoiVoidFate;
+                scale?: number;
+                inset?: number;
+                windows: number;
+            }
+            interface VoronoiFoamReport extends VoronoiReport<VoronoiFoamCell> {
+                skin: number;
+                windows: number;
+                wallWindows: number;
+            }
+            interface ShapeWithVoronoiFramesReport<T> {
+                shape: T;
+                report: VoronoiFramesReport;
+            }
+            interface ShapeWithVoronoiBeamsReport2d<T> {
+                shape: T;
+                report: VoronoiBeamsReport2d;
+            }
+            interface ShapeWithVoronoiBeamsReport3d<T> {
+                shape: T;
+                report: VoronoiBeamsReport3d;
+            }
+            interface ShapeWithVoronoiFoamReport<T> {
+                shape: T;
+                report: VoronoiFoamReport;
+            }
+            interface VoronoiAffector<T> {
+                shape: T;
+                radius: number;
+                strength: number;
+                falloff: OCCT.voronoiFalloffEnum;
+                mode: OCCT.voronoiAffectorModeEnum;
+            }
+            type VoronoiCellState = "built" | "empty" | "merged" | "dropped";
+            type VoronoiCellPlacement = "inside" | "outside" | "crossing";
+            type VoronoiHoleFate = "made" | "consumed" | "tooClose" | "noCell";
+            interface VoronoiPiece {
+                seeds: number[];
+                walls: number[];
+            }
+            interface VoronoiCellBase {
+                seed: number;
+                state: VoronoiCellState;
+                mergedInto?: number;
+                placement?: VoronoiCellPlacement;
+                centroid?: Base.Point3;
+                pieces: number[];
+            }
+            interface VoronoiCell2d extends VoronoiCellBase {
+                area: number;
+            }
+            interface VoronoiCell3d extends VoronoiCellBase {
+                volume: number;
+            }
+            interface VoronoiHole {
+                fate: VoronoiHoleFate;
+                scale?: number;
+                inset?: number;
+                area?: number;
+                reducedCorners?: number;
+                smallestRadius?: number;
+            }
+            interface VoronoiPerforatedCell extends VoronoiCell2d {
+                hole: VoronoiHole;
+            }
+            interface VoronoiReport<C extends VoronoiCellBase> {
+                cells: C[];
+                pieces: VoronoiPiece[];
+                booleans: number;
+            }
+            type VoronoiReport2d = VoronoiReport<VoronoiCell2d>;
+            type VoronoiReport3d = VoronoiReport<VoronoiCell3d>;
+            type VoronoiPerforationReport = VoronoiReport<VoronoiPerforatedCell>;
+            interface ShapeWithVoronoiReport2d<T> {
+                shape: T;
+                report: VoronoiReport2d;
+            }
+            interface ShapeWithVoronoiReport3d<T> {
+                shape: T;
+                report: VoronoiReport3d;
+            }
+            interface ShapeWithPerforationReport<T> {
+                shape: T;
+                report: VoronoiPerforationReport;
             }
         }
     }
@@ -12539,8 +14400,16 @@ declare namespace Bit {
         loadStepToDoc(inputs: Inputs.OCCT.LoadStepToDocDto): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
         loadGltfToDoc(inputs: Inputs.OCCT.LoadGltfToDocDto): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
         loadObjToDoc(inputs: Inputs.OCCT.LoadObjToDocDto): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
-        setDocLabelColor(inputs: Inputs.OCCT.SetDocLabelColorDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<boolean>;
-        setDocLabelName(inputs: Inputs.OCCT.SetDocLabelNameDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<boolean>;
+        setDocLabelColor(inputs: Inputs.OCCT.SetDocLabelColorDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        setDocLabelName(inputs: Inputs.OCCT.SetDocLabelNameDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        setDocLabelColors(inputs: Inputs.OCCT.SetDocLabelColorsDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        setDocLabelNames(inputs: Inputs.OCCT.SetDocLabelNamesDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        createPmiShape(inputs: Inputs.OCCT.PmiShapeDto): Promise<Inputs.OCCT.PmiShapeDto>;
+        createPmiDimension(inputs: Inputs.OCCT.PmiDimensionDto): Promise<Inputs.OCCT.PmiDimensionDto>;
+        createPmiDatum(inputs: Inputs.OCCT.PmiDatumDto): Promise<Inputs.OCCT.PmiDatumDto>;
+        createPmiTolerance(inputs: Inputs.OCCT.PmiToleranceDto): Promise<Inputs.OCCT.PmiToleranceDto>;
+        addDocumentPmi(inputs: Inputs.OCCT.AddDocumentPmiDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
+        removeDocumentPmi(inputs: Inputs.OCCT.RemoveDocumentPmiDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Inputs.OCCT.TDocStdDocumentPointer>;
         exportDocumentToStep(inputs: Inputs.OCCT.ExportDocumentToStepDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Uint8Array>;
         exportDocumentToGltf(inputs: Inputs.OCCT.ExportDocumentToGltfDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Uint8Array>;
         exportDocumentToGltfWithDraco(inputs: Inputs.OCCT.ExportDocumentToGltfWithDracoDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Uint8Array>;
@@ -12558,6 +14427,7 @@ declare namespace Bit {
         getLabelInfo(inputs: Inputs.OCCT.DocumentLabelQueryDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.LabelInfo>;
         getAssemblyHierarchy(inputs: Inputs.OCCT.DocumentQueryDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.AssemblyHierarchyResult>;
         getDocumentPmi(inputs: Inputs.OCCT.DocumentQueryDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.DocumentPmi>;
+        getDocumentAnnotations(inputs: Inputs.OCCT.DocumentAnnotationsDto<Inputs.OCCT.TDocStdDocumentPointer>): Promise<Models.OCCT.DocumentAnnotations>;
     }
     declare class OCCTBooleans {
         private readonly occWorkerManager;
@@ -12623,6 +14493,49 @@ declare namespace Bit {
         makeDraftWithHistory(inputs: Inputs.OCCT.MakeDraftDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
         makeDraftToShape(inputs: Inputs.OCCT.MakeDraftToShapeDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
         makeDraftToShapeWithHistory(inputs: Inputs.OCCT.MakeDraftToShapeDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
+    }
+    declare class OCCTFabrication {
+        readonly sheetMetal: OCCTSheetMetal;
+    }
+    declare class OCCTSheetMetalCreate {
+        private readonly occWorkerManager;
+        bendTableRow(inputs: Inputs.OCCT.SheetMetalBendTableRowDto): Promise<Inputs.OCCT.SheetMetalBendTableRowDto>;
+        flangeSegment(inputs: Inputs.OCCT.SheetMetalFlangeSegmentDto): Promise<Inputs.OCCT.SheetMetalFlangeSegmentDto>;
+    }
+    declare class OCCTSheetMetal {
+        private readonly occWorkerManager;
+        readonly create: OCCTSheetMetalCreate;
+        plate(inputs: Inputs.OCCT.SheetMetalPlateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        contour(inputs: Inputs.OCCT.SheetMetalContourDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        loft(inputs: Inputs.OCCT.SheetMetalLoftDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        sweep(inputs: Inputs.OCCT.SheetMetalSweepDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        flange(inputs: Inputs.OCCT.SheetMetalFlangeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        flanges(inputs: Inputs.OCCT.SheetMetalFlangesDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        hem(inputs: Inputs.OCCT.SheetMetalHemDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        bend(inputs: Inputs.OCCT.SheetMetalBendDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        lance(inputs: Inputs.OCCT.SheetMetalLanceDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        join(inputs: Inputs.OCCT.SheetMetalJoinDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        closeCorner(inputs: Inputs.OCCT.SheetMetalCloseCornerDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        rip(inputs: Inputs.OCCT.SheetMetalRipDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        ripEdge(inputs: Inputs.OCCT.SheetMetalRipEdgeDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSEdgePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        tab(inputs: Inputs.OCCT.SheetMetalTabDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        cut(inputs: Inputs.OCCT.SheetMetalCutDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        roundCorners(inputs: Inputs.OCCT.SheetMetalRoundCornersDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        transform(inputs: Inputs.OCCT.SheetMetalTransformDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        form(inputs: Inputs.OCCT.SheetMetalFormDto<Inputs.OCCT.TopoDSShapePointer, Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        gusset(inputs: Inputs.OCCT.SheetMetalGussetDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        check(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetCheckReport>;
+        regionNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        bendNames(inputs: Inputs.OCCT.SheetMetalPartDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string[]>;
+        insideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        outsideFace(inputs: Inputs.OCCT.SheetMetalRegionDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        insideEdgeNearest(inputs: Inputs.OCCT.SheetMetalEdgeNearestDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        insideEdgeToward(inputs: Inputs.OCCT.SheetMetalEdgeTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        endFaceToward(inputs: Inputs.OCCT.SheetMetalEndFaceTowardDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        edgeBetween(inputs: Inputs.OCCT.SheetMetalEdgeBetweenDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSEdgePointer>;
+        facesOfRole(inputs: Inputs.OCCT.SheetMetalRoleDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSFacePointer[]>;
+        colorByKind(inputs: Inputs.OCCT.SheetMetalColorByKindDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SheetPart<Inputs.OCCT.TopoDSShapePointer>>;
+        bendLines(inputs: Inputs.OCCT.SheetMetalBendLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSWirePointer[]>;
     }
     declare class OCCTFeatures {
         private readonly occWorkerManager;
@@ -12728,13 +14641,19 @@ declare namespace Bit {
         saveShapeSvgAndReturn(inputs: Inputs.OCCT.SaveSvgDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
         private downloadObj;
         private downloadFile;
+        svgLayer(inputs: Inputs.OCCT.SvgLayerDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.SvgLayerDto<Inputs.OCCT.TopoDSShapePointer>>;
+        svgCreate(inputs: Inputs.OCCT.SvgLayersDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
+        saveShapeDxf(inputs: Inputs.OCCT.SaveDxfDto<Inputs.OCCT.TopoDSShapePointer>): Promise<void>;
+        saveShapeDxfAndReturn(inputs: Inputs.OCCT.SaveDxfDto<Inputs.OCCT.TopoDSShapePointer>): Promise<string>;
         fileLengthUnit(inputs: Inputs.OCCT.FileLengthUnitDto): Promise<Inputs.Base.unitOfLengthEnum | undefined>;
         loadStl(inputs: Inputs.OCCT.LoadStlDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         loadBrep(inputs: Inputs.OCCT.LoadBrepDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         loadBrepBinary(inputs: Inputs.OCCT.LoadBrepBinaryDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
-        shapeToDxfPaths(inputs: Inputs.OCCT.ShapeToDxfPathsDto<Inputs.OCCT.TopoDSShapePointer>): Promise<IO.DxfPathDto[]>;
-        dxfPathsWithLayer(inputs: Inputs.OCCT.DxfPathsWithLayerDto): Promise<IO.DxfPathsPartDto>;
+        shapeToDxfPaths(inputs: Inputs.OCCT.ShapeToDxfPathsDto<Inputs.OCCT.TopoDSShapePointer>): Promise<IO.DrawingPathDto[]>;
+        dxfPathsWithLayer(inputs: Inputs.OCCT.DxfPathsWithLayerDto): Promise<IO.DrawingPartDto>;
         dxfCreate(inputs: Inputs.OCCT.DxfPathsPartsListDto): Promise<string>;
+        loadDxf(inputs: Inputs.OCCT.LoadDxfDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        loadDxfStructured(inputs: Inputs.OCCT.LoadDxfDto): Promise<Inputs.OCCT.DxfShapesResult<Inputs.OCCT.TopoDSShapePointer>>;
         convertStepToGltf(inputs: Inputs.OCCT.ConvertStepToGltfDto): Promise<Uint8Array>;
         convertStepToGltfAdvanced(inputs: Inputs.OCCT.ConvertStepToGltfAdvancedDto): Promise<Uint8Array>;
         convertStepToGltfWithDraco(inputs: Inputs.OCCT.ConvertStepToGltfWithDracoDto): Promise<Uint8Array>;
@@ -12762,6 +14681,8 @@ declare namespace Bit {
         readonly path: OCCTPath;
         readonly sketch: OCCTSketch;
         readonly parts: OCCTParts;
+        readonly fabrication: OCCTFabrication;
+        readonly patterns: OCCTPatterns;
         readonly svg: OCCTSVG;
         readonly design: OCCTDesign;
         readonly recipes: OCCTRecipes;
@@ -12821,6 +14742,8 @@ declare namespace Bit {
         makeThickSolidSimpleWithHistory(inputs: Inputs.OCCT.ThisckSolidSimpleDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
         makeThickSolidByJoin(inputs: Inputs.OCCT.ThickSolidByJoinDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
         makeThickSolidByJoinWithHistory(inputs: Inputs.OCCT.ThickSolidByJoinDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithHistory<Inputs.OCCT.TopoDSShapePointer>>;
+        thickenPlanarShell(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        thickenPlanarShellWithReport(inputs: Inputs.OCCT.ThickenPlanarShellDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithPlanarThickeningReport<Inputs.OCCT.TopoDSShapePointer>>;
         slice(inputs: Inputs.OCCT.SliceDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
         sliceInStepPattern(inputs: Inputs.OCCT.SliceInStepPatternDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
         sectionWires(inputs: Inputs.OCCT.SectionWiresDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSWirePointer[]>;
@@ -12828,9 +14751,11 @@ declare namespace Bit {
         splitByFrame(inputs: Inputs.OCCT.SplitByFrameDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.SplitByFrameResult<Inputs.OCCT.TopoDSCompoundPointer>>;
         sectionByFrames(inputs: Inputs.OCCT.SectionByFramesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer[][]>;
         cutByFrames(inputs: Inputs.OCCT.CutByFramesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer[]>;
+        hatchedSectionByFrame(inputs: Inputs.OCCT.HatchedSectionByFrameDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HatchedSection<Inputs.OCCT.TopoDSShapePointer>>;
         splitFaceByWires(inputs: Inputs.OCCT.SplitFaceByWiresDto<Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSWirePointer | Inputs.OCCT.TopoDSEdgePointer>): Promise<Inputs.OCCT.TopoDSFacePointer[]>;
         offset3DWire(inputs: Inputs.OCCT.Offset3DWireDto<Inputs.OCCT.TopoDSWirePointer>): Promise<Inputs.OCCT.TopoDSWirePointer>;
         hiddenLines(inputs: Inputs.OCCT.HiddenLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HiddenLinesResult<Inputs.OCCT.TopoDSCompoundPointer>>;
+        hiddenLinesByKind(inputs: Inputs.OCCT.HiddenLinesDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.HiddenLinesByKindResult<Inputs.OCCT.TopoDSCompoundPointer>>;
     }
     declare class OCCTBearingsAnsi {
         private readonly occWorkerManager;
@@ -12850,10 +14775,16 @@ declare namespace Bit {
         private readonly occWorkerManager;
         socketHeadCapScrew(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.AnsiSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flatHeadScrew(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.AnsiFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexBolt(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexBoltWithRoles(inputs: Inputs.OCCT.AnsiHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeBolt(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeBoltWithRoles(inputs: Inputs.OCCT.AnsiFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexNut(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexNutWithRoles(inputs: Inputs.OCCT.AnsiHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeNut(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeNutWithRoles(inputs: Inputs.OCCT.AnsiFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         washer(inputs: Inputs.OCCT.AnsiWasherDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         washerWithRoles(inputs: Inputs.OCCT.AnsiWasherDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         setScrew(inputs: Inputs.OCCT.AnsiSetScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
@@ -12870,10 +14801,16 @@ declare namespace Bit {
         private readonly occWorkerManager;
         socketHeadCapScrew(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         socketHeadCapScrewWithRoles(inputs: Inputs.OCCT.IsoSocketHeadCapScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flatHeadScrew(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flatHeadScrewWithRoles(inputs: Inputs.OCCT.IsoFlatHeadScrewDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexBolt(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexBoltWithRoles(inputs: Inputs.OCCT.IsoHexBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeBolt(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeBoltWithRoles(inputs: Inputs.OCCT.IsoFlangeBoltDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         hexNut(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         hexNutWithRoles(inputs: Inputs.OCCT.IsoHexNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
+        flangeNut(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+        flangeNutWithRoles(inputs: Inputs.OCCT.IsoFlangeNutDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         washer(inputs: Inputs.OCCT.IsoWasherDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
         washerWithRoles(inputs: Inputs.OCCT.IsoWasherDto): Promise<Models.OCCT.ShapeWithRoles<Inputs.OCCT.TopoDSShapePointer>>;
         setScrew(inputs: Inputs.OCCT.IsoSetScrewDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
@@ -12983,6 +14920,33 @@ declare namespace Bit {
     declare class OCCTPath {
         private readonly occWorkerManager;
         shapeFromPath(inputs: Inputs.OCCT.ShapeFromPathDto): Promise<Inputs.OCCT.TopoDSShapePointer>;
+    }
+    declare class OCCTPatterns {
+        readonly voronoi: OCCTVoronoi;
+    }
+    declare class OCCTVoronoi {
+        private readonly occWorkerManager;
+        cells2d(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        cells2dWithReport(inputs: Inputs.OCCT.VoronoiCells2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        cells3d(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        cells3dWithReport(inputs: Inputs.OCCT.VoronoiCells3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        delaunay2d(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        delaunay2dWithReport(inputs: Inputs.OCCT.VoronoiDelaunay2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        perforate(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSFacePointer>;
+        perforateWithReport(inputs: Inputs.OCCT.VoronoiPerforateDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithPerforationReport<Inputs.OCCT.TopoDSFacePointer>>;
+        frames3d(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        frames3dWithReport(inputs: Inputs.OCCT.VoronoiFrames3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFramesReport<Inputs.OCCT.TopoDSCompoundPointer>>;
+        beams2d(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        beams2dWithReport(inputs: Inputs.OCCT.VoronoiBeams2dDto<Inputs.OCCT.TopoDSFacePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport2d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        beams3d(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompoundPointer>;
+        beams3dWithReport(inputs: Inputs.OCCT.VoronoiBeams3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiBeamsReport3d<Inputs.OCCT.TopoDSCompoundPointer>>;
+        foam(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSSolidPointer>;
+        foamWithReport(inputs: Inputs.OCCT.VoronoiFoamDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.ShapeWithVoronoiFoamReport<Inputs.OCCT.TopoDSSolidPointer>>;
+        compSolid(inputs: Inputs.OCCT.VoronoiCompSolidDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.OCCT.TopoDSCompSolidPointer>;
+        seeds2d(inputs: Inputs.OCCT.VoronoiSeeds2dDto<Inputs.OCCT.TopoDSFacePointer, Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        seeds3d(inputs: Inputs.OCCT.VoronoiSeeds3dDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Inputs.Base.Point3[]>;
+        affector(inputs: Inputs.OCCT.VoronoiAffectorDto<Inputs.OCCT.TopoDSShapePointer>): Promise<Models.OCCT.VoronoiAffector<Inputs.OCCT.TopoDSShapePointer>>;
+        field(inputs: Inputs.OCCT.VoronoiFieldDto<Inputs.OCCT.TopoDSShapePointer>): Promise<number[]>;
     }
     declare class OCCTRecipes {
         private readonly occWorkerManager;
@@ -13484,6 +15448,12 @@ declare namespace Bit {
         optionsSimple(inputs: Inputs.Draw.DrawBasicGeometryOptions): Inputs.Draw.DrawBasicGeometryOptions;
         optionsFrame(inputs: Inputs.Draw.DrawFrameOptions): Inputs.Draw.DrawFrameOptions;
         optionsOcctShape(inputs: Inputs.Draw.DrawOcctShapeOptions): Inputs.Draw.DrawOcctShapeOptions;
+        optionsOcctSheet(inputs: Inputs.Draw.DrawOcctSheetOptions): Inputs.Draw.DrawOcctSheetOptions;
+        optionsOcctDocument(inputs: Inputs.Draw.DrawOcctDocumentOptions): Inputs.Draw.DrawOcctDocumentOptions;
+        optionsMeshing(inputs: Inputs.Draw.DrawMeshingOptions): Inputs.Draw.DrawMeshingOptions;
+        optionsEdges(inputs: Inputs.Draw.DrawEdgesOptions): Inputs.Draw.DrawEdgesOptions;
+        optionsAnnotations(inputs: Inputs.Draw.DrawAnnotationsOptions): Inputs.Draw.DrawAnnotationsOptions;
+        optionsHatchedSection(inputs: Inputs.Draw.DrawHatchedSectionOptions): Inputs.Draw.DrawHatchedSectionOptions;
         optionsRecipeMeshes(inputs: Inputs.Draw.DrawRecipeMeshesOptions): Inputs.Draw.DrawRecipeMeshesOptions;
         setRecipeElementsVisible(inputs: Inputs.Draw.RecipeElementsVisibilityDto<pc.Entity>): void;
         setRecipeElementsColour(inputs: Inputs.Draw.RecipeElementsColourDto<pc.Entity>): void;
@@ -13597,6 +15567,9 @@ declare namespace Bit {
         readonly dates: Dates;
         readonly engineering: Engineering;
         readonly recipes: Recipes;
+        private checked;
+        get settings(): BitbybitSettings;
+        set settings(settings: BitbybitSettings);
         constructor();
     }
     declare class Color {
@@ -13671,6 +15644,7 @@ declare namespace Bit {
     }
     declare class Engineering {
         readonly mechanical: EngineeringMechanical;
+        readonly sheetMetal: EngineeringSheetMetal;
         constructor();
     }
     declare class EngineeringBearingsAnsi {
@@ -13689,16 +15663,22 @@ declare namespace Bit {
     declare class EngineeringFastenersAnsi {
         clearanceHole(inputs: Inputs.Engineering.AnsiClearanceHoleDto): number;
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): SocketHeadCapScrewSizes;
+        flatHeadScrewSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlatHeadScrewSizes;
         hexBoltSizes(inputs: Inputs.Engineering.AnsiHexBoltSizesDto): HexBoltSizes;
+        flangeBoltSizes(inputs: Inputs.Engineering.AnsiFlangeBoltSizesDto): FlangeBoltSizes;
         hexNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): HexNutSizes;
+        flangeNutSizes(inputs: Inputs.Engineering.AnsiSizeDto): FlangeNutSizes;
         washerSizes(inputs: Inputs.Engineering.AnsiWasherSizesDto): WasherSizes;
         setScrewSizes(inputs: Inputs.Engineering.AnsiSetScrewSizesDto): SetScrewSizes;
     }
     declare class EngineeringFastenersIso {
         clearanceHole(inputs: Inputs.Engineering.IsoClearanceHoleDto): number;
         socketHeadCapScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): SocketHeadCapScrewSizes;
+        flatHeadScrewSizes(inputs: Inputs.Engineering.IsoSizeDto): FlatHeadScrewSizes;
         hexBoltSizes(inputs: Inputs.Engineering.IsoHexBoltSizesDto): HexBoltSizes;
+        flangeBoltSizes(inputs: Inputs.Engineering.IsoFlangeBoltSizesDto): FlangeBoltSizes;
         hexNutSizes(inputs: Inputs.Engineering.IsoSizeDto): HexNutSizes;
+        flangeNutSizes(inputs: Inputs.Engineering.IsoFlangeNutSizesDto): FlangeNutSizes;
         washerSizes(inputs: Inputs.Engineering.IsoSizeDto): WasherSizes;
         setScrewSizes(inputs: Inputs.Engineering.IsoSetScrewSizesDto): SetScrewSizes;
         chamferedWasherSizes(inputs: Inputs.Engineering.IsoSizeDto): ChamferedWasherSizes;
@@ -13798,6 +15778,26 @@ declare namespace Bit {
         readonly ansi: EngineeringThreadsAnsi;
         constructor();
     }
+    declare class EngineeringBendsDin {
+        kFactor(inputs: Inputs.Engineering.DinKFactorDto): number;
+        kFactorOfCompensation(inputs: Inputs.Engineering.DinKFactorOfCompensationDto): number;
+        flangeLength(inputs: Inputs.Engineering.DinFlangeLengthDto): number;
+    }
+    declare class EngineeringBends {
+        readonly din: EngineeringBendsDin;
+        constructor();
+        bendSizes(inputs: Inputs.Engineering.BendSizesDto): BendSizes;
+        kFactorOfAllowance(inputs: Inputs.Engineering.KFactorOfAllowanceDto): number;
+        kFactorOfDeduction(inputs: Inputs.Engineering.KFactorOfDeductionDto): number;
+        jogRise(inputs: Inputs.Engineering.JogRiseDto): number;
+        flangeSection(inputs: Inputs.Engineering.FlangeSectionDto): FlangeSection;
+        hemSection(inputs: Inputs.Engineering.HemSectionDto): FlangeSection;
+        foldSection(inputs: Inputs.Engineering.FoldSectionDto): FoldSection;
+    }
+    declare class EngineeringSheetMetal {
+        readonly bends: EngineeringBends;
+        constructor();
+    }
     declare class Frame {
         private readonly vector;
         private readonly math;
@@ -13880,11 +15880,19 @@ declare namespace Bit {
     declare const RED_OFFSET = 0;
     declare const GREEN_OFFSET = 8;
     declare const BLUE_OFFSET = 4;
+    declare const HEX_LEAD = 16777216;
+    declare const RED_PLACE = 65536;
+    declare const GREEN_PLACE = 256;
     declare function hexChannels(text: string): [
         number,
         number,
         number
     ] | undefined;
+    declare function hexOfChannels(channels: readonly [
+        number,
+        number,
+        number
+    ]): string;
     declare function hslChannels(hue: number, saturation: number, lightness: number): [
         number,
         number,
@@ -13892,7 +15900,94 @@ declare namespace Bit {
     ];
     declare function srgbToLinear(channel: number): number;
     declare function linearToSrgb(channel: number): number;
+    declare const CHANNEL_MAX = 255;
+    declare const PERCENT = 100;
+    declare const RGB_CHANNELS = 3;
+    declare const RGB_WITH_ALPHA = 4;
+    declare const SHORT_HEX_DIGITS = 3;
+    declare const SHORT_HEX_WITH_ALPHA_DIGITS = 4;
+    declare const LONG_HEX_DIGITS = 6;
+    declare const LONG_HEX_WITH_ALPHA_DIGITS = 8;
+    declare const CSS_NAMED_COLORS: ReadonlyMap<string, string>;
+    declare function cssColorHex(text: string): string | undefined;
+    declare const HERMITE_THIRD: number;
+    declare const FIT_SAMPLES = 8;
+    declare const FLATNESS_SHARES: number[];
+    declare const DEEPEST_SPLIT = 18;
+    declare const HALF = 0.5;
     type Point3 = Inputs.Base.Point3;
+    interface CubicPiece {
+        readonly start: Point3;
+        readonly control1: Point3;
+        readonly control2: Point3;
+        readonly end: Point3;
+    }
+    interface PointAndTangent {
+        readonly point: Point3;
+        readonly tangent: Point3;
+    }
+    interface PiecesBounds {
+        readonly min: Point3;
+        readonly max: Point3;
+    }
+    declare const bezierPointAndTangent: (piece: BezierPiece, parameter: number) => PointAndTangent;
+    declare const bezierPoint: (piece: BezierPiece, parameter: number) => Point3;
+    declare const cubicsOfPiece: (piece: BezierPiece, tolerance: number, budget?: WorkBudget) => CubicPiece[];
+    declare const samplesOfPiece: (piece: BezierPiece, tolerance: number, budget?: WorkBudget) => Point3[];
+    declare const bezierPiecesBounds: (pieces: readonly BezierPiece[], tolerance: number, budget?: WorkBudget) => PiecesBounds;
+    declare const QUARTER_TURN: number;
+    declare const BULGE_TURN_SHARE = 4;
+    declare const PIECE_SLACK = 1e-9;
+    declare const LEAST_RELATIVE_TOLERANCE = 1e-9;
+    declare const FRAME_AXES: readonly number[];
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface EllipseFrame {
+        readonly center: Point3;
+        readonly xAxis: Vec3;
+        readonly yAxis: Vec3;
+    }
+    interface ConicArc {
+        readonly frame: EllipseFrame;
+        readonly start: number;
+        readonly sweep: number;
+    }
+    declare const angleWithinTurn: (angle: number, turn: number) => number;
+    declare const ellipseFramePoint: (frame: EllipseFrame, angle: number) => Point3;
+    declare const conicArcOfEllipseArc: (arc: EllipseArc2) => ConicArc;
+    declare const conicArcSamples: (arc: ConicArc, tolerance: number, budget?: WorkBudget) => Point3[];
+    declare const conicArcAsNurbs: (arc: ConicArc) => NurbsCurveForm;
+    declare const bulgeArcOf: (start: Point3, end: Point3, bulge: number) => ConicArc;
+    declare const bulgeOfSweep: (sweep: number) => number;
+    declare const conicArcExtremes: (arc: ConicArc, axes?: readonly number[]) => Point3[];
+    declare const principalArcOf: (arc: ConicArc) => ConicArc;
+    type Point3 = Inputs.Base.Point3;
+    interface NurbsCurveForm {
+        readonly degree: number;
+        readonly points: readonly Point3[];
+        readonly weights: readonly number[];
+        readonly knots: readonly number[];
+    }
+    interface BezierPiece {
+        readonly points: readonly Point3[];
+        readonly weights: readonly number[];
+    }
+    declare const clampedUniformKnots: (pointCount: number, degree: number) => number[];
+    declare const periodicUniformForm: (points: readonly Point3[], weights: readonly number[], degree: number) => NurbsCurveForm;
+    declare const insertKnot: (form: NurbsCurveForm, parameter: number, times?: number) => NurbsCurveForm;
+    declare const clampedForm: (form: NurbsCurveForm) => NurbsCurveForm;
+    declare const bezierPiecesOf: (form: NurbsCurveForm, budget?: WorkBudget) => BezierPiece[];
+    declare const isRationalPiece: (piece: BezierPiece) => boolean;
+    type Point3 = Inputs.Base.Point3;
+    type Homogeneous = [
+        number,
+        number,
+        number,
+        number
+    ];
+    declare const liftedPoint: (point: Point3, weight: number) => Homogeneous;
+    declare const projectedPoint: (point: Homogeneous) => Point3;
+    declare const blendedPoint: (from: Homogeneous, to: Homogeneous, share: number) => Homogeneous;
     declare const expandedKnots: (knots: readonly number[], multiplicities: readonly number[]) => number[];
     declare const knotDomain: (degree: number, knots: readonly number[]) => [
         number,
@@ -13910,55 +16005,663 @@ declare namespace Bit {
     type Point3 = Inputs.Base.Point3;
     declare const refinedSurfaceMesh: (uv: readonly Point2[], positions: readonly Point3[], loops: readonly (readonly number[])[], pointAt: (u: number, v: number) => Point3) => RefinedSurfaceMesh;
     declare function crc32(data: Uint8Array): number;
-    declare class DxfGenerator {
-        private entityHandle;
-        private colorFormat;
-        private acadVersion;
-        generateDxf(dxfInputs: Inputs.IO.DxfModelDto): string;
-        private generateHeader;
-        private unitHeader;
-        private generateTables;
-        private generateLineTypeTable;
-        private generateStyleTable;
-        private generateVportTable;
-        private generateViewTable;
-        private generateUcsTable;
-        private generateAppidTable;
-        private generateDimstyleTable;
-        private generateBlocks;
-        private generateLayerTable;
-        private generateEntities;
-        private generateSegmentEntity;
-        private isLineSegment;
-        private isArcSegment;
-        private isCircleSegment;
-        private isPolylineSegment;
-        private isSplineSegment;
-        private generateLineEntity;
-        private generateCircleEntity;
-        private generateArcEntity;
-        private generatePolylineEntity;
-        private generateSplineEntity;
-        private isClosedPolyline;
-        private getNextHandle;
-        private convertColorToDxf;
-        private rgbToAciColorIndex;
+    declare const writerBudgetOf: (parts: readonly DrawingPart[]) => WorkBudget;
+    declare const ARROW_WIDTH_SHARE: number;
+    declare const TEXT_GAP_SHARE: number;
+    declare const EXTENSION_GAP_SHARE: number;
+    declare const EXTENSION_OVERSHOOT_SHARE: number;
+    declare const ARROWS_INSIDE_ROOM: number;
+    declare const ARROW_TAIL_SHARE: number;
+    declare const ARC_TOLERANCE_SHARE: number;
+    declare const MOST_DECIMAL_PLACES = 15;
+    declare const TOLERANCE_DECIMAL_PLACES = 6;
+    declare const UPRIGHT_SLACK = 1e-9;
+    declare const DIAMETER_SIGN = "\u2300";
+    declare const RADIUS_SIGN = "R";
+    declare const DEGREE_SIGN = "\u00B0";
+    declare const PLUS_MINUS_SIGN = "\u00B1";
+    declare const dimensionExtentOf: (dimension: Resolved.IO.DrawingDimensionDto) => Inputs.IO.DrawingExtentDto;
+    declare const dimensionPictureOf: (dimension: Resolved.IO.DrawingDimensionDto) => Inputs.IO.DrawingDimensionPictureDto;
+    type Point2 = Inputs.Base.Point2;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    declare const ocsAxesOf: (normal: Vec3) => FrameAxes;
+    declare const circleArcOf: (segment: DrawingCircle | DrawingArc) => ConicArc;
+    declare const ellipseArcOf: (segment: DrawingEllipse) => ConicArc;
+    declare const pointsMeet: (a: Point2 | undefined, b: Point2) => boolean;
+    declare const meetsReversed: (end: Point2 | undefined, start: Point2, finish: Point2) => boolean;
+    declare const polylineSpans: (polyline: DrawingPolyline) => number;
+    declare const polylineSpanEnd: (polyline: DrawingPolyline, span: number) => Point3;
+    declare const bulgeArcOfSpan: (polyline: DrawingPolyline, span: number) => ConicArc | undefined;
+    declare const segmentSamples: (segment: DrawingSpline | DrawingEllipse, tolerance: number, budget?: WorkBudget) => readonly Point3[];
+    declare const drawingBounds: (parts: readonly DrawingPart[], tolerance: number, budget?: WorkBudget) => DrawingBounds | undefined;
+    declare const drawingSize: (bounds: DrawingBounds | undefined, axes?: number) => number;
+    declare const patternUnitOf: (bounds: DrawingBounds | undefined) => number;
+    type Point2 = Inputs.Base.Point2;
+    type Segment2 = Inputs.Base.Segment2;
+    declare const hatchOutlinesOf: (hatch: DrawingHatch, tolerance: number, budget?: WorkBudget) => Point2[][];
+    declare const clippedHatchLinesOf: (hatch: DrawingHatch, tolerance: number, property: string, budget?: WorkBudget) => Segment2[];
+    declare const hatchFamiliesOf: (hatch: DrawingHatch) => DrawingHatchFamily[];
+    declare const hatchLinesOf: (hatch: DrawingHatch, tolerance: number, property: string, budget?: WorkBudget) => Segment2[];
+    declare const drawingLoopsOf: (paths: readonly DrawingPath[], tolerance: number, budget?: WorkBudget) => DrawingLoop[];
+    declare const isDrawable: (value: unknown) => value is number;
+    declare const finiteNumber: (value: unknown, property: string) => number;
+    declare const positiveNumber: (value: unknown, property: string) => number;
+    declare const segmentKindOf: (segment: unknown) => DrawingSegment["kind"] | undefined;
+    declare const drawingPathOf: (path: Inputs.IO.DrawingPathDto | undefined, property: string) => DrawingPath;
+    declare const drawingTextOf: (text: unknown, property: string) => DrawingText;
+    declare const drawingHatchOf: (hatch: unknown, property: string) => DrawingHatch;
+    declare const drawingPartsOf: (parts: readonly unknown[] | undefined, property: string) => DrawingPart[];
+    declare const scaledDrawingParts: (parts: readonly unknown[] | undefined, factor: unknown, property: string) => Inputs.IO.DrawingPartDto[];
+    type Point3 = Inputs.Base.Point3;
+    declare const textInked: (text: DrawingText) => boolean;
+    declare const textStartOf: (text: DrawingText) => Point3;
+    declare const textEndOf: (text: DrawingText) => Point3;
+    declare const textCornersOf: (text: DrawingText) => Point3[];
+    declare const textStrokesOf: (text: DrawingText) => Point3[][];
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface DrawingLine {
+        readonly kind: "line";
+        readonly start: Point3;
+        readonly end: Point3;
     }
-    declare const DXF_FIRST_ENTITY_HANDLE = 256;
+    interface DrawingCircle {
+        readonly kind: "circle";
+        readonly center: Point3;
+        readonly radius: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingArc {
+        readonly kind: "arc";
+        readonly center: Point3;
+        readonly radius: number;
+        readonly startAngle: number;
+        readonly endAngle: number;
+        readonly startDegrees: number;
+        readonly endDegrees: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingPolyline {
+        readonly kind: "polyline";
+        readonly points: readonly Point3[];
+        readonly bulges: readonly number[];
+        readonly closed: boolean;
+        readonly planar: boolean;
+    }
+    interface DrawingEllipse {
+        readonly kind: "ellipse";
+        readonly center: Point3;
+        readonly majorAxis: Vec3;
+        readonly ratio: number;
+        readonly start: number;
+        readonly end: number;
+        readonly normal: Vec3;
+    }
+    interface DrawingSpline {
+        readonly kind: "spline";
+        readonly curve: NurbsCurveForm;
+    }
+    type DrawingSegment = DrawingLine | DrawingCircle | DrawingArc | DrawingPolyline | DrawingEllipse | DrawingSpline;
+    interface DrawingPath {
+        readonly segments: readonly DrawingSegment[];
+    }
+    type DrawingTextAnchor = "start" | "middle" | "end";
+    interface DrawingText {
+        readonly value: string;
+        readonly position: Point3;
+        readonly height: number;
+        readonly anchor: DrawingTextAnchor;
+        readonly rotation: number;
+        readonly rotationDegrees: number;
+        readonly widthFactor: number;
+        readonly width: number;
+    }
+    interface DrawingHatch {
+        readonly boundaries: readonly DrawingPath[];
+        readonly pattern: Inputs.IO.hatchPatternEnum;
+        readonly angle: number;
+        readonly spacing: number;
+    }
+    interface DrawingHatchFamily {
+        readonly turn: HatchFamilyTurn;
+        readonly angle: number;
+        readonly direction: Inputs.Base.Point2;
+        readonly across: Inputs.Base.Point2;
+        readonly phase: number;
+    }
+    interface DrawingLoop {
+        readonly points: readonly Inputs.Base.Point2[];
+        readonly bulges: readonly number[];
+    }
+    interface DrawingPart {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+        readonly lineWeight: number | undefined;
+        readonly paths: readonly DrawingPath[];
+        readonly texts: readonly DrawingText[];
+        readonly hatches: readonly DrawingHatch[];
+    }
+    interface DrawingBounds {
+        readonly min: Point3;
+        readonly max: Point3;
+    }
+    interface DrawingDimension {
+        readonly kind: Inputs.IO.dimensionKindEnum;
+        readonly start: Inputs.Base.Point2;
+        readonly end: Inputs.Base.Point2;
+        readonly direction: Inputs.Base.Vector2 | undefined;
+        readonly offset: number;
+        readonly sweep: number;
+        readonly text: string;
+        readonly textHeight: number;
+        readonly arrowLength: number;
+    }
+    interface DimensionLayout {
+        readonly lines: Inputs.Base.Point2[][];
+        readonly fills: Inputs.Base.Point2[][];
+        readonly text: DrawingText;
+    }
+    interface DimensionLine {
+        readonly from: Inputs.Base.Point2;
+        readonly to: Inputs.Base.Point2;
+        readonly arrowAtFrom: boolean;
+    }
+    interface TextInk {
+        readonly low: number;
+        readonly high: number;
+    }
+    declare const SAME_POINT = 1e-10;
+    declare const PERPENDICULAR_COSINE = 1e-9;
+    declare const FULL_TURN_DEGREES = 360;
+    declare const QUARTER_TURN_DEGREES = 90;
+    declare const ARBITRARY_AXIS_LIMIT: number;
+    declare const FORBIDDEN_LAYER_CHARACTERS: RegExp;
+    declare const FIRST_PRINTABLE_CODE = 32;
+    declare const DEFAULT_LAYER = "0";
+    declare const POINT_SIZES: number[];
+    declare const DEFAULT_SPLINE_DEGREE = 3;
+    declare const HIGHEST_SPLINE_DEGREE = 25;
+    declare const LARGEST_NUMBER = 1e+100;
+    declare const LEAST_WEIGHT = 1e-100;
+    declare const PATTERN_UNIT_SHARE: number;
+    declare const LEAST_TOLERANCE_SHARE = 0.000001;
+    declare const PLAN_AXES = 2;
+    declare const SPACE_AXES = 3;
+    declare const WRITER_WORK_PER_NUMBER: number;
+    declare const WRITER_WORK_FLOOR: number;
+    declare const WRITER_WORK_CEILING: number;
+    declare const NUMBERS_PER_PART = 1;
+    declare const NUMBERS_PER_TEXT = 8;
+    declare const NUMBERS_PER_CHARACTER = 64;
+    declare const NUMBERS_PER_HATCH = 4;
+    declare const LONGEST_TEXT = 2000;
+    declare const CONTROL_CHARACTER: RegExp;
+    declare const JOIN_DISTANCE = 1e-9;
+    declare const MOST_HATCH_LINES = 200000;
+    declare const LEAST_LOOP_CORNERS = 3;
+    type HatchFamilyTurn = 0 | typeof QUARTER_TURN_DEGREES;
+    declare const HATCH_FAMILIES: Readonly<Record<string, readonly (readonly [
+        HatchFamilyTurn,
+        number
+    ])[]>>;
+    declare const ANCHOR_SHARES: Readonly<Record<"start" | "middle" | "end", number>>;
+    declare const TEXT_ANCHORS: ReadonlySet<string>;
+    declare const NUMBERS_PER_VERTEX = 4;
+    declare const NUMBERS_PER_CURVE: Readonly<Record<"line" | "circle" | "arc" | "ellipse", number>>;
+    interface LineTypePattern {
+        readonly name: string;
+        readonly description: string;
+        readonly elements: readonly number[];
+    }
+    declare const LINE_TYPE_PATTERNS: Readonly<Record<string, LineTypePattern>>;
+    declare const dxfTextValue: (value: string) => string;
+    declare const writeText: (context: DxfEntityContext, text: DrawingText, style: DxfEntityStyle) => void;
+    declare const writeHatch: (context: DxfEntityContext, hatch: DrawingHatch, style: DxfEntityStyle, property: string) => void;
+    type Rgb = readonly [
+        number,
+        number,
+        number
+    ];
+    declare const ACI_PALETTE: readonly Rgb[];
+    declare const nearestAciIndex: (hex: string) => number;
+    declare const trueColorOf: (hex: string) => number;
+    interface DxfEntityStyle {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum | undefined;
+        readonly lineWeight: number | undefined;
+    }
+    interface DxfEntityContext {
+        readonly text: DxfText;
+        readonly version: DxfVersion;
+        readonly owner: string;
+        readonly colorFormat: "aci" | "truecolor";
+        readonly curveTolerance: number;
+        readonly measurement: DxfMeasurement;
+    }
+    declare const isModern: (context: DxfEntityContext) => boolean;
+    declare const openEntity: (context: DxfEntityContext, kind: string, style: DxfEntityStyle, owner?: string) => string;
+    declare const writeSegment: (context: DxfEntityContext, segment: DrawingSegment, style: DxfEntityStyle) => void;
+    declare const dxfTextOf: (data: unknown, property: string) => string;
+    declare class DxfGenerator {
+        generateDxf(model: Resolved.IO.DxfModelDto): string;
+    }
+    declare const planarTurnOf: (map: FrameAxes) => PlanarTurn | undefined;
+    declare const plainDxfText: (value: string) => string;
+    declare const readTextOf: (record: DxfEntityRecord) => ReadText | string | undefined;
+    declare const placedText: (text: ReadText, turn: PlanarTurn, map: FrameAxes) => ReadText;
+    declare const readHatchOf: (record: DxfEntityRecord, measurement: DxfMeasurement) => ReadHatch | string | undefined;
+    declare const placedHatch: (hatch: ReadHatch, turn: PlanarTurn, map: FrameAxes, isPlaced: boolean) => ReadHatch;
+    type DxfSegment = Inputs.IO.DrawingPathDto["segments"][number];
+    declare const conicSegmentDto: (conic: ReadConic) => DxfSegment | undefined;
+    declare const drawingDtoOf: (drawing: ReadDrawing) => Inputs.IO.DxfDrawingDto;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface PrincipalConic {
+        readonly center: Point3;
+        readonly normal: Vec3;
+        readonly major: Vec3;
+        readonly minor: number;
+        readonly start: number;
+        readonly end: number;
+    }
+    declare const translation: (offset: Vec3) => FrameAxes;
+    declare const scaling: (x: number, y: number, z: number) => FrameAxes;
+    declare const rotationAboutZ: (radians: number) => FrameAxes;
+    declare const positiveConic: (conic: ReadConic) => ReadConic;
+    declare const polylineSegments: (polyline: ReadPolyline) => ReadSegment[];
+    declare const mappedSegments: (map: FrameAxes, segment: ReadSegment) => ReadSegment[];
+    declare const principalConicOf: (conic: ReadConic) => PrincipalConic | undefined;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    declare const segmentWork: (segment: ReadSegment) => number;
+    declare const recordPointOf: (record: DxfEntityRecord, codes: readonly number[], fallback?: Point3) => Point3;
+    declare const recordNormalOf: (record: DxfEntityRecord) => Vec3;
+    declare const readSegmentsOf: (record: DxfEntityRecord) => OwnSegments;
+    type Point3 = Inputs.Base.Point3;
+    type Vec3 = Inputs.Base.Vector3;
+    interface DxfGroup {
+        readonly code: number;
+        readonly value: string;
+        readonly line: number;
+    }
+    interface DxfEntityRecord {
+        readonly type: string;
+        readonly groups: readonly DxfGroup[];
+        readonly vertices: readonly DxfEntityRecord[];
+    }
+    interface ReadLine {
+        readonly kind: "line";
+        readonly start: Point3;
+        readonly end: Point3;
+    }
+    interface ReadConic {
+        readonly kind: "conic";
+        readonly center: Point3;
+        readonly xAxis: Vec3;
+        readonly yAxis: Vec3;
+        readonly start: number;
+        readonly sweep: number;
+    }
+    interface ReadPolyline {
+        readonly kind: "polyline";
+        readonly points: readonly Point3[];
+        readonly bulges: readonly number[];
+        readonly closed: boolean;
+        readonly normal: Vec3;
+    }
+    interface ReadSpline {
+        readonly kind: "spline";
+        readonly curve: NurbsCurveForm;
+    }
+    interface ReadFitSpline {
+        readonly kind: "fit";
+        readonly points: readonly Point3[];
+        readonly startTangent: Vec3 | undefined;
+        readonly endTangent: Vec3 | undefined;
+        readonly closed: boolean;
+    }
+    type ReadSegment = ReadLine | ReadConic | ReadPolyline | ReadSpline | ReadFitSpline;
+    interface OwnSegments {
+        readonly segments: readonly ReadSegment[];
+        readonly work: number;
+        readonly flaw: string | undefined;
+        readonly skipped: string | undefined;
+    }
+    interface ReadStyle {
+        readonly layer: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+    }
+    interface PlanarTurn {
+        readonly scale: number;
+        readonly rotation: number;
+    }
+    interface ReadText {
+        readonly value: string;
+        readonly position: Point3;
+        readonly height: number;
+        readonly anchor: "start" | "middle" | "end";
+        readonly rotation: number;
+        readonly widthFactor: number;
+    }
+    interface ReadHatch {
+        readonly boundaries: readonly (readonly ReadSegment[])[];
+        readonly pattern: Inputs.IO.hatchPatternEnum;
+        readonly angle: number;
+        readonly spacing: number;
+        readonly simplified: boolean;
+    }
+    interface ReadEntity {
+        readonly style: ReadStyle;
+        readonly segments: readonly ReadSegment[];
+        readonly text?: ReadText;
+        readonly hatch?: ReadHatch;
+    }
+    interface ReadLayer {
+        readonly name: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+        readonly hidden: boolean;
+    }
+    interface ReadDrawing {
+        readonly version: string;
+        readonly unit: Inputs.Base.unitOfLengthEnum | undefined;
+        readonly layers: readonly ReadLayer[];
+        readonly entities: readonly ReadEntity[];
+        readonly warnings: readonly string[];
+    }
+    declare const BINARY_SENTINEL = "AutoCAD Binary DXF";
+    declare const QUOTED_LENGTH = 40;
+    declare const MAX_INSERT_DEPTH = 16;
+    declare const INSERT_WORK_PER_CHARACTER = 16;
+    declare const INSERT_WORK_FLOOR = 500000;
+    declare const INSERT_WORK_CEILING = 1000000;
+    declare const ENTITY_WORK = 2;
+    declare const COPY_WORK = 1;
+    declare const LINE_WORK = 2;
+    declare const CONIC_WORK = 2;
+    declare const MAX_SPLINE_DEGREE = 25;
+    declare const MAX_FIT_POINTS = 10000;
+    declare const MAX_LISTED_NAMES = 5;
+    declare const PAPER_SPACE = "1";
+    declare const FROZEN_FLAG = 1;
+    declare const XREF_FLAGS: number;
+    declare const PERIODIC_FLAG = 2;
+    declare const POLYFACE_FLAG = 64;
+    declare const MESH_FLAG = 16;
+    declare const SPLINE_FRAME_VERTEX_FLAG = 16;
+    declare const BY_BLOCK = 0;
+    declare const BY_LAYER = 256;
+    declare const BLACK = "#000000";
+    declare const BYTE = 255;
+    declare const RED_SHIFT = 16;
+    declare const GREEN_SHIFT = 8;
+    declare const DEGREES_PER_TURN = 360;
+    declare const SAME_SCALE = 1e-9;
+    declare const UNIT_CODES: ReadonlyMap<number, Inputs.Base.unitOfLengthEnum>;
+    declare const IMPERIAL_UNIT_CODES: ReadonlySet<number>;
+    declare const UNIT_NAMES: ReadonlyMap<number, string>;
+    declare const DRAWN_ENTITIES: Set<string>;
+    declare const Y_OFFSET = 10;
+    declare const Z_OFFSET = 20;
+    declare const GROUP: {
+        readonly name: 2;
+        readonly variable: 9;
+        readonly x: 10;
+        readonly y: 20;
+        readonly elevationZ: 30;
+        readonly otherX: 11;
+        readonly fitX: 11;
+        readonly startTangentX: 12;
+        readonly endTangentX: 13;
+        readonly controlX: 10;
+        readonly radius: 40;
+        readonly ratio: 40;
+        readonly knot: 40;
+        readonly weight: 41;
+        readonly startParameter: 41;
+        readonly endParameter: 42;
+        readonly bulge: 42;
+        readonly scaleX: 41;
+        readonly scaleY: 42;
+        readonly scaleZ: 43;
+        readonly columnStep: 44;
+        readonly rowStep: 45;
+        readonly startAngle: 50;
+        readonly rotation: 50;
+        readonly endAngle: 51;
+        readonly lineType: 6;
+        readonly layer: 8;
+        readonly color: 62;
+        readonly trueColor: 420;
+        readonly flags: 70;
+        readonly columns: 70;
+        readonly degree: 71;
+        readonly rows: 71;
+        readonly elevation: 38;
+        readonly space: 67;
+    };
+    declare const ANNOTATED_ENTITIES: Set<string>;
+    declare const ANNOTATION_GROUP: {
+        readonly text: 1;
+        readonly otherY: 21;
+        readonly height: 40;
+        readonly widthFactor: 41;
+        readonly patternScale: 41;
+        readonly edgeWeight: 42;
+        readonly baseX: 43;
+        readonly baseY: 44;
+        readonly offsetX: 45;
+        readonly offsetY: 46;
+        readonly dash: 49;
+        readonly patternAngle: 52;
+        readonly lineAngle: 53;
+        readonly solid: 70;
+        readonly justified: 72;
+        readonly edgeType: 72;
+        readonly hasBulge: 72;
+        readonly verticalJustified: 73;
+        readonly counterclockwise: 73;
+        readonly rational: 73;
+        readonly closedLoop: 73;
+        readonly periodic: 74;
+        readonly lineCount: 78;
+        readonly dashCount: 79;
+        readonly loopCount: 91;
+        readonly loopFlags: 92;
+        readonly vertexCount: 93;
+        readonly edgeDegree: 94;
+        readonly knotCount: 95;
+        readonly pointCount: 96;
+        readonly sources: 97;
+        readonly fitCount: 97;
+        readonly owner: 330;
+    };
+    declare const TEXT_JUSTIFIED: {
+        readonly left: 0;
+        readonly center: 1;
+        readonly right: 2;
+        readonly aligned: 3;
+        readonly middle: 4;
+        readonly fit: 5;
+    };
+    declare const TEXT_VERTICAL: {
+        readonly baseline: 0;
+        readonly bottom: 1;
+        readonly middle: 2;
+        readonly top: 3;
+    };
+    declare const MIDDLE_DROP_SHARE = 0.5;
+    declare const HATCH_EDGE: {
+        readonly line: 1;
+        readonly arc: 2;
+        readonly ellipse: 3;
+        readonly spline: 4;
+    };
+    declare const HATCH_POLYLINE_FLAG = 2;
+    declare const TEXT_CODES: RegExp;
+    declare const TEXT_CONTROLS: RegExp;
+    declare const SAME_TURN = 1e-9;
+    declare const SAME_ANGLE_DEGREES = 0.000001;
+    declare const readDxfDrawing: (text: string, includeHidden: boolean, annotated?: boolean) => ReadDrawing;
+    type DxfVersion = "AC1009" | "AC1015";
+    type DxfMeasurement = "imperial" | "metric";
+    declare const dxfMeasurementOf: (unit: string | undefined) => DxfMeasurement;
+    interface DxfLayerRow {
+        readonly name: string;
+        readonly color: string;
+        readonly lineType: Inputs.IO.lineTypeEnum;
+    }
+    interface DxfLayout {
+        readonly version: DxfVersion;
+        readonly colorFormat: "aci" | "truecolor";
+        readonly unit: string | undefined;
+        readonly bounds: DrawingBounds | undefined;
+        readonly layers: readonly DxfLayerRow[];
+        readonly lineTypes: readonly Inputs.IO.lineTypeEnum[];
+        readonly patternUnit: number;
+    }
+    interface DxfOwners {
+        readonly modelSpace: string;
+        readonly paperSpace: string;
+    }
+    declare const writeHeader: (text: DxfText, layout: DxfLayout) => number | undefined;
+    declare const writeClasses: (text: DxfText, layout: DxfLayout) => void;
+    declare const writeTables: (text: DxfText, layout: DxfLayout) => DxfOwners;
+    declare const writeBlocks: (text: DxfText, layout: DxfLayout, owners: DxfOwners) => void;
+    declare const writeObjects: (text: DxfText, layout: DxfLayout) => void;
+    interface DxfTextLimit {
+        readonly budget: WorkBudget;
+        readonly property: string;
+    }
+    declare const realText: (value: number) => string;
+    declare const encodedText: (value: string) => string;
+    declare class DxfText {
+        private readonly limit;
+        private readonly pieces;
+        private readonly encodedNames;
+        private handle;
+        constructor(firstHandle: number, limit?: DxfTextLimit);
+        get budget(): WorkBudget;
+        refuseWhenSpent(): void;
+        pair(code: string, value: string): void;
+        real(code: string, value: number): void;
+        point(codes: readonly [
+            number,
+            number,
+            number
+        ], point: readonly [
+            number,
+            number,
+            number
+        ]): void;
+        name(code: string, value: string): void;
+        nextHandle(): string;
+        peekHandle(): string;
+        reserve(code: string): number;
+        fill(slot: number, value: string): void;
+        joined(): string;
+        private tooLarge;
+    }
+    declare const dxfGroupsOf: (text: string) => DxfGroup[];
+    declare const recordsOf: (groups: readonly DxfGroup[]) => DxfEntityRecord[];
+    declare const numberIn: (group: DxfGroup) => number;
+    declare const valueOf: (record: DxfEntityRecord, code: number) => string | undefined;
+    declare const textOf: (record: DxfEntityRecord, code: number, fallback?: string) => string;
+    declare const numberOf: (record: DxfEntityRecord, code: number, fallback: number) => number;
+    declare const numbersOf: (record: DxfEntityRecord, code: number) => number[];
+    declare const decodedText: (value: string) => string;
+    declare const sectionsOf: (groups: readonly DxfGroup[]) => Map<string, DxfGroup[]>;
+    declare const headerGroupOf: (header: readonly DxfGroup[], name: string) => DxfGroup | undefined;
+    declare const DXF_FIRST_HANDLE = 32;
     declare const DXF_INSUNITS: Readonly<Record<string, string>>;
     declare const DXF_IMPERIAL_MEASUREMENT = "0";
     declare const DXF_METRIC_MEASUREMENT = "1";
-    declare class Dxf {
-        private dxfGenerator;
-        lineSegment(inputs: Inputs.IO.DxfLineSegmentDto): Inputs.IO.DxfLineSegmentDto;
-        arcSegment(inputs: Inputs.IO.DxfArcSegmentDto): Inputs.IO.DxfArcSegmentDto;
-        circleSegment(inputs: Inputs.IO.DxfCircleSegmentDto): Inputs.IO.DxfCircleSegmentDto;
-        polylineSegment(inputs: Inputs.IO.DxfPolylineSegmentDto): Inputs.IO.DxfPolylineSegmentDto;
-        splineSegment(inputs: Inputs.IO.DxfSplineSegmentDto): Inputs.IO.DxfSplineSegmentDto;
-        path(inputs: Inputs.IO.DxfPathDto): Inputs.IO.DxfPathDto;
-        pathsPart(inputs: Inputs.IO.DxfPathsPartDto): Inputs.IO.DxfPathsPartDto;
-        dxfCreate(inputs: Inputs.IO.DxfModelDto): string;
-    }
+    declare const DXF_HIGHEST_ASCII = 126;
+    declare const DXF_HEX_WIDTH = 4;
+    declare const DXF_VIEW_MARGIN = 1.1;
+    declare const DXF_VIEW_ASPECT = 1.5;
+    declare const DXF_KNOT_TOLERANCE = "0.0000001";
+    declare const DXF_FIXED_COLORS: readonly (readonly [
+        number,
+        number,
+        number
+    ])[];
+    declare const DXF_SHADES: number[];
+    declare const DXF_GRAYS: number[];
+    declare const DXF_HUE_STEP_DEGREES = 15;
+    declare const DXF_PURE_HUE_LIGHTNESS = 0.5;
+    declare const DXF_HUES = 24;
+    declare const DXF_PASTEL_SHARE: number;
+    declare const DXF_WHITE_OR_BLACK = 7;
+    declare const DXF_TRUE_COLOR_RED = 65536;
+    declare const DXF_TRUE_COLOR_GREEN = 256;
+    declare const DXF_LENS_LENGTH = 50;
+    declare const DXF_HEX_RADIX = 16;
+    declare const DXF_TURN_SLACK = 1e-9;
+    declare const DXF_POINT_CODES: readonly [
+        10,
+        20,
+        30
+    ];
+    declare const DXF_OTHER_POINT_CODES: readonly [
+        11,
+        21,
+        31
+    ];
+    declare const DXF_EXTRUSION_CODES: readonly [
+        210,
+        220,
+        230
+    ];
+    declare const DXF_VIEW_CENTER_CODES: readonly [
+        12,
+        22,
+        32
+    ];
+    declare const DXF_SNAP_BASE_CODES: readonly [
+        13,
+        23,
+        33
+    ];
+    declare const DXF_SNAP_SPACING_CODES: readonly [
+        14,
+        24,
+        34
+    ];
+    declare const DXF_GRID_SPACING_CODES: readonly [
+        15,
+        25,
+        35
+    ];
+    declare const DXF_VIEW_DIRECTION_CODES: readonly [
+        16,
+        26,
+        36
+    ];
+    declare const DXF_VIEW_TARGET_CODES: readonly [
+        17,
+        27,
+        37
+    ];
+    declare const DXF_CLOSED_FLAG = 1;
+    declare const DXF_RATIONAL_FLAG = 4;
+    declare const DXF_POLYLINE_3D_FLAG = 8;
+    declare const DXF_MAX_NAME_LENGTH = 255;
+    declare const DXF_LINE_WEIGHTS: number[];
+    declare const DXF_LINE_WEIGHTS_PER_MILLIMETRE = 100;
+    declare const DXF_TEXT_STYLE = "Standard";
+    declare const DXF_CODED_BACKSLASH = "\\U+005C";
+    declare const DXF_CHARACTER_CODE_START: RegExp;
+    declare const DXF_FIT_JUSTIFICATION = "5";
+    declare const DXF_POLYLINE_BOUNDARY = "3";
+    declare const DXF_HATCH_NAMES: Readonly<Record<string, string>>;
+    declare const DXF_HATCH_NATIVE_ANGLE = 45;
+    declare const DXF_HATCH_NATIVE_SPACING: Readonly<Record<DxfMeasurement, Readonly<Record<string, number>>>>;
+    declare const bytesOfData: (data: unknown) => Uint8Array | undefined;
     declare const GLB_MAGIC = 1179937895;
     declare const GLB_VERSION = 2;
     declare const GLB_HEADER_SIZE = 12;
@@ -13971,6 +16674,7 @@ declare namespace Bit {
     declare const GLB_JSON_PADDING = 32;
     declare const GLB_SCALE_NODE_NAME = "unit scale";
     declare function glbWithRootScale(glb: Uint8Array, scale: number): Uint8Array;
+    declare function pointOnGround(x: number, y: number, coordinateSystem: Base.coordinateSystemEnum | undefined): Base.Point3;
     declare const GZIP_MAGIC_FIRST = 31;
     declare const GZIP_MAGIC_SECOND = 139;
     declare const GZIP_DEFLATE_METHOD = 8;
@@ -14039,6 +16743,381 @@ declare namespace Bit {
     declare const STORED_LENGTH_BYTES = 2;
     declare function huffmanTable(lengths: ArrayLike<number>): HuffmanTable;
     declare function inflateRaw(data: Uint8Array, expectedSize?: number, limit?: number): Uint8Array;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum.leftHanded, zUp: boolean): Base.TransformMatrix;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: true): Base.TransformMatrix;
+    declare function meshMatrixInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): Base.TransformMatrix | undefined;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum.leftHanded, zUp: boolean): Base.TransformMatrix;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: true): Base.TransformMatrix;
+    declare function meshMatrixInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): Base.TransformMatrix | undefined;
+    declare function stlAxesInFile(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): StlAxes;
+    declare function stlAxesInModel(coordinateSystem: Base.coordinateSystemEnum, zUp: boolean): StlAxes;
+    type StlAxis = readonly [
+        source: 0 | 1 | 2,
+        negated: boolean
+    ];
+    interface StlAxes {
+        readonly x: StlAxis;
+        readonly y: StlAxis;
+        readonly z: StlAxis;
+        readonly mirrors: boolean;
+    }
+    declare const BINARY_HEADER_BYTES = 80;
+    declare const BINARY_COUNT_BYTES = 4;
+    declare const BINARY_TRIANGLE_BYTES = 50;
+    declare const BINARY_POINT_BYTES = 12;
+    declare const BINARY_NUMBER_BYTES = 4;
+    declare const COMPONENTS_OF_A_POINT = 3;
+    declare const POINTS_OF_A_FACET = 4;
+    declare const SECOND_VERTEX_SLOT = 2;
+    declare const THIRD_VERTEX_SLOT = 3;
+    declare const CORNERS_OF_A_TRIANGLE = 3;
+    declare const NUMBERS_OF_A_TRIANGLE = 9;
+    declare function stlOfTriangles(parts: readonly ArrayLike<number>[]): Uint8Array<ArrayBuffer>;
+    declare function stlWithAxes(bytes: Uint8Array, axes: StlAxes): Uint8Array<ArrayBuffer>;
+    interface CssDeclaration {
+        property: string;
+        value: string;
+        important: boolean;
+    }
+    type AttributeOperator = "" | "=" | "~=" | "|=" | "^=" | "$=" | "*=";
+    type Combinator = "descendant" | "child";
+    interface AttributeTest {
+        name: string;
+        operator: AttributeOperator;
+        value: string;
+    }
+    interface CompoundSelector {
+        tag?: string;
+        id?: string;
+        classes: string[];
+        attributes: AttributeTest[];
+    }
+    interface ComplexSelector {
+        compounds: CompoundSelector[];
+        combinators: Combinator[];
+    }
+    interface CssRule {
+        selector: ComplexSelector;
+        specificity: number;
+        order: number;
+        declarations: CssDeclaration[];
+    }
+    interface Stylesheet {
+        rules: CssRule[];
+        unsupported: string[];
+    }
+    interface CssMatch {
+        declaration: CssDeclaration;
+        specificity: number;
+        order: number;
+    }
+    type CssMatches = Map<XmlNode, CssMatch[]>;
+    interface CssMatching {
+        matches: CssMatches;
+        exhausted: boolean;
+    }
+    declare function parseDeclarations(text: string | undefined): CssDeclaration[];
+    declare function parseStylesheets(texts: string[], properties: ReadonlySet<string>): Stylesheet;
+    declare function matchStylesheet(root: XmlNode, sheet: Stylesheet, budget: WorkBudget): CssMatching;
+    declare const lineTypeOfDashes: (dashes: readonly number[], patternUnit: () => number | undefined) => Inputs.IO.lineTypeEnum | undefined;
+    type ViewBox = [
+        number,
+        number,
+        number,
+        number
+    ];
+    interface DocumentFrame {
+        viewBox?: ViewBox;
+        width?: number;
+        height?: number;
+        pageTransform: AffineMatrix2;
+        pageInverse: AffineMatrix2;
+        contentViewport: ViewportSize;
+        millimetresPerUserUnit: number;
+    }
+    type AxisAlignment = "min" | "mid" | "max";
+    interface AspectRatio {
+        stretch: boolean;
+        x: AxisAlignment;
+        y: AxisAlignment;
+        slice: boolean;
+    }
+    declare function parseViewBox(text: string | undefined): ViewBox | undefined;
+    declare function parseAspectRatio(preserveAspectRatio: string | undefined): AspectRatio;
+    declare function fittedViewBox(box: ViewBox, width: number, height: number, aspect: AspectRatio): AffineMatrix2;
+    declare function viewBoxTransform(box: ViewBox, width: number, height: number, preserveAspectRatio: string | undefined): AffineMatrix2;
+    declare function documentFrame(root: XmlNode): DocumentFrame;
+    declare function remembered<K, V>(known: Map<K, V>, key: K, read: (key: K) => V): V;
+    interface NormalizeOptions {
+        unit?: `${Base.unitOfLengthEnum}` | undefined;
+    }
+    declare function normalizeSvg(svg: string, options?: NormalizeOptions): SvgScene;
+    interface ViewportSize {
+        width: number;
+        height: number;
+    }
+    type LengthAxis = "x" | "y" | "other";
+    interface SvgLength {
+        value: number;
+        unit: string;
+    }
+    declare const NO_VIEWPORT: ViewportSize;
+    declare function millimetresPerPixel(): number;
+    declare function percentReference(viewport: ViewportSize, axis: LengthAxis): number;
+    declare function readLength(text: string): SvgLength | undefined;
+    declare function pixelsOf(length: SvgLength, viewport: ViewportSize, axis: LengthAxis): number;
+    declare function lengthInPixels(text: string | undefined, viewport: ViewportSize, axis: LengthAxis): number | undefined;
+    declare const ARGUMENTS_PER_PATH_COMMAND: ReadonlyMap<string, number>;
+    declare const ARC_COMMAND = "a";
+    declare const MOVE_COMMAND = "m";
+    declare const ARC_FLAG_ARGUMENTS: ReadonlySet<number>;
+    declare const CUBIC_END_ARGUMENT = 4;
+    declare const ARC_END_ARGUMENT = 5;
+    declare const QUADRATIC_TO_CUBIC_SHARE: number;
+    declare const QUARTER_TURN: number;
+    type Point2 = Inputs.Base.Point2;
+    type Read = readonly [
+        number,
+        number
+    ];
+    declare const svgNumberAt: (text: string, at: number) => Read | undefined;
+    declare const scanSvgNumbers: (text: string | undefined) => ScannedSvgNumbers;
+    declare const parseSvgPathData: (d: string) => SvgSubpath[];
+    declare const svgSubpathPoints: (subpath: SvgSubpath, perCurve: number, perQuarterTurn: number) => Point2[];
+    type Point2 = Inputs.Base.Point2;
+    interface SvgLineSegment {
+        type: "line";
+        to: Point2;
+    }
+    interface SvgQuadSegment {
+        type: "quad";
+        c: Point2;
+        to: Point2;
+    }
+    interface SvgCubicSegment {
+        type: "cubic";
+        c1: Point2;
+        c2: Point2;
+        to: Point2;
+    }
+    interface SvgArcSegment extends EllipseArc2 {
+        type: "arc";
+        to: Point2;
+    }
+    type SvgSegment = SvgLineSegment | SvgQuadSegment | SvgCubicSegment | SvgArcSegment;
+    interface SvgSubpath {
+        start: Point2;
+        segments: SvgSegment[];
+        closed: boolean;
+    }
+    interface ScannedSvgNumbers {
+        numbers: number[];
+        malformed: boolean;
+    }
+    declare const PIXELS_PER_INCH = 96;
+    declare const POINTS_PER_INCH = 72;
+    declare const PICAS_PER_INCH = 6;
+    declare const FONT_SIZE_PIXELS = 16;
+    declare const EX_PER_EM = 0.5;
+    declare const PERCENT = 100;
+    declare const COLOR_PARTS_WITH_ALPHA = 4;
+    declare const MAX_XML_NESTING = 256;
+    declare const ENTITY_EXPANSION_FLOOR = 65536;
+    declare const ENTITY_EXPANSION_PER_INPUT_CHARACTER = 8;
+    declare const ENTITY_EXPANSION_CEILING = 134217728;
+    declare const LAST_CODE_POINT = 1114111;
+    declare const REPLACEMENT_CHARACTER = "\uFFFD";
+    declare const MAX_WALK_DEPTH = 512;
+    declare const MAX_USE_DEPTH = 16;
+    declare const MAX_VISITED_ELEMENTS = 500000;
+    declare const SEGMENTS_PER_INPUT_CHARACTER = 2;
+    declare const SEGMENT_FLOOR = 25000;
+    declare const SEGMENT_CEILING = 120000;
+    declare const MAX_LISTED_SELECTORS = 5;
+    declare const MAX_LISTED_TAGS = 5;
+    declare const MAX_DASH_VALUES = 64;
+    declare const MAX_AT_RULE_NESTING = 32;
+    declare const SELECTOR_MATCH_STEPS_PER_INPUT_CHARACTER = 64;
+    declare const SELECTOR_MATCH_STEP_FLOOR = 2000000;
+    declare const SELECTOR_MATCH_STEP_CEILING = 64000000;
+    declare const STEPS_PER_ANCESTOR_TABLE = 8;
+    declare const STEPS_PER_MATCHED_DECLARATION = 8;
+    declare const SPECIFICITY_ID = 1000000;
+    declare const SPECIFICITY_CLASS = 1000;
+    declare const SPECIFICITY_TYPE = 1;
+    declare const MATRIX_ARGUMENTS = 6;
+    declare const ROTATE_ABOUT_POINT_ARGUMENTS = 3;
+    declare const HEX_RADIX = 16;
+    declare const DECIMAL_RADIX = 10;
+    declare const FULL_TURN: number;
+    declare const SAME_CONIC_SHARE = 0.000001;
+    declare const NUMBER_PRECISION_SLACK = 0.00001;
+    declare const LEAST_ARC_SWEEP = 1e-9;
+    declare const POINT_NOISE_SHARE = 1e-12;
+    declare const DASH_MATCH_SHARE = 0.001;
+    declare const LAYER_STAND_IN = "_";
+    declare const UNREAD_PAINT = "#000000";
+    declare const HIGH_SURROGATE_AT_END: RegExp;
+    interface SvgReadingOptions {
+        readonly unit: Inputs.Base.unitOfLengthEnum | undefined;
+        readonly includeInvisible: boolean;
+    }
+    declare const readSvgDrawing: (svg: string, options: SvgReadingOptions) => Inputs.IO.SvgDrawingDto;
+    interface SvgStyle {
+        fill?: string;
+        stroke?: string;
+        strokeWidth?: number;
+        strokeDashArray?: number[];
+        opacity?: number;
+        fillOpacity?: number;
+        strokeOpacity?: number;
+        fillRule?: "nonzero" | "evenodd";
+        hidden?: boolean;
+    }
+    interface SvgElement {
+        tag: string;
+        id?: string;
+        className?: string;
+        layer?: string;
+        style: SvgStyle;
+        subpaths: SvgSubpath[];
+    }
+    interface SvgScene {
+        elements: SvgElement[];
+        viewBox?: [
+            number,
+            number,
+            number,
+            number
+        ];
+        width?: number;
+        height?: number;
+        millimetresPerUserUnit?: number;
+        warnings: string[];
+    }
+    type LengthOf = (name: string, axis: LengthAxis) => number | undefined;
+    declare function lengthsIn(attrs: XmlAttributes, viewport: ViewportSize): LengthOf;
+    declare function shapeToSubpaths(tag: string, attrs: XmlAttributes, lengthOf?: LengthOf): SvgSubpath[];
+    type Point2 = Inputs.Base.Point2;
+    interface SvgLineMove {
+        readonly kind: "L";
+        readonly to: Point2;
+    }
+    interface SvgArcMove {
+        readonly kind: "A";
+        readonly radiusX: number;
+        readonly radiusY: number;
+        readonly rotation: number;
+        readonly large: boolean;
+        readonly counterclockwise: boolean;
+        readonly to: Point2;
+    }
+    interface SvgQuadraticMove {
+        readonly kind: "Q";
+        readonly control: Point2;
+        readonly to: Point2;
+    }
+    interface SvgCubicMove {
+        readonly kind: "C";
+        readonly control1: Point2;
+        readonly control2: Point2;
+        readonly to: Point2;
+    }
+    type SvgMove = SvgLineMove | SvgArcMove | SvgQuadraticMove | SvgCubicMove;
+    interface SvgStroke {
+        readonly start: Point2;
+        readonly moves: readonly SvgMove[];
+        readonly closed: boolean;
+    }
+    declare const strokeOf: (segment: DrawingSegment, tolerance: number, budget?: WorkBudget, cubicsOnly?: boolean) => SvgStroke;
+    declare const reversedStroke: (stroke: SvgStroke) => SvgStroke;
+    declare const strokeEnd: (stroke: SvgStroke) => Point2;
+    type StyleProps = Record<string, string>;
+    interface StyleState {
+        props: StyleProps;
+        opacity: number;
+        opacitySet: boolean;
+        displayNone: boolean;
+    }
+    interface StyleReadings {
+        opacity: (text: string | undefined) => number | undefined;
+        length: (text: string | undefined) => SvgLength | undefined;
+        dashes: (text: string | undefined) => readonly SvgLength[] | undefined;
+        paintsNothing: (paint: string) => boolean;
+    }
+    declare const STYLE_PROPERTIES: ReadonlySet<string>;
+    declare const INITIAL_STYLE: StyleState;
+    declare const isKeyword: (value: string | undefined, keyword: string) => boolean;
+    declare function specifiedValues(node: XmlNode, css: CssMatches): StyleProps;
+    declare function parseOpacity(value: string): number | undefined;
+    declare function computeStyle(specified: StyleProps, parent: StyleState, readings: StyleReadings): StyleState;
+    declare function toSvgStyle(state: StyleState, viewport: ViewportSize, strokeScale: number, readings: StyleReadings): SvgStyle;
+    declare function styleReadings(): StyleReadings;
+    declare function fillsArea(style: SvgStyle, readings?: StyleReadings): boolean;
+    interface ParsedTransform {
+        matrix: AffineMatrix2;
+        malformed: boolean;
+    }
+    declare function parseTransformList(value: string | undefined | null): ParsedTransform;
+    declare function parseTransform(value: string | undefined | null): AffineMatrix2;
+    declare function transformSegment(m: AffineMatrix2, seg: SvgSegment): SvgSegment;
+    declare function transformSubpath(m: AffineMatrix2, sp: SvgSubpath): SvgSubpath;
+    interface SvgDocumentOptions {
+        readonly unit: string | undefined;
+        readonly strokeWidth: number | undefined;
+        readonly margin: number | undefined;
+        readonly lineTypeScale: number | undefined;
+        readonly tolerance: number;
+        readonly property: string;
+    }
+    interface SvgPathOptions {
+        readonly flipY: boolean;
+        readonly cubicsOnly: boolean;
+        readonly tolerance: number;
+        readonly property: string;
+    }
+    declare const svgNumber: (value: number) => string;
+    declare const pathDataOf: (path: DrawingPath, options: SvgPathOptions) => string;
+    declare const svgDocumentOf: (parts: readonly DrawingPart[], options: SvgDocumentOptions) => string;
+    type XmlAttributes = Record<string, string>;
+    interface XmlNode {
+        tag: string;
+        prefix: string;
+        namespace?: string;
+        attrs: XmlAttributes;
+        attrNamespaces?: XmlAttributes;
+        children: XmlNode[];
+        text?: string;
+    }
+    declare function parseXml(input: string): XmlNode | undefined;
+    declare const QUADRATIC_DEGREE = 2;
+    declare const CUBIC_DEGREE = 3;
+    declare const SVG_ARC_PIECE: number;
+    declare const EDGE_ON_SHARE = 1e-12;
+    declare const SVG_DECIMALS = 6;
+    declare const TRAILING_FRACTION_ZEROS: RegExp;
+    declare const LEAST_VIEW_SPAN: number;
+    declare const STROKE_SHARE: number;
+    declare const MARGIN_SHARE: number;
+    declare const SVG_UNITS: Readonly<Record<string, readonly [
+        string,
+        number
+    ]>>;
+    declare const ID_UNSAFE: RegExp;
+    declare const PATH_COLOR = "#000000";
+    declare const PATTERN_ID_RADIX = 16;
+    declare const PATTERN_ID_DIGITS = 8;
+    declare class WorkBudget {
+        readonly capacity: number;
+        private used;
+        constructor(capacity: number);
+        static forInput(inputSize: number, perUnit: number, floor: number, ceiling?: number): WorkBudget;
+        get spent(): number;
+        get remaining(): number;
+        get exhausted(): boolean;
+        spend(units: number): boolean;
+        affords(units: number): boolean;
+    }
     declare const CRC32_POLYNOMIAL = 3988292384;
     declare const CRC32_ALL_ONES = 4294967295;
     declare const BYTE_MASK = 255;
@@ -14088,12 +17167,37 @@ declare namespace Bit {
     declare function zipStoredParts<T>(records: readonly ZipStoredRecord<T>[], modified?: Date): (Uint8Array<ArrayBuffer> | T)[];
     declare function zipStored(files: readonly ZipFile[], modified?: Date): Uint8Array<ArrayBuffer>;
     declare function zipStoredBlob(files: readonly ZipFile[], modified?: Date): Blob;
+    type AffineMatrix2 = readonly [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number
+    ];
+    declare const AFFINE_IDENTITY2: AffineMatrix2;
+    declare const affineProduct2: (first: AffineMatrix2, second: AffineMatrix2) => AffineMatrix2;
+    declare const affinePoint2: (matrix: AffineMatrix2, point: Base.Point2) => Base.Point2;
+    declare const affineTranslation2: (x: number, y: number) => AffineMatrix2;
+    declare const affineScaling2: (x: number, y: number) => AffineMatrix2;
+    declare const affineAreaScale2: (matrix: AffineMatrix2) => number;
     type Point2 = Inputs.Base.Point2;
     type Point3 = Inputs.Base.Point3;
     declare const arcThroughThreePoints: (start: Point3, middle: Point3, end: Point3) => ThreePointArc | undefined;
     declare const pointsOnArc: (arc: ThreePointArc, start: Point3, end: Point3, segments: number) => Point3[];
     declare const pointOnCubic2: (from: Point2, control1: Point2, control2: Point2, to: Point2, t: number) => Point2;
     declare const pointOnCubic3: (from: Point3, control1: Point3, control2: Point3, to: Point3, t: number) => Point3;
+    type Point2 = Inputs.Base.Point2;
+    interface EllipseArc2 {
+        center: Point2;
+        rx: number;
+        ry: number;
+        xAxisRotation: number;
+        startAngle: number;
+        deltaAngle: number;
+    }
+    declare const ellipseArcOfEndpoints2: (from: Point2, to: Point2, radiusX: number, radiusY: number, xAxisRotation: number, largeArc: boolean, sweep: boolean) => EllipseArc2 | undefined;
+    declare const affineEllipseArc2: (matrix: AffineMatrix2, arc: EllipseArc2) => EllipseArc2;
     type Vec3 = Inputs.Base.Vector3;
     declare const PARALLEL_SINE = 1e-9;
     interface FrameAxes {
@@ -14124,6 +17228,7 @@ declare namespace Bit {
     declare const snappedLength: (value: number, from: UnitOfLength, to: UnitOfLength) => number;
     declare const tableLength: (value: number, from: UnitOfLength, table: UnitOfLength) => number;
     declare function lengthsConverted<T extends Readonly<Record<K, number>>, K extends keyof T>(record: T, fields: readonly K[], from: UnitOfLength, to: UnitOfLength): T;
+    declare function filledLoopTriangles(positions: ArrayLike<number>, loops: readonly (readonly number[])[], rule: FillRule2): number[];
     declare const RIGID_TOLERANCE = 1e-7;
     declare const LINEAR_COLUMN_STARTS: readonly [
         0,
@@ -14157,10 +17262,63 @@ declare namespace Bit {
     declare const transportedAxes: (points: readonly Point3[], tangents: readonly Vec3[], first: Vec3) => Vec3[];
     declare const sweepMatrices: (points: readonly Point3[], tangents: readonly Vec3[], xAxes: readonly Vec3[]) => Inputs.Base.TransformMatrix[];
     declare const roundedPath3: (points: readonly Point3[], radius: number, segmentsFor: (sweep: number) => number) => Point3[];
+    declare const NESTING_BOX_MARGIN = 0.01;
+    declare const INTERIOR_SCANLINES: number[];
+    declare const COINCIDENT_AREA_SHARE = 1e-9;
+    declare const SWEEP_CANDIDATES_PER_PAIR = 1000;
+    declare const SWEEP_STEPS_PER_BOX = 20;
+    declare const SWEEP_STEPS_PER_CANDIDATE = 2;
+    type Point2 = Inputs.Base.Point2;
+    type FillRule2 = "nonzero" | "evenOdd";
+    interface Box2 {
+        min: Point2;
+        max: Point2;
+    }
+    interface NestingOutline2 {
+        points: Point2[];
+        area: number;
+        box: Box2;
+        inner?: Point2;
+    }
+    interface FilledRegion2 {
+        outer: number;
+        holes: number[];
+    }
+    declare const boxOf2: (points: readonly Point2[]) => Box2;
+    declare const boxesOverlap2: (a: Box2, b: Box2) => boolean;
+    declare const interiorPoint2: (points: readonly Point2[], box?: Box2) => Point2 | undefined;
+    declare const nestingOutlineOf2: (points: Point2[]) => NestingOutline2;
+    declare function overlappingBoxPairs2(boxes: readonly Box2[]): [
+        number,
+        number
+    ][];
+    declare function overlappingBoxPairs2(boxes: readonly Box2[], most: number, budget?: WorkBudget): [
+        number,
+        number
+    ][] | undefined;
+    declare const segmentsCross2: (p1: Point2, p2: Point2, q1: Point2, q2: Point2) => boolean;
+    declare function outlinesCross2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[]): boolean;
+    declare function outlinesCross2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[], budget: WorkBudget): boolean | undefined;
+    declare function nestedOutlines2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[]): number[][];
+    declare function nestedOutlines2(outlines: readonly NestingOutline2[], pairs: readonly (readonly [
+        number,
+        number
+    ])[], budget: WorkBudget): number[][] | undefined;
+    declare const filledRegions2: (outlines: readonly NestingOutline2[], ancestors: readonly (readonly number[])[], rule: FillRule2) => FilledRegion2[];
     type Point2 = Inputs.Base.Point2;
     declare const signedArea2: (points: readonly Point2[]) => number;
     declare const wound2: (points: readonly Point2[], counterClockwise: boolean) => Point2[];
     declare const isInsidePolygon2: (point: Point2, outline: readonly Point2[]) => boolean;
+    declare const clippedByLine2: (points: readonly Point2[], point: Point2, direction: Inputs.Base.Vector2, keepLeft: boolean) => Point2[];
     declare const perimeter2: (points: readonly Point2[]) => number;
     declare const roundedCorners2: (points: readonly Point2[], radii: readonly number[], segmentsFor: (sweep: number) => number) => Point2[];
     declare const GIMBAL_SINE: number;
@@ -14223,6 +17381,7 @@ declare namespace Bit {
     declare const length3: (a: Vec3) => number;
     declare const between3: (a: Vec3, b: Vec3, share: number) => Vec3;
     declare const distance3: (a: Vec3, b: Vec3) => number;
+    declare const distanceToSegment3: (point: Vec3, start: Vec3, end: Vec3) => number;
     interface ThreePointArc {
         readonly center: Inputs.Base.Point3;
         readonly x: Inputs.Base.Vector3;
@@ -14333,6 +17492,42 @@ declare namespace Bit {
         readonly nodes?: readonly GltfNode[];
     }
     type UnitOfLength = `${Inputs.Base.unitOfLengthEnum}`;
+    type StrokePoint = readonly [
+        number,
+        number
+    ];
+    interface StrokeGlyph {
+        readonly advance: number;
+        readonly strokes: readonly (readonly StrokePoint[])[];
+    }
+    interface StrokeFontMarks {
+        readonly height: number;
+        readonly above: Readonly<Record<number, readonly (number | undefined)[]>>;
+        readonly below: Readonly<Record<number, readonly (number | undefined)[]>>;
+    }
+    interface StrokeOverlay {
+        readonly base: number;
+        readonly strokes: readonly (number | undefined)[];
+    }
+    interface StrokeFontLetters {
+        readonly height: number;
+        readonly overlaid: Readonly<Record<number, StrokeOverlay>>;
+        readonly drawn: Readonly<Record<number, readonly (number | undefined)[]>>;
+    }
+    interface StrokeComposition {
+        readonly base: number;
+        readonly above: number | undefined;
+        readonly below: number | undefined;
+    }
+    interface StrokeFontInk {
+        readonly lowest: number;
+        readonly highest: number;
+    }
+    interface StrokeFontFacts {
+        readonly lowest: number;
+        readonly highest: number;
+        readonly glyphs: Map<number, StrokeGlyph>;
+    }
     declare const signedVolumeOf: (positions: ArrayLike<number>, indices: ArrayLike<number>, start?: number, end?: number) => number;
     declare function computeVertexNormals(positions: ArrayLike<number>, indices: ArrayLike<number>): number[];
     declare const creasedVertices: (positions: ArrayLike<number>, indices: ArrayLike<number>, minSharpAngle: number) => CreasedVertices;
@@ -14371,10 +17566,74 @@ declare namespace Bit {
     declare function pointOnTree(tree: TriangleTree): Vec | undefined;
     declare function treesNested(first: TriangleTree, second: TriangleTree): boolean;
     declare function pointsOnTree(tree: TriangleTree, most: number): Vec[];
+    declare function sharedBoxVolume(a: TreeBox, b: TreeBox): number;
     declare function treeBox(tree: TriangleTree): TreeBox | undefined;
+    declare function strokeGlyph(font: VectorFont, code: number): StrokeGlyph;
+    declare function strokeFontInk(font: VectorFont): StrokeFontInk;
+    declare function strokeTextAdvance(font: VectorFont, text: string): number;
+    declare function strokeTextStrokes(font: VectorFont, text: string): StrokePoint[][];
+    declare const STROKE_LETTERS: StrokeFontLetters;
+    declare const UNKNOWN_GLYPH = 63;
+    declare const FIRST_COMPOSED = 128;
+    declare const LAST_UNIT = 65535;
+    declare const MOST_UNITS = 3;
+    declare const SOFT_DOTTED: ReadonlySet<number>;
+    declare const SOFT_DOT_FLOOR = 15;
+    declare const MARK_GAP = 1.25;
+    declare const MARK_RISE = 4;
+    declare const LEAST_RISE_SHARE = 0.25;
+    declare const FULL_MARK_ADVANCE = 10;
+    declare const BASELINE_REACH = 1;
+    declare const OGONEK = 808;
+    declare const STROKE_MARKS: StrokeFontMarks;
+    declare class Drawing {
+        private readonly dxfOf;
+        private readonly svgOf;
+        constructor(dxfOf: () => Dxf, svgOf: () => Svg);
+        lineSegment(inputs: Inputs.IO.DrawingLineSegmentDto): Inputs.IO.DrawingLineSegmentDto;
+        arcSegment(inputs: Inputs.IO.DrawingArcSegmentDto): Inputs.IO.DrawingArcSegmentDto;
+        circleSegment(inputs: Inputs.IO.DrawingCircleSegmentDto): Inputs.IO.DrawingCircleSegmentDto;
+        polylineSegment(inputs: Inputs.IO.DrawingPolylineSegmentDto): Inputs.IO.DrawingPolylineSegmentDto;
+        splineSegment(inputs: Inputs.IO.DrawingSplineSegmentDto): Inputs.IO.DrawingSplineSegmentDto;
+        ellipseSegment(inputs: Inputs.IO.DrawingEllipseSegmentDto): Inputs.IO.DrawingEllipseSegmentDto;
+        path(inputs: Inputs.IO.DrawingPathDto): Inputs.IO.DrawingPathDto;
+        part(inputs: Inputs.IO.DrawingPartDto): Inputs.IO.DrawingPartDto;
+        scaleParts(inputs: Inputs.IO.DrawingScalePartsDto): Inputs.IO.DrawingPartDto[];
+        text(inputs: Inputs.IO.DrawingTextDto): Inputs.IO.DrawingTextDto;
+        hatch(inputs: Inputs.IO.DrawingHatchDto): Inputs.IO.DrawingHatchDto;
+        hatchLines(inputs: Inputs.IO.DrawingHatchDto): Inputs.Base.Segment2[];
+        clippedHatchLines(inputs: Inputs.IO.DrawingHatchRegionDto): Inputs.Base.Segment2[];
+        hatchOutlines(inputs: Inputs.IO.DrawingHatchRegionDto): Inputs.Base.Point2[][];
+        textSize(inputs: Inputs.IO.DrawingTextDto): Inputs.IO.DrawingTextSizeDto;
+        textStrokes(inputs: Inputs.IO.DrawingTextDto): Inputs.Base.Point3[][];
+        dimensionPicture(inputs: Inputs.IO.DrawingDimensionDto): Inputs.IO.DrawingDimensionPictureDto;
+        dimensionExtent(inputs: Inputs.IO.DrawingDimensionDto): Inputs.IO.DrawingExtentDto;
+        svgToDxf(inputs: Inputs.IO.SvgToDxfDto): Inputs.IO.SvgToDxfResultDto;
+        dxfToSvg(inputs: Inputs.IO.DxfToSvgDto): Inputs.IO.DxfToSvgResultDto;
+    }
+    declare class Dxf {
+        private readonly dxfGenerator;
+        lineSegment(inputs: Inputs.IO.DxfLineSegmentDto): Inputs.IO.DxfLineSegmentDto;
+        arcSegment(inputs: Inputs.IO.DxfArcSegmentDto): Inputs.IO.DxfArcSegmentDto;
+        circleSegment(inputs: Inputs.IO.DxfCircleSegmentDto): Inputs.IO.DxfCircleSegmentDto;
+        polylineSegment(inputs: Inputs.IO.DxfPolylineSegmentDto): Inputs.IO.DxfPolylineSegmentDto;
+        splineSegment(inputs: Inputs.IO.DxfSplineSegmentDto): Inputs.IO.DxfSplineSegmentDto;
+        ellipseSegment(inputs: Inputs.IO.DxfEllipseSegmentDto): Inputs.IO.DxfEllipseSegmentDto;
+        path(inputs: Inputs.IO.DxfPathDto): Inputs.IO.DxfPathDto;
+        pathsPart(inputs: Inputs.IO.DxfPathsPartDto): Inputs.IO.DxfPathsPartDto;
+        dxfCreate(inputs: Inputs.IO.DxfModelDto): string;
+        dxfRead(inputs: Inputs.IO.DxfReadDto): Inputs.IO.DxfDrawingDto;
+    }
     declare class IoBitByBit {
+        drawing: Drawing;
         dxf: Dxf;
+        svg: Svg;
         constructor();
+    }
+    declare class Svg {
+        svgCreate(inputs: Inputs.IO.SvgModelDto): string;
+        pathData(inputs: Inputs.IO.SvgPathDataDto): string;
+        svgRead(inputs: Inputs.IO.SvgReadDto): Inputs.IO.SvgDrawingDto;
     }
     declare class Line {
         private readonly vector;
@@ -14384,6 +17643,7 @@ declare namespace Bit {
         getStartPoint(inputs: Inputs.Line.LineDto): Inputs.Base.Point3;
         getEndPoint(inputs: Inputs.Line.LineDto): Inputs.Base.Point3;
         length(inputs: Inputs.Line.LineDto): number;
+        distanceToPoint(inputs: Inputs.Line.LinePointDistanceDto): number;
         reverse(inputs: Inputs.Line.LineDto): Inputs.Base.Line3;
         transformLine(inputs: Inputs.Line.TransformLineDto): Inputs.Base.Line3;
         transformsForLines(inputs: Inputs.Line.TransformsLinesDto): Inputs.Base.Line3[];
@@ -14552,6 +17812,7 @@ declare namespace Bit {
         meshMeshIntersectionPoints(inputs: Inputs.Mesh.MeshMeshToleranceDto): Inputs.Base.Point3[][];
         private computeIntersectionPoint;
         triangulatePolygon(inputs: Inputs.Mesh.PolygonWithHolesDto): Inputs.Base.Mesh3;
+        triangulateLoops(inputs: Inputs.Mesh.TriangulateLoopsDto): Inputs.Base.Mesh3;
         signedVolume(inputs: Inputs.Mesh.MeshDto): number;
         meshesWithin(inputs: Inputs.Mesh.MeshesWithinDto): boolean;
         isPointInside(inputs: Inputs.Mesh.MeshPointDto): boolean;
@@ -14569,7 +17830,9 @@ declare namespace Bit {
         private readonly transforms;
         private readonly vector;
         private readonly lists;
-        constructor(geometryHelper: GeometryHelper, transforms: Transforms, vector: Vector, lists: Lists);
+        private readonly settings;
+        constructor(geometryHelper: GeometryHelper, transforms: Transforms, vector: Vector, lists: Lists, settings?: () => BitbybitSettings);
+        private onGround;
         transformPoint(inputs: Inputs.Point.TransformPointDto): Inputs.Base.Point3;
         transformPoints(inputs: Inputs.Point.TransformPointsDto): Inputs.Base.Point3[];
         transformsForPoints(inputs: Inputs.Point.TransformsForPointsDto): Inputs.Base.Point3[];
@@ -14638,6 +17901,7 @@ declare namespace Bit {
         isPointInside2d(inputs: Inputs.Polyline.PointInPolygon2Dto): boolean;
         orient2d(inputs: Inputs.Polyline.OrientPolygon2Dto): Inputs.Base.Point2[];
         roundCorners2d(inputs: Inputs.Polyline.RoundPolygon2Dto): Inputs.Base.Point2[];
+        clipByLine2d(inputs: Inputs.Polyline.ClipPolygonByLine2Dto): Inputs.Base.Point2[];
         tangents(inputs: Inputs.Polyline.PolylineTangentsDto): Inputs.Base.Vector3[];
         sweepFrames(inputs: Inputs.Polyline.PolylineSweepDto): Inputs.Base.Frame[];
         sweepPlacements(inputs: Inputs.Polyline.PolylineSweepDto): Inputs.Base.TransformMatrix[];
@@ -14652,6 +17916,8 @@ declare namespace Bit {
         private segmentsFor;
     }
     declare class Recipes {
+        private readonly settings;
+        constructor(settings?: () => BitbybitSettings);
         check(inputs: Inputs.Recipes.RecipeDto): RecipeIssue[];
         read(inputs: Inputs.Recipes.RecipeDto): Inputs.Base.Recipe;
         surfaceMeshes(inputs: Inputs.Recipes.RecipeSurfaceMeshesDto): (RecipeSurfaceMesh | undefined)[];
@@ -14659,7 +17925,8 @@ declare namespace Bit {
     }
     declare class TextBitByBit {
         private readonly point;
-        constructor(point: Point);
+        private readonly settings;
+        constructor(point: Point, settings?: () => BitbybitSettings);
         create(inputs: Inputs.Text.TextDto): string;
         split(inputs: Inputs.Text.TextSplitDto): string[];
         replaceAll(inputs: Inputs.Text.TextReplaceDto): string;
@@ -14696,6 +17963,7 @@ declare namespace Bit {
         regexSplit(inputs: Inputs.Text.TextRegexDto): string[];
         vectorChar(inputs: Inputs.Text.VectorCharDto): Models.Text.VectorCharData;
         vectorText(inputs: Inputs.Text.VectorTextDto): Models.Text.VectorTextData[];
+        private onGround;
         private vectorParamsChar;
         private translateLine;
     }
@@ -15158,6 +18426,7 @@ declare namespace Bit {
         readonly frame: Frame;
         readonly engineering: Engineering;
         readonly recipes: Recipes;
+        readonly io: IoBitByBit;
         readonly line: Line;
         readonly polyline: Polyline;
         readonly occt: OCCTW & OCCT;
